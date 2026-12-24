@@ -1,0 +1,2458 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منظومة الانضباط المدرسي الذكية</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    @keyframes sosPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.7); }
+      50% { box-shadow: 0 0 0 14px rgba(225, 29, 72, 0); }
+    }
+    .sos-pulse {
+      animation: sosPulse 1.6s infinite;
+    }
+    @keyframes alarmFlash {
+      0%, 100% { background-color: rgba(127, 29, 29, 0.96); }
+      50% { background-color: rgba(69, 10, 10, 0.98); }
+    }
+    .alarm-bg-flash {
+      animation: alarmFlash 1.4s infinite ease-in-out;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #e2e8f0; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== TOP SIMULATION & ROLE HEADER ==================== -->
+  <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-lg border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- App Logo & Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow-md shrink-0">
+            <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">منظومة الانضباط المدرسي الذكية</h1>
+            <p class="text-[11px] sm:text-xs text-slate-400">تدرج الإجراءات الخمسة لكل سلوك متكرر طوال التيرم + الاستجابة الفورية للطوارئ</p>
+          </div>
+        </div>
+
+        <!-- Server Time Simulator -->
+        <div class="flex flex-wrap items-center gap-2 bg-slate-800/90 p-1.5 rounded-xl border border-slate-700">
+          <span class="text-xs text-slate-300 font-semibold px-2 flex items-center gap-1.5">
+            <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-400"></i>
+            توقيت الخادم:
+          </span>
+          <div id="time-sim-pills" class="flex flex-wrap gap-1"></div>
+        </div>
+      </div>
+
+      <!-- Second Row: Role Switcher Tabs + Teacher Device Mode -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
+        <div id="role-tabs" class="flex flex-wrap items-center gap-1.5 sm:gap-2"></div>
+        <div id="device-mode-wrapper" class="hidden items-center gap-1.5 bg-slate-800 p-1 rounded-xl border border-slate-700"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main id="app-main" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5"></main>
+
+  <!-- ==================== FULL-SCREEN EMERGENCY ALARM OVERLAY ==================== -->
+  <div id="fullscreen-alarm-overlay" class="hidden fixed inset-0 z-50 alarm-bg-flash text-white flex items-center justify-center p-4 overflow-y-auto"></div>
+
+  <!-- ==================== SMARTBOARD DISCRETE CORNER BANNER ==================== -->
+  <div id="smartboard-sos-banner" class="hidden fixed bottom-5 left-5 z-40 max-w-sm bg-slate-900/95 text-white border-r-4 border-emerald-500 rounded-2xl shadow-2xl p-4 flex items-center gap-3 animate-fade-up"></div>
+
+  <!-- ==================== MODALS CONTAINER ==================== -->
+  <div id="modal-root" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"></div>
+
+  <!-- ==================== TOAST NOTIFICATIONS CONTAINER ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS: 5-STEP GRADUATED ACTIONS PER SINGLE RECURRING BEHAVIOR
+    // =========================================================================
+    const DISCIPLINE_STEPS = [
+      { step: 1, label: 'تنبيه شفوي وتوجيه تربوي وتوثيق أول مرة', short: '1. شفوي' },
+      { step: 2, label: 'تنبيه كتابي وتعهد صفي بعدم التكرار', short: '2. كتابي' },
+      { step: 3, label: 'تكليف تربوي إضافي / تغيير المقعد داخل الفصل', short: '3. تكليف' },
+      { step: 4, label: 'إنذار رسمي وإشعار ولي الأمر بتكرار السلوك', short: '4. ولي الأمر' },
+      { step: 5, label: 'استنفاد الإجراءات الخمسة ← إحالة تلقائية للأخصائي', short: '5. إحالة' }
+    ];
+
+    const PRESET_BEHAVIORS = [
+      'التحدث الجانبي ومقاطعة الشرح',
+      'عدم إحضار الأدوات والكتب',
+      'استخدام الهاتف داخل الحصة',
+      'النوم أو عدم الانتباه',
+      'مخالفة الزي المدرسي',
+      'التحرك بدون إذن داخل الفصل',
+      'عدم أداء الواجب المدرسي'
+    ];
+
+    const EMERGENCY_TYPES = [
+      'شجار طلابي داخل الفصل',
+      'حالة صحية طارئة / إغماء',
+      'فوضى شديدة وخروج عن السيطرة',
+      'خروج طالب من الفصل دون إذن'
+    ];
+
+    const ROLES = [
+      { id: 'teacher', title: 'المعلم', name: 'أ. حسام حلمي', subtitle: 'اللغة العربية', hours: '8:00 ص – 2:40 م', icon: 'graduation-cap' },
+      { id: 'supervisor', title: 'مشرف الدور', name: 'أ. طارق محمود', subtitle: 'الدور الثاني', hours: '8:00 ص – 3:15 م', icon: 'radio' },
+      { id: 'specialist', title: 'الأخصائي النفسي والاجتماعي', name: 'أ. كريم حسن', subtitle: 'الدعم الطلابي', hours: '8:00 ص – 3:15 م', icon: 'heart-handshake' },
+      { id: 'admin', title: 'مسؤول الانضباط والإدارة', name: 'أ. سارة علي', subtitle: 'مدير النظام', hours: 'مفتوح 24/7', icon: 'shield-alert' }
+    ];
+
+    const TIME_SLOTS = [
+      { id: '10:15', label: '10:15 ص (أثناء الحصص)', lockedRoles: [] },
+      { id: '14:55', label: '2:55 م (انتهى وقت المعلم)', lockedRoles: ['teacher'] },
+      { id: '16:00', label: '4:00 م (خارج الدوام)', lockedRoles: ['teacher', 'supervisor', 'specialist'] }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE (PER-BEHAVIOR CUMULATIVE MODEL)
+    // =========================================================================
+    const state = {
+      currentRole: 'teacher',
+      serverTime: '10:15',
+      deviceMode: 'mobile', // 'mobile' | 'smartboard'
+      smartboardUnlocked: false,
+      smartboardAutoLogoutSec: 295,
+      selectedClass: 'G9A',
+      adminSubTab: 'analytics', // 'analytics' | 'students' | 'feedback' | 'accounts'
+      adminSearch: '',
+      adminClassFilter: 'ALL',
+      selectedCaseId: 'CASE-1',
+      expandedCaseLogs: {}, // { caseId: boolean }
+      alarmMuted: false,
+
+      activeEmergency: null,
+      emergencyHistory: [
+        {
+          id: 'EM-101',
+          className: 'G9B',
+          floor: 'الدور الثاني',
+          teacherName: 'أ. حسام حلمي',
+          reason: 'حالة صحية طارئة / إغماء',
+          triggeredAt: '09:18:10 ص',
+          resolvedAt: '09:21:45 ص',
+          resolvedBy: 'أ. طارق محمود (مشرف الدور)',
+          responseSeconds: 28
+        },
+        {
+          id: 'EM-102',
+          className: 'G10A',
+          floor: 'الدور الثاني',
+          teacherName: 'أ. محمود نبيل',
+          reason: 'فوضى شديدة وخروج عن السيطرة',
+          triggeredAt: '09:50:05 ص',
+          resolvedAt: '09:54:20 ص',
+          resolvedBy: 'أ. كريم حسن (الأخصائي)',
+          responseSeconds: 35
+        }
+      ],
+
+      // Students with independent per-behavior trackers throughout the term
+      students: [
+        // ==================== G9A ====================
+        {
+          id: 'S1', name: 'عمر محمد علي ياسين', className: 'G9A', toolsPoints: 8, interactionPoints: 9,
+          behaviors: []
+        },
+        {
+          id: 'S2', name: 'سلمى إيهاب عوض إبراهيم', className: 'G9A', toolsPoints: 9, interactionPoints: 8,
+          behaviors: []
+        },
+        {
+          // Realistic Example requested: 4/5 on one behavior AND 1/5 on another independent behavior!
+          id: 'S3', name: 'ياسين أحمد محمد', className: 'G9A', toolsPoints: 3, interactionPoints: 4,
+          behaviors: [
+            {
+              id: 'B-S3-1',
+              name: 'التحدث الجانبي ومقاطعة الشرح',
+              step: 4,
+              referred: false,
+              logs: [
+                { step: 1, date: '05/10/2026', period: 'الحصة 2', teacher: 'أ. حسام حلمي', actionLabel: DISCIPLINE_STEPS[0].label, note: 'تحدث جانبي متكرر أثناء قراءة النص.' },
+                { step: 2, date: '19/10/2026', period: 'الحصة 3', teacher: 'أ. حسام حلمي', actionLabel: DISCIPLINE_STEPS[1].label, note: 'مقاطعة زميله أثناء الإجابة ووقع تعهداً صفياً.' },
+                { step: 3, date: '09/11/2026', period: 'الحصة 1', teacher: 'أ. حسام حلمي', actionLabel: DISCIPLINE_STEPS[2].label, note: 'تم تغيير مقعده للصف الأمامي وتكليفه بتلخيص الفقرة.' },
+                { step: 4, date: '07/12/2026', period: 'الحصة 4', teacher: 'أ. حسام حلمي', actionLabel: DISCIPLINE_STEPS[3].label, note: 'إصرار على نفس السلوك؛ تم إرسال إشعار رسمي لولي الأمر.' }
+              ]
+            },
+            {
+              id: 'B-S3-2',
+              name: 'عدم إحضار الأدوات والكتب',
+              step: 1,
+              referred: false,
+              logs: [
+                { step: 1, date: '16/12/2026', period: 'الحصة 2', teacher: 'أ. حسام حلمي', actionLabel: DISCIPLINE_STEPS[0].label, note: 'نسيان كتاب القراءة لأول مرة هذا التيرم.' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'S4', name: 'ملك رامي صلاح الدين', className: 'G9A', toolsPoints: 8, interactionPoints: 7,
+          behaviors: []
+        },
+        {
+          id: 'S5', name: 'أدهم محمد نبيل عثمان', className: 'G9A', toolsPoints: 4, interactionPoints: 5,
+          behaviors: [
+            {
+              id: 'B-S5-1',
+              name: 'استخدام الهاتف داخل الحصة',
+              step: 2,
+              referred: false,
+              logs: [
+                { step: 1, date: '12/11/2026', period: 'الحصة 5', teacher: 'أ. حسام حلمي', actionLabel: DISCIPLINE_STEPS[0].label, note: 'إخراج الهاتف أسفل الدرج وتم التنبيه شفوياً.' },
+                { step: 2, date: '15/12/2026', period: 'الحصة 3', teacher: 'أ. حسام حلمي', actionLabel: DISCIPLINE_STEPS[1].label, note: 'تكرار استخدام الهاتف؛ تم توقيع تعهد صفي.' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'S6', name: 'عبدالرحمن محمود أحمد', className: 'G9A', toolsPoints: 2, interactionPoints: 2,
+          behaviors: [
+            {
+              id: 'B-S6-1',
+              name: 'عدم أداء الواجب المدرسي',
+              step: 5,
+              referred: true,
+              logs: [
+                { step: 1, date: '01/10/2026', period: 'الحصة 1', teacher: 'أ. حسام حلمي', actionLabel: DISCIPLINE_STEPS[0].label, note: 'لم يحضر واجب النحو؛ تنبيه شفوي.' },
+                { step: 2, date: '15/10/2026', period: 'الحصة 2', teacher: 'أ. حسام حلمي', actionLabel: DISCIPLINE_STEPS[1].label, note: 'تكرار عدم حل الواجب؛ تنبيه كتابي.' },
+                { step: 3, date: '03/11/2026', period: 'الحصة 4', teacher: 'أ. حسام حلمي', actionLabel: DISCIPLINE_STEPS[2].label, note: 'تكليف بواجب تعويضي داخل الفسحة.' },
+                { step: 4, date: '24/11/2026', period: 'الحصة 2', teacher: 'أ. حسام حلمي', actionLabel: DISCIPLINE_STEPS[3].label, note: 'إخطار ولي الأمر بإهمال الواجبات المتكرر.' },
+                { step: 5, date: '21/12/2026', period: 'الحصة 1', teacher: 'أ. حسام حلمي', actionLabel: DISCIPLINE_STEPS[4].label, note: 'المرة الخامسة طوال التيرم ← إحالة تلقائية للأخصائي.' }
+              ]
+            },
+            {
+              id: 'B-S6-2',
+              name: 'النوم أو عدم الانتباه',
+              step: 2,
+              referred: false,
+              logs: [
+                { step: 1, date: '10/11/2026', period: 'الحصة 6', teacher: 'أ. حسام حلمي', actionLabel: DISCIPLINE_STEPS[0].label, note: 'إرهاق ونوم على المقعد.' },
+                { step: 2, date: '14/12/2026', period: 'الحصة 5', teacher: 'أ. حسام حلمي', actionLabel: DISCIPLINE_STEPS[1].label, note: 'تكرار عدم الانتباه وتنبيه كتابي.' }
+              ]
+            }
+          ]
+        },
+
+        // ==================== G9B ====================
+        {
+          id: 'S7', name: 'فرح أحمد راشد النجار', className: 'G9B', toolsPoints: 10, interactionPoints: 9,
+          behaviors: []
+        },
+        {
+          id: 'S8', name: 'سيف أسامة يوسف الهلال', className: 'G9B', toolsPoints: 2, interactionPoints: 3,
+          behaviors: [
+            {
+              id: 'B-S8-1',
+              name: 'التحرك بدون إذن داخل الفصل',
+              step: 5,
+              referred: true,
+              logs: [
+                { step: 1, date: '04/10/2026', period: 'الحصة 3', teacher: 'أ. حسام حلمي', actionLabel: DISCIPLINE_STEPS[0].label, note: 'القيام من المقعد أثناء الشرح.' },
+                { step: 2, date: '18/10/2026', period: 'الحصة 2', teacher: 'أ. حسام حلمي', actionLabel: DISCIPLINE_STEPS[1].label, note: 'تكرار التحرك بين الصفوف؛ تعهد صفي.' },
+                { step: 3, date: '08/11/2026', period: 'الحصة 5', teacher: 'أ. حسام حلمي', actionLabel: DISCIPLINE_STEPS[2].label, note: 'تغيير المقعد وتكليف بنشاط صفي.' },
+                { step: 4, date: '29/11/2026', period: 'الحصة 4', teacher: 'أ. حسام حلمي', actionLabel: DISCIPLINE_STEPS[3].label, note: 'إنذار رسمي وإشعار ولي الأمر.' },
+                { step: 5, date: '20/12/2026', period: 'الحصة 3', teacher: 'أ. حسام حلمي', actionLabel: DISCIPLINE_STEPS[4].label, note: 'استنفاد الإجراءات الخمسة لنفس السلوك وإحالة للأخصائي.' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'S9', name: 'مروان عمرو أحمد زغلول', className: 'G9B', toolsPoints: 4, interactionPoints: 4,
+          behaviors: [
+            {
+              id: 'B-S9-1',
+              name: 'عدم إحضار الأدوات والكتب',
+              step: 3,
+              referred: false,
+              logs: [
+                { step: 1, date: '11/10/2026', period: 'الحصة 1', teacher: 'أ. حسام حلمي', actionLabel: DISCIPLINE_STEPS[0].label, note: 'عدم إحضار الكراسة.' },
+                { step: 2, date: '02/11/2026', period: 'الحصة 2', teacher: 'أ. حسام حلمي', actionLabel: DISCIPLINE_STEPS[1].label, note: 'عدم إحضار الكتاب المدرسي.' },
+                { step: 3, date: '08/12/2026', period: 'الحصة 4', teacher: 'أ. حسام حلمي', actionLabel: DISCIPLINE_STEPS[2].label, note: 'تكليف بنقل الدرس بعد الحصة.' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'S10', name: 'دينا محمود ماهر حلمي', className: 'G9B', toolsPoints: 8, interactionPoints: 8,
+          behaviors: []
+        },
+
+        // ==================== G10A ====================
+        {
+          id: 'S11', name: 'حبيبة محمد أحمد سعد', className: 'G10A', toolsPoints: 9, interactionPoints: 9,
+          behaviors: []
+        },
+        {
+          id: 'S12', name: 'بلال أحمد سيد علي', className: 'G10A', toolsPoints: 3, interactionPoints: 4,
+          behaviors: [
+            {
+              id: 'B-S12-1',
+              name: 'مخالفة الزي المدرسي',
+              step: 4,
+              referred: false,
+              logs: [
+                { step: 1, date: '06/10/2026', period: 'الحصة 1', teacher: 'أ. حسام حلمي', actionLabel: DISCIPLINE_STEPS[0].label, note: 'عدم ارتداء القميص المدرسي.' },
+                { step: 2, date: '27/10/2026', period: 'الحصة 1', teacher: 'أ. حسام حلمي', actionLabel: DISCIPLINE_STEPS[1].label, note: 'تكرار مخالفة الزي؛ تعهد صفي.' },
+                { step: 3, date: '17/11/2026', period: 'الحصة 2', teacher: 'أ. حسام حلمي', actionLabel: DISCIPLINE_STEPS[2].label, note: 'تكليف تربوي إضافي.' },
+                { step: 4, date: '14/12/2026', period: 'الحصة 1', teacher: 'أ. حسام حلمي', actionLabel: DISCIPLINE_STEPS[3].label, note: 'إشعار ولي الأمر بتكرار مخالفة الزي.' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'S13', name: 'طارق زياد محمد ياسين', className: 'G10A', toolsPoints: 5, interactionPoints: 4,
+          behaviors: [
+            {
+              id: 'B-S13-1',
+              name: 'التحدث الجانبي ومقاطعة الشرح',
+              step: 2,
+              referred: false,
+              logs: [
+                { step: 1, date: '19/11/2026', period: 'الحصة 3', teacher: 'أ. حسام حلمي', actionLabel: DISCIPLINE_STEPS[0].label, note: 'أحاديث جانبية أثناء الشرح.' },
+                { step: 2, date: '11/12/2026', period: 'الحصة 4', teacher: 'أ. حسام حلمي', actionLabel: DISCIPLINE_STEPS[1].label, note: 'تكرار الحديث الجانبي؛ تنبيه كتابي.' }
+              ]
+            }
+          ]
+        }
+      ],
+
+      // Specialist Referred Cases (Linked to Specific Recurring Behavior or Immediate Severe Violation)
+      referredCases: [
+        {
+          id: 'CASE-1',
+          studentId: 'S6',
+          behaviorId: 'B-S6-1',
+          behaviorName: 'عدم أداء الواجب المدرسي',
+          referralType: 'استنفاد الإجراءات الخمسة (5/5 طوال التيرم)',
+          referredAt: '21/12/2026 - 09:10 ص',
+          status: 'قيد المتابعة', // 'جديدة' | 'قيد المتابعة' | 'تم استدعاء ولي الأمر' | 'تحسن السلوك'
+          sessions: [
+            {
+              date: '22/12/2026 - 11:30 ص',
+              type: 'جلسة إرشادية فردية',
+              notes: 'تبين أن الطالب يواجه صعوبة في تنظيم وقته بعد المدرسة؛ تم وضع جدول متابعة أسبوعي بالتعاون مع ولي الأمر.'
+            }
+          ]
+        },
+        {
+          id: 'CASE-2',
+          studentId: 'S8',
+          behaviorId: 'B-S8-1',
+          behaviorName: 'التحرك بدون إذن داخل الفصل',
+          referralType: 'استنفاد الإجراءات الخمسة (5/5 طوال التيرم)',
+          referredAt: '20/12/2026 - 10:40 ص',
+          status: 'جديدة',
+          sessions: []
+        }
+      ],
+
+      feedbackRequests: [
+        {
+          id: 'REQ-1',
+          studentId: 'S3',
+          prompt: 'الطالب وصل للمرحلة 4/5 في سلوك (التحدث الجانبي ومقاطعة الشرح)؛ يرجى كتابة تقييمكم التربوي قبل الوصول للإحالة.',
+          createdAt: '24/12/2026 - 09:30 ص',
+          responses: [
+            { teacher: 'أ. محمود نبيل (الرياضيات)', text: 'الطالب متميز ذهنياً لكنه ينشغل بالحديث مع زملائه بمجرد إنهاء التمرين بسرعة.', time: '09:48 ص' },
+            { teacher: 'أ. ندى شريف (العلوم)', text: 'يستجيب بشكل ممتاز عند تكليفه بدور قيادي داخل المجموعة.', time: '10:05 ص' }
+          ]
+        }
+      ],
+
+      sessionAnalytics: [
+        { teacher: 'أ. حسام حلمي', subject: 'اللغة العربية', className: 'G9A / G9B / G10A', disciplineRate: 91, disruptionRate: 9, activityLevel: 'مرتفع جداً (98%)' },
+        { teacher: 'أ. ندى شريف', subject: 'العلوم', className: 'G9A / G9B', disciplineRate: 86, disruptionRate: 14, activityLevel: 'مرتفع (92%)' },
+        { teacher: 'أ. محمود نبيل', subject: 'الرياضيات', className: 'G9B / G10A', disciplineRate: 74, disruptionRate: 26, activityLevel: 'مرتفع (90%)' },
+        { teacher: 'أ. راندا كمال', subject: 'اللغة الإنجليزية', className: 'G9A / G10A', disciplineRate: 88, disruptionRate: 12, activityLevel: 'متوسط (75%)' },
+        { teacher: 'أ. شريف عادل', subject: 'الدراسات الاجتماعية', className: 'G9B / G10A', disciplineRate: 68, disruptionRate: 32, activityLevel: 'مرتفع (89%)' }
+      ],
+
+      accounts: [
+        { id: 'ACC-1', name: 'أ. حسام حلمي', email: 'hossam@school.edu', role: 'معلم', classes: 'G9A, G9B, G10A', isCoAdmin: false, active: true },
+        { id: 'ACC-2', name: 'أ. طارق محمود', email: 'tarek@school.edu', role: 'مشرف دور', classes: 'الدور الثاني', isCoAdmin: false, active: true },
+        { id: 'ACC-3', name: 'أ. كريم حسن', email: 'karim@school.edu', role: 'أخصائي', classes: 'جميع المراحل', isCoAdmin: false, active: true },
+        { id: 'ACC-4', name: 'أ. سارة علي', email: 'sara.admin@school.edu', role: 'أدمن رئيسي', classes: 'إدارة المدرسة', isCoAdmin: true, active: true },
+        { id: 'ACC-5', name: 'أ. محمود نبيل', email: 'mahmoud@school.edu', role: 'معلم', classes: 'G9B, G10A', isCoAdmin: false, active: true },
+        { id: 'ACC-6', name: 'أ. ندى شريف', email: 'nada@school.edu', role: 'معلم', classes: 'G9A, G9B', isCoAdmin: true, active: true }
+      ]
+    };
+
+    // =========================================================================
+    // 3. WEB AUDIO API SYNTHESIZED ALARM
+    // =========================================================================
+    let audioCtx = null;
+    let alarmInterval = null;
+
+    function playAlarmBeep() {
+      if (state.alarmMuted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.setValueAtTime(660, now + 0.18);
+        osc.frequency.setValueAtTime(880, now + 0.36);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.55);
+      } catch (e) {}
+    }
+
+    function startAlarmSound() {
+      stopAlarmSound();
+      playAlarmBeep();
+      alarmInterval = setInterval(() => {
+        if (state.activeEmergency && !state.alarmMuted) {
+          const anyoneOnWay = state.activeEmergency.responses.some(r => r.status === 'on_way');
+          if (!anyoneOnWay) playAlarmBeep();
+        }
+      }, 1400);
+    }
+
+    function stopAlarmSound() {
+      if (alarmInterval) {
+        clearInterval(alarmInterval);
+        alarmInterval = null;
+      }
+    }
+
+    // =========================================================================
+    // 4. TIMERS (AUTO-ESCALATION & SMARTBOARD AUTO-LOGOUT)
+    // =========================================================================
+    setInterval(() => {
+      if (state.activeEmergency) {
+        const anyoneOnWay = state.activeEmergency.responses.some(r => r.status === 'on_way');
+        if (!anyoneOnWay && state.activeEmergency.escalationCountdown > 0) {
+          state.activeEmergency.escalationCountdown--;
+          if (state.activeEmergency.escalationCountdown === 0 && !state.activeEmergency.escalated) {
+            state.activeEmergency.escalated = true;
+            showToast('⚠️ تصعيد تلقائي: لم يستجب أحد بـ "أنا في الطريق" خلال 45 ثانية! تم تنبيه الإدارة العليا.', 'error');
+            playAlarmBeep();
+          }
+          const cdEl = document.getElementById('alarm-countdown-text');
+          if (cdEl) {
+            cdEl.textContent = state.activeEmergency.escalated
+              ? '⚠️ تم التصعيد التلقائي للإدارة العليا (لا توجد تغطية ميدانية)!'
+              : `تصعيد تلقائي للإدارة خلال ${state.activeEmergency.escalationCountdown} ثانية`;
+          }
+        }
+      }
+
+      if (state.currentRole === 'teacher' && state.deviceMode === 'smartboard' && state.smartboardUnlocked) {
+        state.smartboardAutoLogoutSec--;
+        if (state.smartboardAutoLogoutSec <= 0) {
+          state.smartboardUnlocked = false;
+          state.smartboardAutoLogoutSec = 300;
+          showToast('تم قفل شاشة السبورة تلقائياً لحماية حساب المعلم.', 'info');
+          renderAll();
+        } else {
+          const sbTimer = document.getElementById('sb-logout-timer');
+          if (sbTimer) {
+            const m = Math.floor(state.smartboardAutoLogoutSec / 60);
+            const s = String(state.smartboardAutoLogoutSec % 60).padStart(2, '0');
+            sbTimer.textContent = `${m}:${s}`;
+          }
+        }
+      }
+    }, 1000);
+
+    // =========================================================================
+    // 5. HELPER UTILITIES
+    // =========================================================================
+    function getCurrentTimeStr() {
+      return new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function getStudentById(id) {
+      return state.students.find(s => s.id === id);
+    }
+
+    function getStudentMaxStep(student) {
+      if (!student.behaviors || student.behaviors.length === 0) return 0;
+      return Math.max(...student.behaviors.map(b => b.step));
+    }
+
+    function getStudentTotalLogsCount(student) {
+      return (student.behaviors || []).reduce((sum, b) => sum + b.logs.length, 0);
+    }
+
+    function isStudentReferred(student) {
+      return (student.behaviors || []).some(b => b.referred) || state.referredCases.some(c => c.studentId === student.id);
+    }
+
+    function isRoleLocked(roleId) {
+      const slot = TIME_SLOTS.find(t => t.id === state.serverTime);
+      return slot ? slot.lockedRoles.includes(roleId) : false;
+    }
+
+    function getPendingTeacherRequestsCount() {
+      return state.feedbackRequests.filter(req => !req.responses.some(r => r.teacher.includes('أ. حسام حلمي'))).length;
+    }
+
+    function getNewCasesCount() {
+      return state.referredCases.filter(c => c.status === 'جديدة').length;
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500',
+        warning: 'bg-amber-500 text-slate-950 border-amber-400',
+        info: 'bg-slate-800 text-white border-slate-700'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-xl border text-xs sm:text-sm font-bold flex items-center justify-between gap-3 animate-fade-up ${styles[type] || styles.info}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s';
+        setTimeout(() => toast.remove(), 300);
+      }, 3800);
+    }
+
+    function openModal(html) {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = html;
+      root.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.innerHTML = '';
+    }
+
+    // =========================================================================
+    // 6. HEADER & SIMULATION CONTROLS
+    // =========================================================================
+    function renderHeader() {
+      document.getElementById('time-sim-pills').innerHTML = TIME_SLOTS.map(slot => `
+        <button onclick="setServerTime('${slot.id}')"
+          class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+            state.serverTime === slot.id ? 'bg-amber-500 text-slate-950 shadow' : 'text-slate-300 hover:bg-slate-700'
+          }">
+          ${slot.label}
+        </button>
+      `).join('');
+
+      document.getElementById('role-tabs').innerHTML = ROLES.map(role => {
+        const active = state.currentRole === role.id;
+        const locked = isRoleLocked(role.id);
+        let badge = '';
+        if (role.id === 'teacher') {
+          const pending = getPendingTeacherRequestsCount();
+          if (pending > 0) badge = `<span class="bg-amber-500 text-slate-950 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">${pending}</span>`;
+        } else if (role.id === 'supervisor' && state.activeEmergency) {
+          badge = `<span class="bg-rose-500 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full animate-pulse">طوارئ</span>`;
+        } else if (role.id === 'specialist') {
+          const newCases = getNewCasesCount();
+          if (state.activeEmergency) badge = `<span class="bg-rose-500 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full animate-pulse">طوارئ</span>`;
+          else if (newCases > 0) badge = `<span class="bg-indigo-500 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">${newCases}</span>`;
+        } else if (role.id === 'admin' && state.activeEmergency) {
+          badge = `<span class="bg-rose-500 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full animate-pulse">طوارئ</span>`;
+        }
+
+        return `
+          <button onclick="switchRole('${role.id}')"
+            class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all border ${
+              active ? 'bg-indigo-600 text-white border-indigo-400 shadow-md' : 'bg-slate-800/80 text-slate-300 border-slate-700 hover:bg-slate-700'
+            }">
+            <i data-lucide="${role.icon}" class="w-4 h-4 shrink-0"></i>
+            <span>${role.title}</span>
+            ${locked ? '<i data-lucide="lock" class="w-3.5 h-3.5 text-rose-400"></i>' : ''}
+            ${badge}
+          </button>
+        `;
+      }).join('');
+
+      const dmWrapper = document.getElementById('device-mode-wrapper');
+      if (state.currentRole === 'teacher') {
+        dmWrapper.classList.remove('hidden');
+        dmWrapper.classList.add('flex');
+        dmWrapper.innerHTML = `
+          <button onclick="setDeviceMode('mobile')"
+            class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              state.deviceMode === 'mobile' ? 'bg-emerald-600 text-white shadow' : 'text-slate-300 hover:bg-slate-700'
+            }">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+            وضع الهاتف الشخصي
+          </button>
+          <button onclick="setDeviceMode('smartboard')"
+            class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              state.deviceMode === 'smartboard' ? 'bg-blue-600 text-white shadow' : 'text-slate-300 hover:bg-slate-700'
+            }">
+            <i data-lucide="monitor" class="w-3.5 h-3.5"></i>
+            وضع السبورة الذكية (Command Area)
+          </button>
+        `;
+      } else {
+        dmWrapper.classList.add('hidden');
+        dmWrapper.classList.remove('flex');
+      }
+    }
+
+    // =========================================================================
+    // 7. EMERGENCY SYSTEM (FULL-SCREEN ALARM & QUICK RESPONSES)
+    // =========================================================================
+    const STATUS_META = {
+      on_way: { label: 'أنا في الطريق', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+      cameras: { label: 'أتابع عبر الكاميرات', badgeClass: 'bg-blue-100 text-blue-800 border-blue-300' },
+      waiting: { label: 'انتظار / خلال دقيقة', badgeClass: 'bg-amber-100 text-amber-800 border-amber-300' },
+      busy: { label: 'مشغول حالياً', badgeClass: 'bg-slate-200 text-slate-700 border-slate-300' }
+    };
+
+    function getCurrentActorInfo() {
+      const roleObj = ROLES.find(r => r.id === state.currentRole);
+      return { roleId: roleObj.id, name: roleObj.name, roleTitle: roleObj.title };
+    }
+
+    function openTriggerEmergencyModal() {
+      openModal(`
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 animate-fade-up border-t-4 border-rose-600">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2 text-rose-600">
+              <i data-lucide="siren" class="w-6 h-6"></i>
+              <h3 class="text-lg font-extrabold">إطلاق إنذار طوارئ فوري (SOS)</h3>
+            </div>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <p class="text-xs text-slate-500 mb-4">يظهر فوراً فوق الشاشة بنغمة رنين مميزة لدى مشرف الدور، الأخصائي، مسؤول الانضباط، وإدارة المدرسة.</p>
+          <div class="space-y-4">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">الفصل</label>
+                <select id="sos-class" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold outline-none focus:ring-2 focus:ring-rose-500">
+                  <option value="G9A" ${state.selectedClass === 'G9A' ? 'selected' : ''}>G9A</option>
+                  <option value="G9B" ${state.selectedClass === 'G9B' ? 'selected' : ''}>G9B</option>
+                  <option value="G10A" ${state.selectedClass === 'G10A' ? 'selected' : ''}>G10A</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">الدور</label>
+                <select id="sos-floor" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold outline-none focus:ring-2 focus:ring-rose-500">
+                  <option value="الدور الثاني" selected>الدور الثاني</option>
+                  <option value="الدور الأول">الدور الأول</option>
+                  <option value="الدور الثالث">الدور الثالث</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">نوع الحالة الطارئة</label>
+              <select id="sos-reason" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold outline-none focus:ring-2 focus:ring-rose-500">
+                ${EMERGENCY_TYPES.map(t => `<option value="${t}">${t}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظة إضافية (اختياري)</label>
+              <input id="sos-note" type="text" placeholder="مثال: أحتاج مشرف الدور فوراً عند الباب..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+            <div class="flex gap-2 pt-2">
+              <button onclick="triggerEmergency()" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-extrabold py-3 rounded-xl shadow-lg flex items-center justify-center gap-2 transition">
+                <i data-lucide="bell-ring" class="w-5 h-5"></i>
+                إطلاق الإنذار الآن
+              </button>
+              <button onclick="closeModal()" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">إلغاء</button>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    function triggerEmergency() {
+      const className = document.getElementById('sos-class').value;
+      const floor = document.getElementById('sos-floor').value;
+      const reason = document.getElementById('sos-reason').value;
+      const note = document.getElementById('sos-note').value.trim();
+
+      state.activeEmergency = {
+        id: 'EM-' + Math.floor(200 + Math.random() * 800),
+        className,
+        floor,
+        teacherName: 'أ. حسام حلمي',
+        reason: note ? `${reason} — (${note})` : reason,
+        triggeredAt: getCurrentTimeStr(),
+        escalationCountdown: 45,
+        escalated: false,
+        dismissedBy: [],
+        responses: []
+      };
+
+      closeModal();
+      startAlarmSound();
+      showToast('🚨 تم إطلاق إنذار الطوارئ لجميع العناصر المعنية!', 'error');
+      renderAll();
+    }
+
+    function checkAllBusyEscalation() {
+      if (!state.activeEmergency) return;
+      const em = state.activeEmergency;
+      const nonTeachersResponded = em.responses.length >= 2;
+      const allBusy = nonTeachersResponded && em.responses.every(r => r.status === 'busy');
+      if (allBusy && !em.escalated) {
+        em.escalated = true;
+        showToast('⚠️ تصعيد تلقائي فوري: جميع العناصر المتفاعلة "مشغول حالياً"! تم تنبيه إدارة المدرسة.', 'error');
+        playAlarmBeep();
+      }
+    }
+
+    function respondToEmergency(statusKey) {
+      if (!state.activeEmergency) return;
+      const actor = getCurrentActorInfo();
+      if (actor.roleId === 'teacher') return;
+
+      const existingIdx = state.activeEmergency.responses.findIndex(r => r.roleId === actor.roleId);
+      const entry = {
+        roleId: actor.roleId,
+        name: actor.name,
+        roleTitle: actor.roleTitle,
+        status: statusKey,
+        time: getCurrentTimeStr()
+      };
+
+      if (existingIdx >= 0) state.activeEmergency.responses[existingIdx] = entry;
+      else state.activeEmergency.responses.unshift(entry);
+
+      if (statusKey === 'on_way') stopAlarmSound();
+      if (!state.activeEmergency.dismissedBy.includes(actor.roleId)) {
+        state.activeEmergency.dismissedBy.push(actor.roleId);
+      }
+
+      checkAllBusyEscalation();
+      showToast(`تم إرسال ردك: "${STATUS_META[statusKey].label}" لجميع العناصر.`, 'success');
+      renderAll();
+    }
+
+    function simulateOtherStaffResponse() {
+      if (!state.activeEmergency) return;
+      const possibleActors = [
+        { roleId: 'supervisor', name: 'أ. طارق محمود', roleTitle: 'مشرف الدور', defaultStatus: 'on_way' },
+        { roleId: 'admin', name: 'أ. سارة علي', roleTitle: 'إدارة المدرسة', defaultStatus: 'cameras' },
+        { roleId: 'specialist', name: 'أ. كريم حسن', roleTitle: 'الأخصائي', defaultStatus: 'waiting' }
+      ];
+      const candidates = possibleActors.filter(a => a.roleId !== state.currentRole);
+      const next = candidates.find(c => !state.activeEmergency.responses.some(r => r.roleId === c.roleId)) || candidates[0];
+
+      const existingIdx = state.activeEmergency.responses.findIndex(r => r.roleId === next.roleId);
+      const entry = {
+        roleId: next.roleId,
+        name: next.name,
+        roleTitle: next.roleTitle,
+        status: next.defaultStatus,
+        time: getCurrentTimeStr()
+      };
+      if (existingIdx >= 0) state.activeEmergency.responses[existingIdx] = entry;
+      else state.activeEmergency.responses.unshift(entry);
+
+      if (entry.status === 'on_way') stopAlarmSound();
+      showToast(`تفاعل لحظي: ${next.name} (${STATUS_META[entry.status].label})`, 'info');
+      renderAll();
+    }
+
+    function resolveEmergency() {
+      if (!state.activeEmergency) return;
+      const actor = getCurrentActorInfo();
+      const em = state.activeEmergency;
+      state.emergencyHistory.unshift({
+        id: em.id,
+        className: em.className,
+        floor: em.floor,
+        teacherName: em.teacherName,
+        reason: em.reason,
+        triggeredAt: em.triggeredAt,
+        resolvedAt: getCurrentTimeStr(),
+        resolvedBy: `${actor.name} (${actor.roleTitle})`,
+        responseSeconds: Math.max(5, 45 - em.escalationCountdown)
+      });
+      state.activeEmergency = null;
+      stopAlarmSound();
+      showToast('✅ تم احتواء الموقف وإغلاق بلاغ الطوارئ وتوثيقه في السجل.', 'success');
+      renderAll();
+    }
+
+    function dismissOverlayForCurrentRole() {
+      if (!state.activeEmergency) return;
+      if (!state.activeEmergency.dismissedBy.includes(state.currentRole)) {
+        state.activeEmergency.dismissedBy.push(state.currentRole);
+      }
+      stopAlarmSound();
+      renderAll();
+    }
+
+    function toggleAlarmMute() {
+      state.alarmMuted = !state.alarmMuted;
+      if (state.alarmMuted) stopAlarmSound();
+      else if (state.activeEmergency) startAlarmSound();
+      renderAll();
+    }
+
+    function renderQuickResponseButtons(roleId, isDarkOverlay = false) {
+      if (!state.activeEmergency || roleId === 'teacher') return '';
+      const myResponse = state.activeEmergency.responses.find(r => r.roleId === roleId);
+      const isOnWay = myResponse && myResponse.status === 'on_way';
+
+      return `
+        <div class="flex flex-wrap gap-2">
+          <button onclick="respondToEmergency('on_way')"
+            class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-sm transition shadow-md ${
+              isOnWay ? 'bg-emerald-700 text-white ring-2 ring-emerald-300' : 'bg-emerald-600 hover:bg-emerald-500 text-white'
+            }">
+            <i data-lucide="navigation" class="w-4 h-4"></i>
+            أنا في الطريق
+          </button>
+
+          ${roleId === 'admin' ? `
+            <button onclick="respondToEmergency('cameras')"
+              class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-sm transition shadow-md ${
+                myResponse?.status === 'cameras' ? 'bg-blue-700 text-white ring-2 ring-blue-300' : 'bg-blue-600 hover:bg-blue-500 text-white'
+              }">
+              <i data-lucide="video" class="w-4 h-4"></i>
+              أتابع عبر الكاميرات
+            </button>
+          ` : ''}
+
+          <button onclick="respondToEmergency('waiting')"
+            class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-sm transition shadow-md ${
+              myResponse?.status === 'waiting' ? 'bg-amber-600 text-white ring-2 ring-amber-300' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+            }">
+            <i data-lucide="clock" class="w-4 h-4"></i>
+            انتظار / خلال دقيقة
+          </button>
+
+          <button onclick="respondToEmergency('busy')"
+            class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-sm transition shadow-md ${
+              myResponse?.status === 'busy'
+                ? 'bg-slate-600 text-white ring-2 ring-slate-300'
+                : (isDarkOverlay ? 'bg-slate-700 hover:bg-slate-600 text-slate-100' : 'bg-slate-200 hover:bg-slate-300 text-slate-800')
+            }">
+            <i data-lucide="minus-circle" class="w-4 h-4"></i>
+            مشغول حالياً
+          </button>
+
+          ${isOnWay ? `
+            <button onclick="resolveEmergency()"
+              class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-extrabold text-sm bg-teal-700 hover:bg-teal-600 text-white shadow-lg ring-2 ring-teal-300 transition">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              وصلت / تم الاحتواء
+            </button>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderLiveResponsesFeed(isDark = false) {
+      if (!state.activeEmergency) return '';
+      const responses = state.activeEmergency.responses;
+      if (responses.length === 0) {
+        return `<p class="text-xs ${isDark ? 'text-rose-200' : 'text-slate-500'} italic">بانتظار تفاعل العناصر المعنية...</p>`;
+      }
+      return `
+        <div class="space-y-2">
+          ${responses.map(r => {
+            const meta = STATUS_META[r.status];
+            return `
+              <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border ${
+                isDark ? 'bg-slate-900/60 border-rose-500/40 text-white' : 'bg-slate-50 border-slate-200 text-slate-800'
+              }">
+                <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
+                  <span>${r.name}</span>
+                  <span class="text-[11px] font-normal ${isDark ? 'text-slate-300' : 'text-slate-500'}">(${r.roleTitle})</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${meta.badgeClass}">${meta.label}</span>
+                  <span class="text-[11px] text-slate-400">${r.time}</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderActiveEmergencyCard(roleId) {
+      if (!state.activeEmergency) return '';
+      if (roleId === 'teacher' && state.deviceMode === 'smartboard') return '';
+      const em = state.activeEmergency;
+
+      return `
+        <div class="mb-5 bg-rose-50 border-2 border-rose-500 rounded-2xl p-4 sm:p-5 shadow-md animate-fade-up">
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+            <div class="flex items-start gap-3">
+              <div class="w-11 h-11 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 sos-pulse">
+                <i data-lucide="siren" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="bg-rose-600 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full">إنذار طوارئ نشط</span>
+                  <span class="text-sm font-extrabold text-rose-900">فصل ${em.className} — ${em.floor}</span>
+                  <span class="text-xs text-rose-700 font-semibold">(${em.triggeredAt})</span>
+                </div>
+                <p class="text-sm font-bold text-slate-800 mt-1">${em.reason} <span class="text-slate-500 font-normal">• المُبلّغ: ${em.teacherName}</span></p>
+                ${em.escalated ? '<p class="text-xs font-extrabold text-rose-700 mt-1">⚠️ تنبيه تصعيد تلقائي: لم يتم تأكيد توجه أحد للفصل بعد!</p>' : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="simulateOtherStaffResponse()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-white border border-rose-300 text-rose-700 hover:bg-rose-100 transition flex items-center gap-1">
+                <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                محاكاة تفاعل عنصر آخر
+              </button>
+              <button onclick="toggleAlarmMute()" class="p-2 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100" title="كتم/تشغيل الصوت">
+                <i data-lucide="${state.alarmMuted ? 'volume-x' : 'volume-2'}" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          ${roleId !== 'teacher' ? `
+            <div class="mb-4 pb-4 border-b border-rose-200">
+              <p class="text-xs font-bold text-rose-800 mb-2">الرد السريع (يظهر فوراً لباقي العناصر):</p>
+              ${renderQuickResponseButtons(roleId, false)}
+            </div>
+          ` : ''}
+
+          <div>
+            <p class="text-xs font-bold text-slate-700 mb-2 flex items-center gap-1.5">
+              <i data-lucide="activity" class="w-3.5 h-3.5 text-rose-600"></i>
+              تفاعل العناصر المعنية لحظياً:
+            </p>
+            ${renderLiveResponsesFeed(false)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAlarmOverlays() {
+      const overlay = document.getElementById('fullscreen-alarm-overlay');
+      const sbBanner = document.getElementById('smartboard-sos-banner');
+
+      if (state.activeEmergency && state.currentRole === 'teacher' && state.deviceMode === 'smartboard' && !isRoleLocked('teacher')) {
+        const anyoneOnWay = state.activeEmergency.responses.some(r => r.status === 'on_way');
+        sbBanner.classList.remove('hidden');
+        sbBanner.innerHTML = `
+          <div class="w-9 h-9 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <p class="text-xs font-extrabold text-emerald-400">إشعار صامت للسبورة الذكية</p>
+            <p class="text-sm font-bold text-white">${anyoneOnWay ? 'تم استلام البلاغ — المساعدة في الطريق' : 'تم إرسال البلاغ للإشراف بنجاح'}</p>
+          </div>
+        `;
+      } else {
+        sbBanner.classList.add('hidden');
+      }
+
+      const showFullScreen =
+        state.activeEmergency &&
+        state.currentRole !== 'teacher' &&
+        !isRoleLocked(state.currentRole) &&
+        !state.activeEmergency.dismissedBy.includes(state.currentRole);
+
+      if (showFullScreen) {
+        const em = state.activeEmergency;
+        overlay.classList.remove('hidden');
+        overlay.innerHTML = `
+          <div class="max-w-2xl w-full bg-slate-950/90 border-2 border-rose-500 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-14 h-14 rounded-2xl bg-rose-600 flex items-center justify-center sos-pulse">
+                  <i data-lucide="siren" class="w-8 h-8 text-white"></i>
+                </div>
+                <div>
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-rose-400">إنذار طوارئ — ظهور فوق الشاشة</span>
+                  <h2 class="text-2xl sm:text-3xl font-black text-white">فصل ${em.className} • ${em.floor}</h2>
+                </div>
+              </div>
+              <button onclick="toggleAlarmMute()" class="p-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white" title="كتم الصوت">
+                <i data-lucide="${state.alarmMuted ? 'volume-x' : 'volume-2'}" class="w-5 h-5"></i>
+              </button>
+            </div>
+
+            <div class="bg-rose-950/60 border border-rose-500/40 rounded-2xl p-4 space-y-2">
+              <p class="text-lg font-extrabold text-rose-100">${em.reason}</p>
+              <div class="flex flex-wrap gap-4 text-xs text-rose-200">
+                <span>المُبلّغ: <strong>${em.teacherName}</strong></span>
+                <span>وقت البلاغ: <strong>${em.triggeredAt}</strong></span>
+              </div>
+              <div id="alarm-countdown-text" class="text-xs font-bold text-amber-300 pt-1">
+                ${em.escalated ? '⚠️ تم التصعيد التلقائي للإدارة العليا (لا توجد تغطية ميدانية)!' : `تصعيد تلقائي للإدارة خلال ${em.escalationCountdown} ثانية`}
+              </div>
+            </div>
+
+            <div>
+              <p class="text-xs font-bold text-slate-300 mb-3">اختر ردك الفوري (يظهر لباقي العناصر ببياناتك):</p>
+              ${renderQuickResponseButtons(state.currentRole, true)}
+            </div>
+
+            <div class="pt-3 border-t border-slate-800">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-300">تفاعل بقية العناصر لحظياً:</span>
+                <button onclick="simulateOtherStaffResponse()" class="text-xs font-bold text-amber-300 hover:underline">+ محاكاة تفاعل عنصر آخر</button>
+              </div>
+              ${renderLiveResponsesFeed(true)}
+            </div>
+
+            <div class="flex justify-end">
+              <button onclick="dismissOverlayForCurrentRole()" class="text-xs text-slate-400 hover:text-white underline">تصغير النافذة والمتابعة داخل الواجهة</button>
+            </div>
+          </div>
+        `;
+      } else {
+        overlay.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 8. SERVER TIME LOCK SCREEN
+    // =========================================================================
+    function renderTimeLockScreen(roleObj) {
+      return `
+        <div class="max-w-xl mx-auto my-12 bg-white rounded-3xl shadow-lg border border-slate-200 p-8 text-center animate-fade-up">
+          <div class="w-20 h-20 mx-auto rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mb-5">
+            <i data-lucide="lock" class="w-10 h-10"></i>
+          </div>
+          <h2 class="text-2xl font-extrabold text-slate-900 mb-2">النظام مغلق حالياً خارج مواعيد العمل</h2>
+          <p class="text-slate-600 text-sm mb-5 leading-relaxed">
+            عذراً <strong>${roleObj.name}</strong>، واجهة <strong>${roleObj.title}</strong> متاحة فقط خلال الساعات الرسمية المعتمدة على الخادم (<strong>${roleObj.hours}</strong>).
+          </p>
+          <div class="inline-flex items-center gap-2 bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold mb-6">
+            <i data-lucide="server" class="w-4 h-4 text-indigo-600"></i>
+            توقيت الخادم الحالي: ${TIME_SLOTS.find(t => t.id === state.serverTime).label}
+          </div>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button onclick="setServerTime('10:15')" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition">
+              العودة لتوقيت الحصص (10:15 ص)
+            </button>
+            <button onclick="switchRole('admin')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition">
+              الانتقال لواجهة الإدارة (مفتوح 24/7)
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. TEACHER VIEW (PER-BEHAVIOR 5-STEP TRACKER)
+    // =========================================================================
+    function renderTeacherView() {
+      if (state.deviceMode === 'smartboard' && !state.smartboardUnlocked) {
+        return `
+          <div class="max-w-md mx-auto my-8 bg-white rounded-3xl shadow-xl border border-slate-200 p-7 animate-fade-up">
+            <div class="text-center mb-6">
+              <div class="w-16 h-16 mx-auto rounded-2xl bg-blue-600 text-white flex items-center justify-center mb-3 shadow-lg">
+                <i data-lucide="monitor-smartphone" class="w-8 h-8"></i>
+              </div>
+              <span class="text-xs font-bold bg-blue-50 text-blue-700 px-3 py-1 rounded-full">وضع السبورة الذكية • Command Area</span>
+              <h2 class="text-xl font-extrabold text-slate-900 mt-3">تسجيل دخول المعلم</h2>
+              <p class="text-xs text-slate-500 mt-1">مطلوب التحقق لحماية حساب المعلم ومنع دخول الطلاب بدون إذن</p>
+            </div>
+            <div class="space-y-3 mb-5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني المدرسي</label>
+                <input id="sb-email" type="email" value="hossam@school.edu" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-blue-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور</label>
+                <input id="sb-pass" type="password" value="123456" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-blue-500 outline-none" />
+              </div>
+              <button onclick="unlockSmartboard()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold py-3 rounded-xl shadow transition">دخول إلى واجهة الفصل</button>
+            </div>
+            <div class="relative flex py-2 items-center">
+              <div class="flex-grow border-t border-slate-200"></div>
+              <span class="flex-shrink mx-3 text-xs text-slate-400 font-bold">أو للدخول الآمن أمام الطلاب</span>
+              <div class="flex-grow border-t border-slate-200"></div>
+            </div>
+            <button onclick="unlockSmartboard(true)" class="mt-3 w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition">
+              <i data-lucide="qr-code" class="w-5 h-5 text-emerald-400"></i>
+              تسجيل دخول سريع عبر QR من الهاتف
+            </button>
+          </div>
+        `;
+      }
+
+      const classStudents = state.students.filter(s => s.className === state.selectedClass);
+
+      return `
+        ${renderActiveEmergencyCard('teacher')}
+
+        <!-- Info Banner explaining per-behavior 5-step rule -->
+        <div class="mb-4 bg-indigo-50 border border-indigo-200 rounded-2xl px-4 py-3 flex items-center gap-3 text-xs sm:text-sm text-indigo-900">
+          <i data-lucide="info" class="w-5 h-5 text-indigo-600 shrink-0"></i>
+          <span><strong>قاعدة التدرج التراكمي طوال التيرم:</strong> لكل سلوك متكرر عداد مستقل من <strong>1 إلى 5</strong>. تكرار سلوك واحد لا يرفع عداد سلوك آخر، والوصول إلى <strong>5/5</strong> في نفس السلوك يحيل الطالب تلقائياً للأخصائي.</span>
+        </div>
+
+        <!-- Top Teacher Action Bar -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 mb-5 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">أ. حسام حلمي <span class="text-sm font-semibold text-indigo-600">• اللغة العربية</span></h2>
+              <p class="text-xs text-slate-500">ساعات العمل المسموحة: 8:00 ص – 2:40 م</p>
+            </div>
+            ${state.deviceMode === 'smartboard' ? `
+              <div class="flex items-center gap-2 bg-blue-50 text-blue-800 px-3 py-1.5 rounded-xl border border-blue-200 text-xs font-bold">
+                <i data-lucide="shield" class="w-4 h-4"></i>
+                قفل تلقائي بعد: <span id="sb-logout-timer" class="font-mono">4:55</span>
+                <button onclick="lockSmartboardNow()" class="mr-2 text-rose-600 hover:underline font-extrabold">قفل الآن</button>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+              ${['G9A', 'G9B', 'G10A'].map(cls => `
+                <button onclick="selectClass('${cls}')"
+                  class="px-4 py-1.5 rounded-lg text-sm font-extrabold transition ${
+                    state.selectedClass === cls ? 'bg-indigo-600 text-white shadow' : 'text-slate-600 hover:bg-slate-200'
+                  }">
+                  ${cls}
+                </button>
+              `).join('')}
+            </div>
+
+            <button onclick="openTriggerEmergencyModal()"
+              class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold px-5 py-2.5 rounded-xl shadow-lg sos-pulse flex items-center gap-2 transition">
+              <i data-lucide="siren" class="w-5 h-5"></i>
+              زر الطوارئ SOS
+            </button>
+          </div>
+        </div>
+
+        <!-- Students Cards Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+          ${classStudents.map(st => {
+            const totalPos = st.toolsPoints + st.interactionPoints;
+            const referred = isStudentReferred(st);
+            return `
+              <div class="bg-white rounded-2xl shadow-sm border ${referred ? 'border-rose-300 bg-rose-50/20' : 'border-slate-200'} p-4 flex flex-col justify-between gap-3">
+                <!-- Student Header -->
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h3 class="font-extrabold text-slate-900 text-base">${st.name}</h3>
+                      ${referred ? '<span class="bg-rose-100 text-rose-700 text-[11px] font-extrabold px-2 py-0.5 rounded-full">مُحال للأخصائي</span>' : ''}
+                    </div>
+                    <div class="flex items-center gap-2 mt-1 text-xs text-slate-500">
+                      <span class="text-emerald-700 font-bold">نقاط التميز: ${totalPos}</span>
+                      <span>•</span>
+                      <span>الأدوات: ${st.toolsPoints} | التفاعل: ${st.interactionPoints}</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="openBehaviorActionModal('${st.id}')"
+                      class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
+                      <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-amber-400"></i>
+                      تسجيل تكرار سلوك / إجراء
+                    </button>
+                    <button onclick="openImmediateReferralModal('${st.id}')" title="إحالة فورية لمخالفة جسيمة"
+                      class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold p-2 rounded-xl transition">
+                      <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Positive Reinforcement Quick Buttons -->
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="addPositivePoint('${st.id}', 'tools')"
+                    class="flex-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl py-1.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="book-check" class="w-3.5 h-3.5"></i>
+                    + إحضار الأدوات
+                  </button>
+                  <button onclick="addPositivePoint('${st.id}', 'interaction')"
+                    class="flex-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 rounded-xl py-1.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    + تفاعل مميز في الحصة
+                  </button>
+                </div>
+
+                <!-- Independent Per-Behavior Trackers -->
+                <div class="pt-2 border-t border-slate-100 space-y-2.5">
+                  <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
+                    <span>سجل السلوكيات التراكمية طوال التيرم (${st.behaviors.length})</span>
+                  </div>
+                  ${st.behaviors.length === 0 ? `
+                    <div class="text-xs text-emerald-700 bg-emerald-50/70 border border-emerald-100 rounded-xl px-3 py-2 font-semibold flex items-center gap-2">
+                      <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                      سجل السلوكيات نظيف تماماً هذا التيرم.
+                    </div>
+                  ` : st.behaviors.map(b => {
+                    const pct = (b.step / 5) * 100;
+                    const barColor = b.step === 5 ? 'bg-rose-600' : b.step === 4 ? 'bg-amber-500' : 'bg-indigo-500';
+                    const badgeHtml = b.step === 5
+                      ? '<span class="bg-rose-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">5/5 مُحال للأخصائي</span>'
+                      : b.step === 4
+                        ? '<span class="bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold px-2 py-0.5 rounded-full">⚠️ 4/5 خطوة على الإحالة</span>'
+                        : `<span class="bg-slate-100 text-slate-700 text-[10px] font-extrabold px-2 py-0.5 rounded-full">${b.step} / 5</span>`;
+                    return `
+                      <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <span class="text-xs font-extrabold text-slate-800">${b.name}</span>
+                          <div class="flex items-center gap-1.5">
+                            ${badgeHtml}
+                            <button onclick="openBehaviorTimelineModal('${st.id}', '${b.id}')" class="text-[11px] font-bold text-indigo-600 hover:underline">
+                              السجل الزمني
+                            </button>
+                          </div>
+                        </div>
+                        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                          <div style="width: ${pct}%" class="h-full ${barColor} transition-all"></div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Feedback Requests from Discipline Officer -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <div class="flex items-center gap-2 mb-4">
+            <i data-lucide="message-square-plus" class="w-5 h-5 text-indigo-600"></i>
+            <h3 class="text-base font-extrabold text-slate-900">طلبات رأي المعلمين الواردة من مسؤول الانضباط</h3>
+          </div>
+          <div class="space-y-4">
+            ${state.feedbackRequests.map(req => {
+              const st = getStudentById(req.studentId);
+              const myReply = req.responses.find(r => r.teacher.includes('أ. حسام حلمي'));
+              return `
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span class="font-extrabold text-sm text-slate-900">الطالب: ${st ? st.name : ''} (${st ? st.className : ''})</span>
+                    <span class="text-xs text-slate-500">${req.createdAt}</span>
+                  </div>
+                  <p class="text-xs text-slate-700 mb-3">${req.prompt}</p>
+                  ${myReply ? `
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 font-semibold">
+                      ✅ تم إرسال تقييمك (${myReply.time}): "${myReply.text}"
+                    </div>
+                  ` : `
+                    <div class="flex flex-col sm:flex-row gap-2">
+                      <input id="reply-${req.id}" type="text" placeholder="اكتب ملاحظتك التربوية عن الطالب هنا..."
+                        class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-indigo-500 outline-none bg-white" />
+                      <button onclick="submitTeacherFeedback('${req.id}')"
+                        class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2 rounded-xl transition shrink-0">
+                        إرسال التقييم
+                      </button>
+                    </div>
+                  `}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== PER-BEHAVIOR ACTION MODAL ====================
+    let activeBehaviorModalStudentId = null;
+    let activeBehaviorMode = 'existing'; // 'existing' | 'new'
+
+    function openBehaviorActionModal(studentId) {
+      const st = getStudentById(studentId);
+      if (!st) return;
+      activeBehaviorModalStudentId = studentId;
+      const upgradableBehaviors = st.behaviors.filter(b => b.step < 5);
+      activeBehaviorMode = upgradableBehaviors.length > 0 ? 'existing' : 'new';
+      renderBehaviorActionModalContent();
+    }
+
+    function setBehaviorModalMode(mode) {
+      activeBehaviorMode = mode;
+      renderBehaviorActionModalContent();
+    }
+
+    function renderBehaviorActionModalContent() {
+      const st = getStudentById(activeBehaviorModalStudentId);
+      if (!st) return;
+      const upgradableBehaviors = st.behaviors.filter(b => b.step < 5);
+      const existingNames = st.behaviors.map(b => b.name);
+      const availablePresets = PRESET_BEHAVIORS.filter(p => !existingNames.includes(p));
+
+      openModal(`
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 animate-fade-up">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">تسجيل تكرار سلوك / إجراء انضباطي</h3>
+              <p class="text-xs text-slate-500">${st.name} (${st.className})</p>
+            </div>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+
+          <!-- Mode Switcher -->
+          <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl mb-4">
+            <button onclick="setBehaviorModalMode('existing')" ${upgradableBehaviors.length === 0 ? 'disabled' : ''}
+              class="py-2 px-3 rounded-lg text-xs font-extrabold transition ${
+                activeBehaviorMode === 'existing' ? 'bg-indigo-600 text-white shadow' : 'text-slate-600 disabled:opacity-40'
+              }">
+              تكرار سلوك مرصود سابقاً (${upgradableBehaviors.length})
+            </button>
+            <button onclick="setBehaviorModalMode('new')"
+              class="py-2 px-3 rounded-lg text-xs font-extrabold transition ${
+                activeBehaviorMode === 'new' ? 'bg-indigo-600 text-white shadow' : 'text-slate-600'
+              }">
+              + سلوك جديد مستقل (1/5)
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            ${activeBehaviorMode === 'existing' ? `
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">اختر السلوك المتكرر لترقيته للخطوة التالية:</label>
+                <select id="bm-existing-select" onchange="updateNextStepPreview()"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500">
+                  ${upgradableBehaviors.map(b => `<option value="${b.id}">${b.name} (الحالي: ${b.step}/5 ← القادم: ${b.step + 1}/5)</option>`).join('')}
+                </select>
+              </div>
+              <div id="bm-next-step-preview" class="p-3 rounded-xl border text-xs font-bold"></div>
+            ` : `
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">اختر سلوكاً من القائمة:</label>
+                <select id="bm-new-preset" onchange="toggleCustomBehaviorInput()"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500">
+                  ${availablePresets.map(p => `<option value="${p}">${p}</option>`).join('')}
+                  <option value="__CUSTOM__">سلوك آخر (كتابة مخصصة)...</option>
+                </select>
+              </div>
+              <div id="bm-custom-wrapper" class="${availablePresets.length === 0 ? '' : 'hidden'}">
+                <label class="block text-xs font-bold text-slate-700 mb-1">اسم السلوك المخصص:</label>
+                <input id="bm-custom-name" type="text" placeholder="اكتب وصف السلوك المحدد..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-900">
+                الإجراء الأول (1 / 5): ${DISCIPLINE_STEPS[0].label}
+              </div>
+            `}
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">الحصة</label>
+                <select id="bm-period" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold outline-none">
+                  <option value="الحصة 1">الحصة 1</option>
+                  <option value="الحصة 2" selected>الحصة 2</option>
+                  <option value="الحصة 3">الحصة 3</option>
+                  <option value="الحصة 4">الحصة 4</option>
+                  <option value="الحصة 5">الحصة 5</option>
+                  <option value="الحصة 6">الحصة 6</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">التاريخ</label>
+                <input type="text" value="24/12/2026" disabled class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-500" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظة المعلم</label>
+              <textarea id="bm-note" rows="2" placeholder="تفاصيل الموقف..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            </div>
+
+            <div class="flex gap-2 pt-2">
+              <button onclick="savePerBehaviorAction()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold py-2.5 rounded-xl text-sm transition">
+                حفظ وتوثيق الإجراء
+              </button>
+              <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">إلغاء</button>
+            </div>
+          </div>
+        </div>
+      `);
+
+      if (activeBehaviorMode === 'existing') updateNextStepPreview();
+    }
+
+    function updateNextStepPreview() {
+      const st = getStudentById(activeBehaviorModalStudentId);
+      const select = document.getElementById('bm-existing-select');
+      const preview = document.getElementById('bm-next-step-preview');
+      if (!st || !select || !preview) return;
+      const b = st.behaviors.find(x => x.id === select.value);
+      if (!b) return;
+      const nextStep = b.step + 1;
+      const stepObj = DISCIPLINE_STEPS[nextStep - 1];
+      if (nextStep === 5) {
+        preview.className = 'p-3 rounded-xl border-2 border-rose-400 bg-rose-50 text-xs font-extrabold text-rose-800';
+        preview.innerHTML = `🚨 تنبيه هام: هذه هي المرة الخامسة (5/5) لتكرار سلوك "${b.name}"!<br/>سيتم تطبيق: ${stepObj.label}`;
+      } else {
+        preview.className = 'p-3 rounded-xl border border-amber-300 bg-amber-50 text-xs font-bold text-amber-900';
+        preview.innerHTML = `الإجراء القادم (${nextStep} / 5): ${stepObj.label}`;
+      }
+    }
+
+    function toggleCustomBehaviorInput() {
+      const preset = document.getElementById('bm-new-preset').value;
+      const wrapper = document.getElementById('bm-custom-wrapper');
+      if (preset === '__CUSTOM__') wrapper.classList.remove('hidden');
+      else wrapper.classList.add('hidden');
+    }
+
+    function savePerBehaviorAction() {
+      const st = getStudentById(activeBehaviorModalStudentId);
+      if (!st) return;
+      const period = document.getElementById('bm-period').value;
+      const note = document.getElementById('bm-note').value.trim() || 'تم التوثيق من قبل المعلم';
+
+      if (activeBehaviorMode === 'existing') {
+        const bId = document.getElementById('bm-existing-select').value;
+        const b = st.behaviors.find(x => x.id === bId);
+        if (!b || b.step >= 5) return;
+        b.step++;
+        const stepObj = DISCIPLINE_STEPS[b.step - 1];
+        b.logs.push({
+          step: b.step,
+          date: '24/12/2026',
+          period,
+          teacher: 'أ. حسام حلمي',
+          actionLabel: stepObj.label,
+          note
+        });
+
+        if (b.step === 5) {
+          b.referred = true;
+          state.referredCases.unshift({
+            id: 'CASE-' + (state.referredCases.length + 1),
+            studentId: st.id,
+            behaviorId: b.id,
+            behaviorName: b.name,
+            referralType: 'استنفاد الإجراءات الخمسة (5/5 طوال التيرم)',
+            referredAt: '24/12/2026 - ' + getCurrentTimeStr(),
+            status: 'جديدة',
+            sessions: []
+          });
+          showToast(`🚨 وصل الطالب ${st.name} إلى 5/5 في سلوك "${b.name}" وتمت إحالته تلقائياً للأخصائي!`, 'warning');
+        } else {
+          showToast(`تم تسجيل الإجراء (${b.step}/5) لسلوك "${b.name}" للطالب ${st.name}.`, 'success');
+        }
+      } else {
+        const presetVal = document.getElementById('bm-new-preset').value;
+        let behaviorName = presetVal;
+        if (presetVal === '__CUSTOM__') {
+          behaviorName = document.getElementById('bm-custom-name').value.trim();
+          if (!behaviorName) {
+            showToast('يرجى كتابة اسم السلوك المخصص.', 'warning');
+            return;
+          }
+        }
+        const newB = {
+          id: 'B-' + Date.now(),
+          name: behaviorName,
+          step: 1,
+          referred: false,
+          logs: [
+            {
+              step: 1,
+              date: '24/12/2026',
+              period,
+              teacher: 'أ. حسام حلمي',
+              actionLabel: DISCIPLINE_STEPS[0].label,
+              note
+            }
+          ]
+        };
+        st.behaviors.push(newB);
+        showToast(`تم فتح سجل سلوك جديد "${behaviorName}" (1/5) للطالب ${st.name}.`, 'success');
+      }
+
+      closeModal();
+      renderAll();
+    }
+
+    function openBehaviorTimelineModal(studentId, behaviorId) {
+      const st = getStudentById(studentId);
+      if (!st) return;
+      const b = st.behaviors.find(x => x.id === behaviorId);
+      if (!b) return;
+
+      openModal(`
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 animate-fade-up">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
+            <div>
+              <span class="text-xs font-bold text-indigo-600">السجل الزمني لتكرار السلوك طوال التيرم</span>
+              <h3 class="text-base font-extrabold text-slate-900">${b.name} (${b.step}/5)</h3>
+              <p class="text-xs text-slate-500">الطالب: ${st.name} (${st.className})</p>
+            </div>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="space-y-2.5 max-h-80 overflow-y-auto">
+            ${b.logs.map(log => `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full ${log.step === 5 ? 'bg-rose-600 text-white' : 'bg-indigo-100 text-indigo-800'} font-black flex items-center justify-center shrink-0">${log.step}</span>
+                <div class="flex-1">
+                  <div class="flex flex-wrap justify-between font-bold text-slate-900">
+                    <span>${log.actionLabel}</span>
+                    <span class="text-slate-400 font-normal">${log.date} • ${log.period}</span>
+                  </div>
+                  <p class="text-slate-600 mt-1">${log.note}</p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">بواسطة: ${log.teacher}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="mt-4 flex justify-end">
+            <button onclick="closeModal()" class="px-5 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs">إغلاق</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openImmediateReferralModal(studentId) {
+      const st = getStudentById(studentId);
+      if (!st) return;
+      openModal(`
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 animate-fade-up border-t-4 border-rose-600">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-extrabold text-rose-700 flex items-center gap-2">
+              <i data-lucide="shield-alert" class="w-5 h-5"></i>
+              إحالة فورية (مخالفة جسيمة)
+            </h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <p class="text-xs text-slate-600 mb-4">تُستخدم للحالات الجسيمة التي لا تنتظر تدرج الإجراءات الخمسة. الطالب: <strong>${st.name}</strong>.</p>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">وصف المخالفة الجسيمة</label>
+              <input id="imm-reason" type="text" placeholder="مثال: اعتداء لفظي أو بدني / إتلاف متعمد..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+            <div class="flex gap-2 pt-2">
+              <button onclick="saveImmediateReferral('${st.id}')" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-extrabold py-2.5 rounded-xl text-xs transition">تأكيد الإحالة الفورية</button>
+              <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">إلغاء</button>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveImmediateReferral(studentId) {
+      const st = getStudentById(studentId);
+      const reason = document.getElementById('imm-reason').value.trim();
+      if (!st || !reason) {
+        showToast('يرجى كتابة وصف المخالفة الجسيمة.', 'warning');
+        return;
+      }
+      state.referredCases.unshift({
+        id: 'CASE-' + (state.referredCases.length + 1),
+        studentId: st.id,
+        behaviorId: null,
+        behaviorName: reason,
+        referralType: 'إحالة فورية (مخالفة جسيمة)',
+        referredAt: '24/12/2026 - ' + getCurrentTimeStr(),
+        status: 'جديدة',
+        sessions: []
+      });
+      closeModal();
+      showToast(`تمت الإحالة الفورية للطالب ${st.name} إلى الأخصائي النفسي والاجتماعي.`, 'warning');
+      renderAll();
+    }
+
+    function unlockSmartboard(viaQR = false) {
+      state.smartboardUnlocked = true;
+      state.smartboardAutoLogoutSec = 300;
+      showToast(viaQR ? 'تم تسجيل الدخول السريع عبر QR بنجاح!' : 'تم فتح واجهة السبورة الذكية بنجاح.', 'success');
+      renderAll();
+    }
+
+    function lockSmartboardNow() {
+      state.smartboardUnlocked = false;
+      showToast('تم قفل شاشة السبورة الذكية.', 'info');
+      renderAll();
+    }
+
+    function selectClass(cls) {
+      state.selectedClass = cls;
+      renderAll();
+    }
+
+    function addPositivePoint(studentId, type) {
+      const st = getStudentById(studentId);
+      if (!st) return;
+      if (type === 'tools') {
+        st.toolsPoints++;
+        showToast(`+1 إحضار الأدوات للطالب ${st.name}`, 'success');
+      } else {
+        st.interactionPoints++;
+        showToast(`+1 تفاعل مميز في الحصة للطالب ${st.name}`, 'success');
+      }
+      renderAll();
+    }
+
+    function submitTeacherFeedback(reqId) {
+      const input = document.getElementById(`reply-${reqId}`);
+      if (!input || !input.value.trim()) {
+        showToast('يرجى كتابة تعليقك أولاً.', 'warning');
+        return;
+      }
+      const req = state.feedbackRequests.find(r => r.id === reqId);
+      if (req) {
+        req.responses.push({
+          teacher: 'أ. حسام حلمي (اللغة العربية)',
+          text: input.value.trim(),
+          time: getCurrentTimeStr()
+        });
+        showToast('تم إرسال تقييمك إلى مسؤول الانضباط بنجاح.', 'success');
+        renderAll();
+      }
+    }
+
+    // =========================================================================
+    // 10. FLOOR SUPERVISOR VIEW
+    // =========================================================================
+    function renderSupervisorView() {
+      return `
+        ${renderActiveEmergencyCard('supervisor')}
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900">متابعة الدور الثاني — أ. طارق محمود</h2>
+                <p class="text-xs text-slate-500">حالة الفصول تحت الإشراف المباشر</p>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">جاهز للاستجابة</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              ${['G9A', 'G9B', 'G10A'].map(cls => {
+                const isEm = state.activeEmergency && state.activeEmergency.className === cls;
+                const count = state.students.filter(s => s.className === cls).length;
+                return `
+                  <div class="p-4 rounded-2xl border-2 ${isEm ? 'border-rose-500 bg-rose-50' : 'border-slate-200 bg-slate-50'}">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-xl font-black ${isEm ? 'text-rose-700' : 'text-slate-800'}">${cls}</span>
+                      <span class="text-xs font-bold px-2 py-0.5 rounded-full ${isEm ? 'bg-rose-600 text-white animate-pulse' : 'bg-emerald-100 text-emerald-700'}">
+                        ${isEm ? 'طوارئ نشطة!' : 'مستقر'}
+                      </span>
+                    </div>
+                    <p class="text-xs text-slate-600 font-semibold">عدد الطلاب: ${count} طالب</p>
+                    <p class="text-xs text-slate-500 mt-1">الحصة الحالية: اللغة العربية</p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+            <h3 class="text-base font-extrabold text-slate-900 mb-3">مؤشرات الإشراف اليوم</h3>
+            <div class="space-y-3">
+              <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-100 flex justify-between items-center">
+                <span class="text-xs font-bold text-indigo-900">بلاغات تم احتواؤها</span>
+                <span class="text-xl font-black text-indigo-700">${state.emergencyHistory.length}</span>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100 flex justify-between items-center">
+                <span class="text-xs font-bold text-emerald-900">متوسط سرعة الاستجابة</span>
+                <span class="text-xl font-black text-emerald-700">31 ثانية</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <h3 class="text-base font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+            <i data-lucide="history" class="w-5 h-5 text-slate-600"></i>
+            سجل بلاغات الطوارئ والاستجابة الميدانية
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-xs sm:text-sm">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th class="py-3 px-3 font-bold">الفصل / الدور</th>
+                  <th class="py-3 px-3 font-bold">السبب</th>
+                  <th class="py-3 px-3 font-bold">وقت البلاغ</th>
+                  <th class="py-3 px-3 font-bold">المستجيب</th>
+                  <th class="py-3 px-3 font-bold">زمن الاستجابة</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${state.emergencyHistory.map(h => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-3 font-extrabold text-slate-900">${h.className} <span class="text-slate-400 font-normal">(${h.floor})</span></td>
+                    <td class="py-3 px-3 text-slate-700 font-semibold">${h.reason}</td>
+                    <td class="py-3 px-3 text-slate-500">${h.triggeredAt}</td>
+                    <td class="py-3 px-3 text-emerald-700 font-bold">${h.resolvedBy}</td>
+                    <td class="py-3 px-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-xs font-bold">${h.responseSeconds} ثانية</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11. PSYCHOLOGIST & SOCIAL WORKER VIEW
+    // =========================================================================
+    function renderSpecialistView() {
+      const selectedCase = state.referredCases.find(c => c.id === state.selectedCaseId) || state.referredCases[0];
+      const selectedStudent = selectedCase ? getStudentById(selectedCase.studentId) : null;
+      const linkedBehavior = (selectedCase && selectedStudent && selectedCase.behaviorId)
+        ? selectedStudent.behaviors.find(b => b.id === selectedCase.behaviorId)
+        : null;
+      const isLogsExpanded = selectedCase ? (state.expandedCaseLogs[selectedCase.id] !== false) : true;
+
+      return `
+        ${renderActiveEmergencyCard('specialist')}
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Referred Cases List -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+            <h2 class="text-base font-extrabold text-slate-900 mb-1">الحالات المُحالة للأخصائي</h2>
+            <p class="text-xs text-slate-500 mb-4">إحالات تلقائية (5/5 في سلوك واحد طوال التيرم) + الإحالات الفورية</p>
+            <div class="space-y-2.5">
+              ${state.referredCases.map(c => {
+                const st = getStudentById(c.studentId);
+                const active = selectedCase && selectedCase.id === c.id;
+                const statusBadge = c.status === 'جديدة'
+                  ? 'bg-rose-100 text-rose-700'
+                  : c.status === 'تحسن السلوك'
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : 'bg-amber-100 text-amber-800';
+                return `
+                  <button onclick="selectCase('${c.id}')"
+                    class="w-full text-right p-3.5 rounded-xl border-2 transition ${
+                      active ? 'border-indigo-600 bg-indigo-50/60' : 'border-slate-100 bg-slate-50 hover:border-slate-300'
+                    }">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="font-extrabold text-sm text-slate-900">${st ? st.name : ''}</span>
+                      <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${statusBadge}">${c.status}</span>
+                    </div>
+                    <p class="text-xs font-bold text-rose-700">${c.behaviorName}</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">${st ? st.className : ''} • ${c.referralType}</p>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Case File Details -->
+          <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            ${selectedCase && selectedStudent ? `
+              <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 mb-4">
+                <div>
+                  <span class="text-xs font-bold text-indigo-600">ملف متابعة سري • ${selectedCase.id}</span>
+                  <h3 class="text-xl font-extrabold text-slate-900">${selectedStudent.name} (${selectedStudent.className})</h3>
+                  <div class="mt-1.5 inline-flex items-center gap-1.5 bg-rose-50 border border-rose-200 text-rose-800 px-3 py-1 rounded-lg text-xs font-extrabold">
+                    <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+                    السلوك المُحال بسببه: ${selectedCase.behaviorName}
+                  </div>
+                </div>
+                <select onchange="updateCaseStatus('${selectedCase.id}', this.value)"
+                  class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-slate-50 outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="جديدة" ${selectedCase.status === 'جديدة' ? 'selected' : ''}>الحالة: جديدة</option>
+                  <option value="قيد المتابعة" ${selectedCase.status === 'قيد المتابعة' ? 'selected' : ''}>الحالة: قيد المتابعة</option>
+                  <option value="تم استدعاء ولي الأمر" ${selectedCase.status === 'تم استدعاء ولي الأمر' ? 'selected' : ''}>الحالة: تم استدعاء ولي الأمر</option>
+                  <option value="تحسن السلوك" ${selectedCase.status === 'تحسن السلوك' ? 'selected' : ''}>الحالة: تحسن السلوك</option>
+                </select>
+              </div>
+
+              <!-- Collapsible Full 5-Step Timeline for this Specific Behavior -->
+              ${linkedBehavior ? `
+                <div class="mb-6 border border-slate-200 rounded-2xl overflow-hidden">
+                  <button onclick="toggleCaseLogs('${selectedCase.id}')"
+                    class="w-full flex items-center justify-between px-4 py-3 bg-slate-50 hover:bg-slate-100 text-xs sm:text-sm font-extrabold text-slate-800 transition">
+                    <span class="flex items-center gap-2">
+                      <i data-lucide="list-checks" class="w-4 h-4 text-rose-600"></i>
+                      السجل الزمني الكامل للمرات الخمس طوال التيرم (${linkedBehavior.logs.length} إجراءات)
+                    </span>
+                    <i data-lucide="${isLogsExpanded ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-slate-500"></i>
+                  </button>
+                  ${isLogsExpanded ? `
+                    <div class="p-4 space-y-2 bg-white">
+                      ${linkedBehavior.logs.map(log => `
+                        <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                          <span class="w-6 h-6 rounded-full ${log.step === 5 ? 'bg-rose-600 text-white' : 'bg-rose-100 text-rose-700'} font-black flex items-center justify-center shrink-0">${log.step}</span>
+                          <div class="flex-1">
+                            <div class="flex flex-wrap justify-between font-bold text-slate-900">
+                              <span>${log.actionLabel}</span>
+                              <span class="text-slate-400 font-normal">${log.date} • ${log.period}</span>
+                            </div>
+                            <p class="text-slate-600 mt-0.5">${log.note} — <span class="text-slate-400">${log.teacher}</span></p>
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+              ` : `
+                <div class="mb-6 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900 font-semibold">
+                  <strong>نوع الإحالة:</strong> ${selectedCase.referralType} بتاريخ ${selectedCase.referredAt}.
+                </div>
+              `}
+
+              <!-- Confidential Sessions -->
+              <div class="pt-4 border-t border-slate-200">
+                <h4 class="text-sm font-extrabold text-slate-800 mb-3 flex items-center gap-1.5">
+                  <i data-lucide="file-lock-2" class="w-4 h-4 text-indigo-600"></i>
+                  تسجيل جلسة متابعة إرشادية (سري)
+                </h4>
+                ${selectedCase.sessions.length > 0 ? `
+                  <div class="space-y-2 mb-4">
+                    ${selectedCase.sessions.map(sess => `
+                      <div class="p-3 rounded-xl bg-indigo-50/60 border border-indigo-100 text-xs">
+                        <div class="flex justify-between font-bold text-indigo-900 mb-1">
+                          <span>${sess.type}</span>
+                          <span class="text-indigo-500 font-normal">${sess.date}</span>
+                        </div>
+                        <p class="text-slate-700 leading-relaxed">${sess.notes}</p>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : '<p class="text-xs text-slate-400 mb-4">لم يتم تسجيل جلسات إرشادية بعد لهذه الحالة.</p>'}
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">نوع التدخل</label>
+                    <select id="sess-type" class="w-full sm:w-1/2 rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-white outline-none">
+                      <option value="جلسة إرشادية فردية">جلسة إرشادية فردية</option>
+                      <option value="استدعاء وتواصل مع ولي الأمر">استدعاء وتواصل مع ولي الأمر</option>
+                      <option value="خطة تعديل سلوك">خطة تعديل سلوك</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظات الأخصائي السرية</label>
+                    <textarea id="sess-notes" rows="2" placeholder="اكتب ملخص الجلسة والتوصيات التربوية..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                  </div>
+                  <button onclick="addSpecialistSession('${selectedCase.id}')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-5 py-2.5 rounded-xl transition">
+                    حفظ الجلسة في الملف السري
+                  </button>
+                </div>
+              </div>
+            ` : '<p class="text-sm text-slate-500 text-center py-12">لا توجد حالات محالة حالياً.</p>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectCase(caseId) {
+      state.selectedCaseId = caseId;
+      renderAll();
+    }
+
+    function toggleCaseLogs(caseId) {
+      state.expandedCaseLogs[caseId] = state.expandedCaseLogs[caseId] === false ? true : false;
+      renderAll();
+    }
+
+    function updateCaseStatus(caseId, newStatus) {
+      const c = state.referredCases.find(x => x.id === caseId);
+      if (c) {
+        c.status = newStatus;
+        showToast(`تم تحديث حالة الملف إلى: ${newStatus}`, 'success');
+        renderAll();
+      }
+    }
+
+    function addSpecialistSession(caseId) {
+      const type = document.getElementById('sess-type').value;
+      const notes = document.getElementById('sess-notes').value.trim();
+      if (!notes) {
+        showToast('يرجى كتابة ملاحظات الجلسة أولاً.', 'warning');
+        return;
+      }
+      const c = state.referredCases.find(x => x.id === caseId);
+      if (c) {
+        c.sessions.unshift({ date: '24/12/2026 - ' + getCurrentTimeStr(), type, notes });
+        if (c.status === 'جديدة') c.status = 'قيد المتابعة';
+        showToast('تم حفظ الجلسة الإرشادية بنجاح.', 'success');
+        renderAll();
+      }
+    }
+
+    // =========================================================================
+    // 12. DISCIPLINE OFFICER & SCHOOL ADMIN VIEW (24/7)
+    // =========================================================================
+    function renderAdminView() {
+      const subTabs = [
+        { id: 'analytics', label: 'لوحة الإحصاءات والتحليلات', icon: 'bar-chart-3' },
+        { id: 'students', label: 'جميع الطلاب والسلوكيات التراكمية', icon: 'users' },
+        { id: 'feedback', label: 'طلب رأي المعلمين في طالب', icon: 'message-square-text' },
+        { id: 'accounts', label: 'إدارة الحسابات والصلاحيات', icon: 'user-cog' }
+      ];
+
+      let subContent = '';
+      if (state.adminSubTab === 'analytics') subContent = renderAdminAnalytics();
+      else if (state.adminSubTab === 'students') subContent = renderAdminStudents();
+      else if (state.adminSubTab === 'feedback') subContent = renderAdminFeedback();
+      else if (state.adminSubTab === 'accounts') subContent = renderAdminAccounts();
+
+      return `
+        ${renderActiveEmergencyCard('admin')}
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-2 mb-5 flex flex-wrap gap-2">
+          ${subTabs.map(t => `
+            <button onclick="setAdminSubTab('${t.id}')"
+              class="flex-1 min-w-[160px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${
+                state.adminSubTab === t.id ? 'bg-slate-900 text-white shadow' : 'text-slate-600 hover:bg-slate-100'
+              }">
+              <i data-lucide="${t.icon}" class="w-4 h-4"></i>
+              ${t.label}
+            </button>
+          `).join('')}
+        </div>
+
+        ${subContent}
+      `;
+    }
+
+    function renderAdminAnalytics() {
+      const totalPositive = state.students.reduce((sum, s) => sum + s.toolsPoints + s.interactionPoints, 0);
+      const totalLogs = state.students.reduce((sum, s) => sum + getStudentTotalLogsCount(s), 0);
+      const totalReferred = state.referredCases.length;
+
+      const topDisciplined = [...state.students]
+        .sort((a, b) => (b.toolsPoints + b.interactionPoints - getStudentTotalLogsCount(b) * 2) - (a.toolsPoints + a.interactionPoints - getStudentTotalLogsCount(a) * 2))
+        .slice(0, 5);
+
+      const topRecurring = state.students
+        .filter(s => s.behaviors.length > 0)
+        .map(s => {
+          const highestB = [...s.behaviors].sort((a, b) => b.step - a.step)[0];
+          return { student: s, highestB };
+        })
+        .sort((a, b) => b.highestB.step - a.highestB.step)
+        .slice(0, 5);
+
+      // School-wide behavior frequency bar chart data
+      const behaviorCounts = {};
+      state.students.forEach(s => {
+        s.behaviors.forEach(b => {
+          behaviorCounts[b.name] = (behaviorCounts[b.name] || 0) + b.logs.length;
+        });
+      });
+      const sortedBehaviors = Object.entries(behaviorCounts).sort((a, b) => b[1] - a[1]);
+      const maxCount = sortedBehaviors.length > 0 ? sortedBehaviors[0][1] : 1;
+
+      return `
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <p class="text-xs font-bold text-slate-500">إجمالي نقاط التحفيز الإيجابي</p>
+            <p class="text-2xl sm:text-3xl font-black text-emerald-600 mt-1">${totalPositive}</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <p class="text-xs font-bold text-slate-500">إجمالي مرات التكرار المرصودة</p>
+            <p class="text-2xl sm:text-3xl font-black text-amber-600 mt-1">${totalLogs}</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <p class="text-xs font-bold text-slate-500">الحالات المُحالة للأخصائي</p>
+            <p class="text-2xl sm:text-3xl font-black text-rose-600 mt-1">${totalReferred}</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <p class="text-xs font-bold text-slate-500">متوسط سرعة الاستجابة للطوارئ</p>
+            <p class="text-2xl sm:text-3xl font-black text-indigo-600 mt-1">31 ثانية</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+          <!-- Top 5 Disciplined -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="text-base font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+              <i data-lucide="award" class="w-5 h-5 text-emerald-600"></i>
+              أكثر الطلاب انضباطاً إجمالاً
+            </h3>
+            <div class="space-y-2.5">
+              ${topDisciplined.map((s, i) => {
+                const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`;
+                return `
+                  <div class="flex items-center justify-between p-3 rounded-xl bg-emerald-50/60 border border-emerald-100">
+                    <div class="flex items-center gap-2.5">
+                      <span class="text-lg font-black">${medal}</span>
+                      <div>
+                        <p class="text-sm font-extrabold text-slate-900">${s.name}</p>
+                        <p class="text-[11px] text-slate-500">فصل ${s.className}</p>
+                      </div>
+                    </div>
+                    <span class="bg-emerald-600 text-white text-xs font-extrabold px-3 py-1 rounded-full">${s.toolsPoints + s.interactionPoints} نقطة</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Top Recurring Violations -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="text-base font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+              <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-600"></i>
+              أكثر الطلاب تكراراً لنفس السلوك طوال التيرم
+            </h3>
+            <div class="space-y-2.5">
+              ${topRecurring.map(({ student: s, highestB }) => `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-rose-50/60 border border-rose-100 gap-2">
+                  <div>
+                    <p class="text-sm font-extrabold text-slate-900">${s.name} <span class="text-xs font-normal text-slate-500">(${s.className})</span></p>
+                    <p class="text-xs font-bold text-rose-700 mt-0.5">${highestB.name}</p>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${highestB.referred ? '<span class="bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">مُحال</span>' : ''}
+                    <span class="bg-rose-100 text-rose-800 text-xs font-extrabold px-2.5 py-1 rounded-lg">${highestB.step} / 5</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- Horizontal Bar Chart: Most Frequent Behaviors School-Wide -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm mb-5">
+          <h3 class="text-base font-extrabold text-slate-900 mb-1 flex items-center gap-2">
+            <i data-lucide="bar-chart-horizontal" class="w-5 h-5 text-indigo-600"></i>
+            أكثر السلوكيات تكراراً على مستوى المدرسة طوال التيرم
+          </h3>
+          <p class="text-xs text-slate-500 mb-4">إجمالي عدد مرات رصد كل سلوك عبر جميع المراحل والفصول</p>
+          <div class="space-y-3">
+            ${sortedBehaviors.map(([name, count]) => {
+              const widthPct = Math.round((count / maxCount) * 100);
+              return `
+                <div>
+                  <div class="flex justify-between text-xs font-bold text-slate-800 mb-1">
+                    <span>${name}</span>
+                    <span class="text-indigo-700">${count} مرة</span>
+                  </div>
+                  <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                    <div style="width: ${widthPct}%" class="h-full bg-gradient-to-l from-indigo-600 to-blue-500 rounded-full"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Teacher & Session Discipline Analysis -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <h3 class="text-base font-extrabold text-slate-900 mb-1">تحليل انضباط الحصص والمعلمين</h3>
+          <p class="text-xs text-slate-500 mb-4">مقارنة نسبة الانضباط مقابل الشغب مع مؤشر عدالة الرصد (نشاط المعلم في التسجيل)</p>
+          <div class="space-y-4">
+            ${state.sessionAnalytics.map(row => `
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <div>
+                    <span class="font-extrabold text-sm text-slate-900">${row.teacher}</span>
+                    <span class="text-xs text-indigo-700 font-bold mr-2">(${row.subject} • ${row.className})</span>
+                  </div>
+                  <span class="text-[11px] font-bold bg-indigo-100 text-indigo-800 px-2.5 py-0.5 rounded-full">
+                    نشاط التسجيل: ${row.activityLevel}
+                  </span>
+                </div>
+                <div class="w-full h-3 bg-rose-200 rounded-full overflow-hidden flex">
+                  <div style="width: ${row.disciplineRate}%" class="bg-emerald-500 h-full"></div>
+                </div>
+                <div class="flex justify-between text-[11px] font-bold mt-1.5">
+                  <span class="text-emerald-700">انضباط الحصة: ${row.disciplineRate}%</span>
+                  <span class="text-rose-700">معدل الشغب: ${row.disruptionRate}%</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminStudents() {
+      const filtered = state.students.filter(s => {
+        const matchClass = state.adminClassFilter === 'ALL' || s.className === state.adminClassFilter;
+        const matchSearch = s.name.includes(state.adminSearch.trim());
+        return matchClass && matchSearch;
+      });
+
+      return `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <input type="text" value="${state.adminSearch}" oninput="setAdminSearch(this.value)"
+              placeholder="ابحث باسم الطالب..."
+              class="flex-1 min-w-[200px] rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold outline-none focus:ring-2 focus:ring-indigo-500" />
+            <div class="flex gap-1.5">
+              ${['ALL', 'G9A', 'G9B', 'G10A'].map(c => `
+                <button onclick="setAdminClassFilter('${c}')"
+                  class="px-3 py-2 rounded-xl text-xs font-bold ${
+                    state.adminClassFilter === c ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  }">
+                  ${c === 'ALL' ? 'كل الفصول' : c}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-xs sm:text-sm">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th class="py-3 px-3 font-bold">اسم الطالب</th>
+                  <th class="py-3 px-3 font-bold">الفصل</th>
+                  <th class="py-3 px-3 font-bold">نقاط التميز</th>
+                  <th class="py-3 px-3 font-bold">السلوكيات التراكمية طوال التيرم</th>
+                  <th class="py-3 px-3 font-bold">التفاصيل</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${filtered.map(s => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-3 font-extrabold text-slate-900">${s.name}</td>
+                    <td class="py-3 px-3 font-bold text-indigo-700">${s.className}</td>
+                    <td class="py-3 px-3 font-bold text-emerald-700">${s.toolsPoints + s.interactionPoints}</td>
+                    <td class="py-3 px-3">
+                      ${s.behaviors.length === 0 ? '<span class="text-xs text-emerald-600 font-bold">سجل نظيف</span>' : `
+                        <div class="flex flex-wrap gap-1.5">
+                          ${s.behaviors.map(b => `
+                            <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${b.step === 5 ? 'bg-rose-100 text-rose-800' : b.step === 4 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'}">
+                              ${b.name} (${b.step}/5)
+                            </span>
+                          `).join('')}
+                        </div>
+                      `}
+                    </td>
+                    <td class="py-3 px-3">
+                      <button onclick="openAdminStudentModal('${s.id}')" class="text-indigo-600 hover:underline font-bold text-xs">
+                        عرض السجل
+                      </button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openAdminStudentModal(studentId) {
+      const s = getStudentById(studentId);
+      if (!s) return;
+      openModal(`
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 animate-fade-up">
+          <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900">${s.name}</h3>
+              <p class="text-xs text-slate-500">فصل ${s.className} • نقاط التميز: ${s.toolsPoints + s.interactionPoints}</p>
+            </div>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          ${s.behaviors.length === 0 ? '<p class="text-sm text-emerald-700 font-bold text-center py-6">سجل الطالب نظيف تماماً هذا التيرم.</p>' : `
+            <div class="space-y-4 max-h-80 overflow-y-auto">
+              ${s.behaviors.map(b => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="flex justify-between items-center mb-2">
+                    <span class="font-extrabold text-xs text-slate-900">${b.name}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${b.step === 5 ? 'bg-rose-600 text-white' : 'bg-indigo-100 text-indigo-800'}">${b.step} / 5</span>
+                  </div>
+                  <div class="space-y-1.5">
+                    ${b.logs.map(l => `
+                      <div class="text-[11px] text-slate-600 bg-white p-2 rounded-lg border border-slate-100">
+                        <strong class="text-slate-800">${l.step}. ${l.actionLabel}</strong> (${l.date} - ${l.period})<br/>
+                        ${l.note} — <span class="text-slate-400">${l.teacher}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+          <div class="mt-4 flex justify-end">
+            <button onclick="closeModal()" class="px-5 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs">إغلاق</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function renderAdminFeedback() {
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm h-fit">
+            <h3 class="text-base font-extrabold text-slate-900 mb-3">إرسال طلب رأي المعلمين</h3>
+            <p class="text-xs text-slate-500 mb-4">يصل الطلب فوراً لجميع معلمي فصل الطالب لكتابة تقييمهم وتجميعه في تقرير واحد.</p>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">اختر الطالب</label>
+                <select id="fb-student-id" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold outline-none">
+                  ${state.students.map(s => `<option value="${s.id}">${s.name} (${s.className})</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">رسالة الطلب للمعلمين</label>
+                <textarea id="fb-prompt" rows="3" placeholder="مثال: يرجى كتابة ملاحظاتكم حول سلوك الطالب وتفاعله خلال الأسبوع..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+              </div>
+              <button onclick="createFeedbackRequest()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs transition">
+                إرسال الطلب لجميع معلمي الطالب
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 space-y-4">
+            ${state.feedbackRequests.map(req => {
+              const st = getStudentById(req.studentId);
+              return `
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                  <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 mb-3">
+                    <div>
+                      <span class="font-extrabold text-sm text-slate-900">${st ? st.name : ''} (${st ? st.className : ''})</span>
+                      <p class="text-xs text-slate-600 mt-0.5">${req.prompt}</p>
+                    </div>
+                    <span class="text-xs text-slate-400">${req.createdAt}</span>
+                  </div>
+                  <div class="space-y-2">
+                    <p class="text-xs font-bold text-indigo-700">ردود المعلمين المجمّعة (${req.responses.length}):</p>
+                    ${req.responses.length === 0 ? '<p class="text-xs text-slate-400 italic">بانتظار ردود المعلمين...</p>' : req.responses.map(r => `
+                      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                        <div class="flex justify-between font-bold text-slate-800 mb-1">
+                          <span>${r.teacher}</span>
+                          <span class="text-slate-400 font-normal">${r.time}</span>
+                        </div>
+                        <p class="text-slate-700">${r.text}</p>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function createFeedbackRequest() {
+      const studentId = document.getElementById('fb-student-id').value;
+      const prompt = document.getElementById('fb-prompt').value.trim() || 'يرجى كتابة تقييمكم التربوي حول سلوك الطالب وتفاعله داخل الحصة.';
+      state.feedbackRequests.unshift({
+        id: 'REQ-' + (state.feedbackRequests.length + 1),
+        studentId,
+        prompt,
+        createdAt: '24/12/2026 - ' + getCurrentTimeStr(),
+        responses: []
+      });
+      showToast('تم إرسال طلب الرأي لجميع معلمي الطالب (يمكنك الرد عليه من واجهة المعلم).', 'success');
+      renderAll();
+    }
+
+    function renderAdminAccounts() {
+      return `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">إدارة حسابات المستخدمين والصلاحيات</h3>
+              <p class="text-xs text-slate-500">التحكم الكامل في إضافة وحذف الحسابات وتعيين الأدمن المساعد</p>
+            </div>
+            <button onclick="openAddAccountModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              إضافة حساب جديد
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-xs sm:text-sm">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th class="py-3 px-3 font-bold">الاسم والبريد</th>
+                  <th class="py-3 px-3 font-bold">الدور</th>
+                  <th class="py-3 px-3 font-bold">النطاق / الفصول</th>
+                  <th class="py-3 px-3 font-bold">صلاحية الأدمن</th>
+                  <th class="py-3 px-3 font-bold">الحالة</th>
+                  <th class="py-3 px-3 font-bold">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${state.accounts.map(acc => `
+                  <tr class="hover:bg-slate-50 ${!acc.active ? 'opacity-60' : ''}">
+                    <td class="py-3 px-3">
+                      <p class="font-extrabold text-slate-900">${acc.name}</p>
+                      <p class="text-[11px] text-slate-400">${acc.email}</p>
+                    </td>
+                    <td class="py-3 px-3 font-bold text-slate-700">${acc.role}</td>
+                    <td class="py-3 px-3 text-slate-600">${acc.classes}</td>
+                    <td class="py-3 px-3">
+                      ${acc.isCoAdmin
+                        ? '<span class="bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full text-[11px] font-bold">أدمن مساعد</span>'
+                        : '<span class="text-slate-400 text-xs">عادي</span>'}
+                    </td>
+                    <td class="py-3 px-3">
+                      <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${acc.active ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">
+                        ${acc.active ? 'نشط' : 'موقوف'}
+                      </span>
+                    </td>
+                    <td class="py-3 px-3">
+                      <div class="flex flex-wrap gap-1.5">
+                        <button onclick="toggleCoAdmin('${acc.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[11px]">
+                          ${acc.isCoAdmin ? 'إلغاء الأدمن' : 'ترقية كأدمن'}
+                        </button>
+                        <button onclick="toggleAccountActive('${acc.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px]">
+                          ${acc.active ? 'إيقاف' : 'تفعيل'}
+                        </button>
+                        <button onclick="deleteAccount('${acc.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px]">
+                          حذف
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openAddAccountModal() {
+      openModal(`
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 animate-fade-up">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-extrabold text-slate-900">إضافة حساب مستخدم جديد</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">الاسم الكامل</label>
+              <input id="acc-name" type="text" placeholder="مثال: أ. محمد سمير" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني</label>
+              <input id="acc-email" type="email" placeholder="name@school.edu" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">الدور الوظيفي</label>
+                <select id="acc-role" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold outline-none">
+                  <option value="معلم">معلم</option>
+                  <option value="مشرف دور">مشرف دور</option>
+                  <option value="أخصائي">أخصائي</option>
+                  <option value="أدمن مساعد">أدمن مساعد</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">الفصول / النطاق</label>
+                <input id="acc-classes" type="text" value="G9A, G9B" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold outline-none" />
+              </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+              <button onclick="saveNewAccount()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs transition">إضافة الحساب</button>
+              <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">إلغاء</button>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveNewAccount() {
+      const name = document.getElementById('acc-name').value.trim();
+      const email = document.getElementById('acc-email').value.trim();
+      const role = document.getElementById('acc-role').value;
+      const classes = document.getElementById('acc-classes').value.trim() || 'عام';
+      if (!name || !email) {
+        showToast('يرجى إدخال الاسم والبريد الإلكتروني.', 'warning');
+        return;
+      }
+      state.accounts.unshift({
+        id: 'ACC-' + Date.now(),
+        name, email, role, classes,
+        isCoAdmin: role === 'أدمن مساعد',
+        active: true
+      });
+      closeModal();
+      showToast(`تمت إضافة حساب ${name} بنجاح.`, 'success');
+      renderAll();
+    }
+
+    function toggleCoAdmin(accId) {
+      const acc = state.accounts.find(a => a.id === accId);
+      if (acc) {
+        acc.isCoAdmin = !acc.isCoAdmin;
+        showToast(`تم تحديث صلاحية الأدمن لـ ${acc.name}.`, 'info');
+        renderAll();
+      }
+    }
+
+    function toggleAccountActive(accId) {
+      const acc = state.accounts.find(a => a.id === accId);
+      if (acc) {
+        acc.active = !acc.active;
+        showToast(acc.active ? `تم تفعيل حساب ${acc.name}.` : `تم إيقاف حساب ${acc.name}.`, 'info');
+        renderAll();
+      }
+    }
+
+    function deleteAccount(accId) {
+      state.accounts = state.accounts.filter(a => a.id !== accId);
+      showToast('تم حذف الحساب من النظام.', 'error');
+      renderAll();
+    }
+
+    // =========================================================================
+    // 13. NAVIGATION & MAIN RENDER ORCHESTRATOR
+    // =========================================================================
+    function switchRole(roleId) { state.currentRole = roleId; renderAll(); }
+    function setServerTime(timeId) { state.serverTime = timeId; renderAll(); }
+    function setDeviceMode(mode) {
+      state.deviceMode = mode;
+      if (mode === 'smartboard') state.smartboardUnlocked = false;
+      renderAll();
+    }
+    function setAdminSubTab(tabId) { state.adminSubTab = tabId; renderAll(); }
+    function setAdminSearch(val) { state.adminSearch = val; renderAll(); }
+    function setAdminClassFilter(cls) { state.adminClassFilter = cls; renderAll(); }
+
+    function renderAll() {
+      renderHeader();
+      const main = document.getElementById('app-main');
+      const roleObj = ROLES.find(r => r.id === state.currentRole);
+
+      if (isRoleLocked(state.currentRole)) main.innerHTML = renderTimeLockScreen(roleObj);
+      else if (state.currentRole === 'teacher') main.innerHTML = renderTeacherView();
+      else if (state.currentRole === 'supervisor') main.innerHTML = renderSupervisorView();
+      else if (state.currentRole === 'specialist') main.innerHTML = renderSpecialistView();
+      else if (state.currentRole === 'admin') main.innerHTML = renderAdminView();
+
+      renderAlarmOverlays();
+      lucide.createIcons();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
