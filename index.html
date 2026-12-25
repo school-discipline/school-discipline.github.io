@@ -2255,7 +2255,10 @@
       }
       const tq = (state.teacherSearch || '').trim().toLowerCase();
       const list = state.students.filter(s => {
-        if (s.className !== state.selectedClass) return false;
+        if (state.selectedClass === 'ALL') { /* all */ }
+        else if (state.selectedClass === 'GRADE_9') { if (!s.className.startsWith('G9')) return false; }
+        else if (state.selectedClass === 'GRADE_10') { if (!s.className.startsWith('G10')) return false; }
+        else if (s.className !== state.selectedClass) return false;
         if (state.teacherFilter === 'ACTIVE' && s.behaviors.length === 0) return false;
         if (state.teacherFilter === 'REFERRED' && s.formalPenaltyStep < 6) return false;
         if (state.teacherFilter === 'HONOR' && (s.behaviors.length > 0 || (s.toolsPoints + s.interactionPoints) < 15)) return false;
@@ -2277,9 +2280,16 @@
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-5 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-3">
-            <div>
-              <h2 class="text-base font-extrabold text-slate-900">${getAccountName(activeTeacher)}</h2>
-              <p class="text-[11px] text-slate-500">${t('teacherHours')}</p>
+            <div class="flex items-center gap-2.5">
+              <img src="${(activeTeacher && activeTeacher.photo) || getAvatarSvg('T','#0f766e')}" class="w-10 h-10 rounded-full object-cover border border-slate-300">
+              <div>
+                <div class="flex items-center gap-2">
+                  <select onchange="state.smartboard.loggedInTeacherId=this.value; saveState(); renderAll();" class="text-sm font-extrabold text-slate-900 bg-transparent border-b border-dashed border-slate-300 focus:outline-none cursor-pointer">
+                    ${state.accounts.filter(a => a.active !== false).map(a => `<option value="${a.id}" ${activeTeacher && a.id === activeTeacher.id ? 'selected' : ''}>${getAccountName(a)}</option>`).join('')}
+                  </select>
+                </div>
+                <p class="text-[11px] text-slate-500">${t('teacherHours')}</p>
+              </div>
             </div>
             <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
               <button onclick="setDeviceMode('mobile')" class="px-2.5 py-1 rounded-lg text-xs font-bold ${state.deviceMode === 'mobile' ? 'bg-white shadow text-slate-900' : 'text-slate-500'}">${t('modeMobile')}</button>
@@ -2295,8 +2305,8 @@
               </div>
             ` : ''}
           </div>
-          <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
-            ${['G9A', 'G9B', 'G10A'].map(c => `<button onclick="state.selectedClass='${c}'; saveState(); renderAll();" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold ${state.selectedClass === c ? 'bg-[#12264A] text-white shadow' : 'text-slate-600'}">${c}</button>`).join('')}
+          <div class="flex flex-wrap bg-slate-100 p-1 rounded-xl border border-slate-200 gap-1">
+            ${[['ALL', L('الكل', 'All')], ['GRADE_9', 'Grade 9'], ['GRADE_10', 'Grade 10'], ['G9A', 'G9A'], ['G9B', 'G9B'], ['G10A', 'G10A']].map(([cid, clbl]) => `<button onclick="state.selectedClass='${cid}'; saveState(); renderAll();" class="px-3 py-1.5 rounded-lg text-xs font-extrabold ${state.selectedClass === cid ? 'bg-[#12264A] text-white shadow' : 'text-slate-600'}">${clbl}</button>`).join('')}
           </div>
         </div>
 
@@ -2315,12 +2325,16 @@
           ${list.map(st => `
             <div class="bg-white rounded-2xl border ${st.formalPenaltyStep >= 6 ? 'border-rose-300 bg-rose-50/20' : 'border-slate-200'} shadow-sm p-4 flex flex-col justify-between gap-3">
               <div class="flex flex-wrap justify-between items-start gap-2">
-                <div>
-                  <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2.5">
+                  <img src="${st.photo}" class="w-11 h-11 rounded-full object-cover border-2 border-[#12264A] shrink-0 bg-white">
+                  <div>
+                  <div class="flex flex-wrap items-center gap-1.5">
                     <h3 class="text-sm font-extrabold text-slate-900">${getStudentName(st)}</h3>
+                    <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-extrabold">${st.className}</span>
                     <button onclick="toggleAttendance('${st.id}')" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.present ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${st.present ? t('present') : t('absent')}</button>
                   </div>
                   <p class="text-[11px] text-slate-500 mt-0.5">${t('toolsPts')} <strong>${st.toolsPoints}</strong> | ${t('partPts')} <strong>${st.interactionPoints}</strong></p>
+                  </div>
                 </div>
                 <button onclick="openViolationModal('${st.id}')" class="bg-[#12264A] hover:bg-[#1B3664] text-white text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1 no-print">
                   <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-amber-400"></i> ${t('logViolation')}
@@ -2350,6 +2364,8 @@
             </div>
           `).join('')}
         </div>
+
+        ${renderTeacherChatWidget(activeTeacher)}
 
         <!-- Pending Teacher Comment Requests -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
@@ -2489,7 +2505,9 @@
     // 12. TAB 3 (SUPERVISOR) & TAB 4 (COUNSELOR)
     // =========================================================================
     function renderSupervisorView() {
+      ensureV3Data();
       return `
+        ${renderSupervisorInboxCard()}
         ${renderActiveEmergencyCard('supervisor')}
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 mb-5">
           <h2 class="text-base font-extrabold text-slate-900">${t('supTitle')}</h2>
@@ -2748,8 +2766,8 @@
                     <p class="text-[11px] text-slate-500">${state.lang === 'ar' ? a.roleAr : a.roleEn} • ${a.email}</p>
                   </div>
                   <div class="flex gap-1.5">
-                    <button onclick="aToggleAdmin('${a.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-[11px]">${a.isCoAdmin ? t('removeCoAdmin') : t('makeCoAdmin')}</button>
-                    <button onclick="aDelete('${a.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px]">${t('deleteBtn')}</button>
+                    <button onclick="aToggleAdmin('${a.id}')" class="px-2.5 py-1 rounded-lg font-bold text-[11px] ${state.v3 && state.v3.superAdminUnlocked ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-200 text-slate-500 cursor-not-allowed'}">${state.v3 && state.v3.superAdminUnlocked ? '' : '🔒 '}${a.isCoAdmin ? t('removeCoAdmin') : t('makeCoAdmin')}</button>
+                    <button onclick="aDelete('${a.id}')" class="px-2.5 py-1 rounded-lg font-bold text-[11px] ${state.v3 && state.v3.superAdminUnlocked ? 'bg-rose-50 text-rose-700' : 'bg-slate-200 text-slate-500 cursor-not-allowed'}">${state.v3 && state.v3.superAdminUnlocked ? '' : '🔒 '}${t('deleteBtn')}</button>
                   </div>
                 </div>
               `).join('')}
@@ -2816,21 +2834,58 @@
       showToast(L('تمت إعادة ضبط البيانات التجريبية بنجاح', 'Demo data reset successfully'), 'info');
       renderAll();
     }
-    function aToggleAdmin(id) { const a = state.accounts.find(x => x.id === id); if (a) { a.isCoAdmin = !a.isCoAdmin; saveState(); renderAll(); } }
-    function aDelete(id) { state.accounts = state.accounts.filter(x => x.id !== id); saveState(); renderAll(); }
+    function aToggleAdmin(id) {
+      ensureV3Data();
+      if (!state.v3.superAdminUnlocked) {
+        showToast(L('🔒 الترقية لأدمن محصورة بالنافذة المسيطرة بكلمة المرور فقط!', '🔒 Admin promotion requires unlocking Master Control with password!'), 'error');
+        return;
+      }
+      const a = state.accounts.find(x => x.id === id);
+      if (a) { a.isCoAdmin = !a.isCoAdmin; saveState(); renderAll(); showToast(L('تم تحديث صلاحية الحساب بنجاح', 'Account role updated'), 'success'); }
+    }
+    function aDelete(id) {
+      ensureV3Data();
+      if (!state.v3.superAdminUnlocked) {
+        showToast(L('🔒 حذف الحسابات محصور بالنافذة المسيطرة بكلمة المرور فقط!', '🔒 Deleting accounts requires unlocking Master Control with password!'), 'error');
+        return;
+      }
+      state.accounts = state.accounts.filter(x => x.id !== id);
+      saveState(); renderAll(); showToast(L('تم حذف الحساب بنجاح', 'Account deleted'), 'success');
+    }
+    let pendingNewAccPhoto = '';
+    function handleNewAccPhoto(inp) {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = function(e) { pendingNewAccPhoto = e.target.result; const pv = document.getElementById('na-photo-prev'); if (pv) { pv.src = pendingNewAccPhoto; pv.classList.remove('hidden'); } };
+      r.readAsDataURL(f);
+    }
     function openAddAccountModal() {
+      pendingNewAccPhoto = '';
       openModal(`
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 animate-fade-up space-y-3">
-          <h3 class="text-sm font-extrabold">${t('addAccBtn')}</h3>
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 animate-fade-up space-y-2.5">
+          <h3 class="text-sm font-extrabold text-[#12264A]">${t('addAccBtn')} (${L('بيانات كاملة', 'Full Staff Profile')})</h3>
           <input id="na-ar" type="text" placeholder="${L('الاسم بالعربية', 'Arabic Name')}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold" />
           <input id="na-en" type="text" placeholder="${L('الاسم بالإنجليزية', 'English Name')}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold" />
           <input id="na-em" type="email" placeholder="name@aels.edu.eg" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold" />
+          <input id="na-phone" type="tel" placeholder="${L('رقم التليفون (مثال: 010xxxxxxxx)', 'Phone Number')}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold" dir="ltr" />
+          <input id="na-job" type="text" placeholder="${L('المسمى الوظيفي (مثال: معلم رياضيات)', 'Job Title (e.g., Math Teacher)')}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold" />
+          <input id="na-dept" type="text" placeholder="${L('القسم / المادة (مثال: الرياضيات)', 'Department / Subject')}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold" />
           <select id="na-role" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold">
             <option value="Teacher">${L('معلم', 'Teacher')}</option>
             <option value="Floor Supervisor">${L('مشرف دور', 'Floor Supervisor')}</option>
             <option value="Counselor">${L('أخصائي', 'Counselor')}</option>
+            <option value="PR Officer">${L('قسم الاتصال PR', 'PR Officer')}</option>
+            <option value="Detention Room Officer">${L('مسؤول غرفة الانضباط', 'Detention Room Officer')}</option>
           </select>
-          <div class="flex gap-2 pt-1">
+          <div class="flex items-center gap-3 pt-1">
+            <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-xl text-xs font-bold">
+              📷 ${L('صورة شخصية (اختياري)', 'Photo (Optional)')}
+              <input type="file" accept="image/*" class="hidden" onchange="handleNewAccPhoto(this)" />
+            </label>
+            <img id="na-photo-prev" class="hidden w-10 h-10 rounded-full object-cover border border-slate-300" />
+          </div>
+          <div class="flex gap-2 pt-2">
             <button onclick="saveNewAcc()" class="flex-1 bg-[#12264A] text-white font-bold py-2 rounded-xl text-xs">${t('save')}</button>
             <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">${t('cancel')}</button>
           </div>
@@ -2838,11 +2893,23 @@
       `);
     }
     function saveNewAcc() {
-      const nameAr = document.getElementById('na-ar').value.trim(), nameEn = document.getElementById('na-en').value.trim(), email = document.getElementById('na-em').value.trim(), roleEn = document.getElementById('na-role').value;
-      if (!nameAr || !email) return;
-      const roleArMap = { 'Teacher': 'معلم', 'Floor Supervisor': 'مشرف دور', 'Counselor': 'أخصائي' };
-      state.accounts.unshift({ id: 'ACC-' + Date.now(), nameAr, nameEn: nameEn || nameAr, email, pass: '123456', roleAr: roleArMap[roleEn] || roleEn, roleEn, isCoAdmin: false });
-      saveState(); closeModal(); showToast(L('تمت إضافة الحساب بنجاح', 'Account added successfully'), 'success'); renderAll();
+      const nameAr = document.getElementById('na-ar').value.trim();
+      const nameEn = document.getElementById('na-en').value.trim();
+      const email = document.getElementById('na-em').value.trim();
+      const phone = document.getElementById('na-phone')?.value.trim() || '01000000000';
+      const jobTitle = document.getElementById('na-job')?.value.trim();
+      const dept = document.getElementById('na-dept')?.value.trim() || 'هيئة التدريس';
+      const roleEn = document.getElementById('na-role').value;
+      if (!nameAr || !email) { showToast(L('يرجى إدخال الاسم والبريد الإلكتروني', 'Please enter name and email'), 'error'); return; }
+      const roleArMap = { 'Teacher': 'معلم', 'Floor Supervisor': 'مشرف دور', 'Counselor': 'أخصائي', 'PR Officer': 'مسؤول اتصال PR', 'Detention Room Officer': 'مسؤول غرفة الانضباط' };
+      const roleAr = roleArMap[roleEn] || roleEn;
+      state.accounts.unshift({
+        id: 'ACC-' + Date.now(), nameAr, nameEn: nameEn || nameAr, email, pass: '123456',
+        roleAr, roleEn, isCoAdmin: false, phone, dept, jobTitle: jobTitle || roleAr, active: true,
+        photo: pendingNewAccPhoto || getAvatarSvg(nameAr, '#0f766e')
+      });
+      pendingNewAccPhoto = '';
+      saveState(); closeModal(); showToast(L('تمت إضافة الحساب بالبيانات الكاملة بنجاح', 'Full staff profile added'), 'success'); renderAll();
     }
 
     // =========================================================================
@@ -3527,10 +3594,64 @@
       if (item) { item.status = status; saveState(); renderAll(); }
     }
 
+    function openUniformStage1Modal(studentId) {
+      ensureV3Data();
+      const st = getStudent(studentId);
+      if (!st) return;
+      if (st.uniformStrikes < 1) { st.uniformStrikes = 1; saveState(); }
+      openModal(`
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 animate-fade-up space-y-4">
+          ${buildOfficialLetterheadHTML('إنذار مخالفة الزي المدرسي — المرحلة الأولى (١/٣)', 'وثيقة إنذار رسمي للطالب — لائحة مدرسة أخناتون للغات')}
+          <div class="flex items-center gap-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs">
+            <img src="${st.photo}" class="w-14 h-14 rounded-xl object-cover border border-amber-400">
+            <div>
+              <p class="font-extrabold text-slate-900 text-sm">${st.nameAr} (${st.nameEn})</p>
+              <p class="text-amber-900 font-bold">الصف / الفصل: ${st.className} • التاريخ: ${new Date().toISOString().slice(0,10)}</p>
+            </div>
+          </div>
+          <p class="text-xs leading-loose text-slate-800 bg-slate-50 p-4 rounded-xl border border-slate-200">
+            تم توجيه هذا <b>الإنذار الرسمي الأول (المرحلة ١ من ٣)</b> للطالب المذكور أعلاه لعدم الالتزام بالزي المدرسي المعتمد. وفي حال تكرار المخالفة للمرة الثانية سيتم إخطار ولي الأمر رسمياً، وفي المرة الثالثة يُستدعى ولي الأمر لاستلام الطالب للعودة إلى المنزل وفق اللائحة المدرسية.
+          </p>
+          <div class="grid grid-cols-2 gap-4 pt-4 border-t border-dashed border-slate-300 text-xs font-extrabold text-center text-[#12264A]">
+            <div>توقيع الطالب بالعلم<br><span class="text-slate-400">____________________</span></div>
+            <div>اعتماد مسؤول الانضباط<br><span class="text-slate-400">____________________</span></div>
+          </div>
+          <div class="flex gap-2 pt-2 no-print">
+            <button onclick="window.print()" class="flex-1 bg-[#12264A] text-white font-extrabold py-2 rounded-xl text-xs">🖨️ طباعة مستند الإنذار (مرحلة ١)</button>
+            <button onclick="closeModal(); renderAll();" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">إغلاق</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function sendBroadcastWhatsAppOne(studentId) {
+      ensureV3Data();
+      const st = getStudent(studentId);
+      if (!st) return;
+      const el = document.getElementById('pr-broadcast-input');
+      if (el) state.v3.prBroadcastText = el.value;
+      const targets = getAuthorizedPhones(st);
+      window.open(buildWhatsAppUrl(targets[0].phone, state.v3.prBroadcastText), '_blank');
+      if (!state.v3.broadcastSentIds) state.v3.broadcastSentIds = [];
+      if (!state.v3.broadcastSentIds.includes(studentId)) state.v3.broadcastSentIds.push(studentId);
+      saveState(); renderAll();
+    }
+
     function renderPrView() {
       ensureV3Data();
       const q = (state.v3.prSearch || '').trim().toLowerCase();
-      const filtered = state.students.filter(s => !q || s.nameAr.toLowerCase().includes(q) || s.nameEn.toLowerCase().includes(q) || s.className.toLowerCase().includes(q));
+      const qDigits = q.replace(/[^0-9]/g, '');
+      const gFilter = state.v3.prGradeFilter || 'ALL';
+      const filtered = state.students.filter(s => {
+        if (gFilter === 'GRADE_9' && !s.className.startsWith('G9')) return false;
+        if (gFilter === 'GRADE_10' && !s.className.startsWith('G10')) return false;
+        if (['G9A','G9B','G10A'].includes(gFilter) && s.className !== gFilter) return false;
+        if (!q) return true;
+        const fDigits = (s.fatherPhone || '').replace(/[^0-9]/g, '');
+        const mDigits = (s.motherPhone || '').replace(/[^0-9]/g, '');
+        const phoneMatch = qDigits.length >= 2 && (fDigits.includes(qDigits) || mDigits.includes(qDigits));
+        return s.nameAr.toLowerCase().includes(q) || s.nameEn.toLowerCase().includes(q) || s.className.toLowerCase().includes(q) || phoneMatch;
+      });
       return `
         <div class="space-y-5">
           <div class="bg-gradient-to-l from-[#12264A] to-[#1e3a8a] text-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
@@ -3539,7 +3660,12 @@
               <p class="text-xs text-slate-200 mt-1">بحث فوري بالاسم الثلاثي والفصل لاستحضار أرقام الأب والأم والتحقق من صاحب الولاية التعليمية وإرسال رسائل واتساب الرسمية</p>
             </div>
             <div class="flex items-center gap-2">
-              <input type="text" value="${state.v3.prSearch || ''}" oninput="state.v3.prSearch=this.value; renderAll();" placeholder="🔍 ابحث باسم الطالب ثلاثياً أو الفصل (مثال: G9A)..." class="rounded-xl px-3.5 py-2 text-xs font-bold text-slate-900 w-72 border-0 focus:outline-none">
+              <div class="flex flex-wrap items-center gap-2">
+              <input type="text" value="${state.v3.prSearch || ''}" oninput="state.v3.prSearch=this.value; renderAll();" placeholder="🔍 ابحث بالاسم أو الفصل أو جزء من رقم ولي الأمر..." class="rounded-xl px-3.5 py-2 text-xs font-bold text-slate-900 w-72 border-0 focus:outline-none">
+              <div class="flex bg-white/15 p-1 rounded-xl gap-1">
+                ${[['ALL','الكل'],['GRADE_9','Grade 9'],['GRADE_10','Grade 10'],['G9A','G9A'],['G9B','G9B'],['G10A','G10A']].map(([gid, glbl]) => `<button onclick="state.v3.prGradeFilter='${gid}'; renderAll();" class="px-2 py-1 rounded-lg text-[11px] font-extrabold ${(state.v3.prGradeFilter||'ALL')===gid?'bg-amber-400 text-slate-950':'text-white hover:bg-white/10'}">${glbl}</button>`).join('')}
+              </div>
+            </div>
             </div>
           </div>
 
@@ -3571,10 +3697,11 @@
                           </div>
                         </div>
                         <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-200/80">
-                          <button onclick="openWhatsAppForStudent('${s.id}','repeat_warn')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-extrabold">📩 إخطار تكرار (5/5)</button>
+                          ${(s.behaviors || []).some(b => b.step >= 5) ? `<button onclick="openWhatsAppForStudent('${s.id}','repeat_warn')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-extrabold">📩 إخطار تكرار (5/5)</button>` : ''}
                           <button onclick="openWhatsAppForStudent('${s.id}','meeting')" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-900 text-[11px] font-extrabold">📅 استدعاء اجتماع إدارة</button>
                           <button onclick="openWhatsAppForStudent('${s.id}','thanks')" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-[11px] font-extrabold">🌟 شكر وتكريم سلوك</button>
-                          <button onclick="openWhatsAppForStudent('${s.id}','uniform')" class="px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-900 text-[11px] font-extrabold">👔 إخطار الزي (${s.uniformStrikes >= 3 ? 'عودة للمنزل' : 'تنبيه'})</button>
+                          <button onclick="openUniformStage1Modal('${s.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-extrabold">📄 إنذار زي (مرحلة ١)</button>
+                          <button onclick="openWhatsAppForStudent('${s.id}','uniform')" class="px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-900 text-[11px] font-extrabold">👔 واتساب الزي (${s.uniformStrikes >= 3 ? 'عودة للمنزل 3/3' : 'إخطار 2/3'})</button>
                           <span class="text-[10px] text-slate-500 self-center mr-auto">المُصرّح بالتواصل: ${authPhones.map(x => x.who).join(' + ')}</span>
                         </div>
                       </div>
@@ -3621,8 +3748,21 @@
                 <h3 class="text-sm font-extrabold text-[#12264A] flex items-center gap-2"><i data-lucide="megaphone" class="w-4 h-4 text-emerald-600"></i> التعميم الجماعي لكل أولياء الأمور (الموبايل / الزي)</h3>
                 <textarea id="pr-broadcast-input" rows="3" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs font-semibold">${state.v3.prBroadcastText}</textarea>
                 <div class="flex gap-2">
-                  <button onclick="sendPrBroadcast()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-2 rounded-xl">📢 إرسال تعميم لجميع أولياء الأمور (${state.students.length})</button>
+                  <button onclick="state.v3.showBroadcastList=!state.v3.showBroadcastList; sendPrBroadcast(); renderAll();" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-2 rounded-xl">📢 فتح قائمة واتساب التعميم لجميع أولياء الأمور (${state.students.length})</button>
                 </div>
+                ${state.v3.showBroadcastList ? `
+                  <div class="mt-2 p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5 max-h-48 overflow-y-auto text-[11px]">
+                    <div class="font-extrabold text-emerald-900 mb-1">اضغط «فتح واتساب» لكل ولي أمر لإرسال التعميم فوراً:</div>
+                    ${state.students.map(s => {
+                      const sent = (state.v3.broadcastSentIds || []).includes(s.id);
+                      const ap = getAuthorizedPhones(s)[0];
+                      return `<div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-lg border border-emerald-100">
+                        <span class="font-bold text-slate-800">${s.nameAr} <span class="text-slate-400">(${ap.phone})</span></span>
+                        <button onclick="sendBroadcastWhatsAppOne('${s.id}')" class="px-2.5 py-0.5 rounded-lg font-extrabold ${sent ? 'bg-slate-200 text-slate-600' : 'bg-emerald-600 text-white'}">${sent ? '✓ تم الفتح' : 'فتح واتساب'}</button>
+                      </div>`;
+                    }).join('')}
+                  </div>
+                ` : ''}
               </div>
             </div>
           </div>
@@ -3683,7 +3823,107 @@
         id: 'CH-' + Date.now(), sender: 'مدير الانضباط (Super Admin)', role: 'admin',
         time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }), text: txt
       });
+      state.v3.unreadTeacherChat = (state.v3.unreadTeacherChat || 0) + 1;
       saveState(); renderAll();
+      showToast('تم إرسال الرسالة وإشعار المعلمين في تبويب المعلم');
+    }
+
+    function sendTeacherReplyFromTeacherTab() {
+      ensureV3Data();
+      const inp = document.getElementById('teacher-tab-chat-input');
+      const txt = inp?.value.trim();
+      if (!txt) return;
+      const activeT = getAccount(state.smartboard.loggedInTeacherId);
+      state.v3.teacherGroupChat.push({
+        id: 'CH-' + Date.now(), sender: activeT ? activeT.nameAr : 'معلم', role: 'teacher',
+        time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }), text: txt
+      });
+      state.v3.unreadTeacherChat = 0;
+      saveState(); renderAll();
+      showToast('تم إرسال ردك إلى إدارة الانضباط');
+    }
+
+    function renderTeacherChatWidget(activeTeacher) {
+      ensureV3Data();
+      const unread = state.v3.unreadTeacherChat || 0;
+      return `
+        <div class="bg-white rounded-2xl border ${unread > 0 ? 'border-rose-300 ring-2 ring-rose-100' : 'border-slate-200'} shadow-sm p-4 mb-5 space-y-3 no-print">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-[#12264A] flex items-center gap-2">
+              <i data-lucide="messages-square" class="w-4 h-4 text-indigo-600"></i>
+              💬 شات إدارة الانضباط والمهام الإضافية (ثنائي الاتجاه)
+              ${unread > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-600 text-white animate-pulse">🔔 ${unread} رسالة جديدة</span>` : ''}
+            </h3>
+            ${unread > 0 ? `<button onclick="state.v3.unreadTeacherChat=0; saveState(); renderAll();" class="text-[11px] font-bold text-indigo-700 underline">تحديد كمقروء</button>` : ''}
+          </div>
+          <div class="space-y-2 max-h-44 overflow-y-auto">
+            ${state.v3.teacherGroupChat.slice(-5).map(m => `
+              <div class="p-2.5 rounded-xl text-xs ${m.role === 'admin' ? 'bg-[#12264A] text-white' : 'bg-slate-100 text-slate-800'}">
+                <div class="flex justify-between text-[10px] opacity-80 mb-0.5 font-bold"><span>${m.sender}</span><span>${m.time}</span></div>
+                <p>${m.text}</p>
+              </div>
+            `).join('')}
+          </div>
+          <div class="flex gap-2">
+            <input id="teacher-tab-chat-input" type="text" placeholder="اكتب ردك كمعلم (${activeTeacher ? activeTeacher.nameAr : ''}) لإدارة الانضباط..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs">
+            <button onclick="sendTeacherReplyFromTeacherTab()" class="bg-indigo-700 hover:bg-indigo-800 text-white px-4 py-2 rounded-xl text-xs font-extrabold">إرسال الرد</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function replyToSupervisorFeed(feedId) {
+      ensureV3Data();
+      const inp = document.getElementById('sup-reply-' + feedId);
+      const txt = inp?.value.trim();
+      if (!txt) { showToast('اكتب رد المشرف أولاً'); return; }
+      const item = state.v3.supervisorFeed.find(x => x.id === feedId);
+      if (item) {
+        if (!item.replies) item.replies = [];
+        item.replies.push({ sender: 'أ. طارق محمود (مشرف الدور)', time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }), text: txt });
+        saveState(); renderAll();
+        showToast('تم إرسال رد المشرف وتحديث قناة الانضباط بنجاح');
+      }
+    }
+
+    function renderSupervisorInboxCard() {
+      ensureV3Data();
+      return `
+        <div class="bg-white rounded-2xl border-2 border-indigo-200 shadow-sm p-5 mb-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-extrabold text-[#12264A] flex items-center gap-2">📥 صندوق الوارد للمشرف (إخطارات وطلبات إدارة الانضباط)</h2>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-indigo-100 text-indigo-800">${state.v3.supervisorFeed.length} إخطار</span>
+          </div>
+          <div class="space-y-3">
+            ${state.v3.supervisorFeed.map(f => {
+              const st = getStudent(f.studentId) || state.students[0];
+              return `
+                <div class="p-3.5 rounded-2xl border ${f.type === 'ban' ? 'border-rose-300 bg-rose-50/70' : 'border-indigo-200 bg-slate-50'} space-y-2 text-xs">
+                  <div class="flex gap-3 items-start">
+                    <img src="${st.photo}" class="w-12 h-12 rounded-xl object-cover border-2 ${f.type === 'ban' ? 'border-rose-600' : 'border-indigo-500'} shrink-0">
+                    <div class="flex-1">
+                      <div class="flex flex-wrap justify-between items-center gap-1">
+                        <span class="font-extrabold text-slate-900">${st.nameAr} (${st.className})</span>
+                        <span class="text-[10px] font-bold text-slate-500">${f.time}</span>
+                      </div>
+                      <p class="text-slate-800 font-bold mt-1">${f.msg}</p>
+                    </div>
+                  </div>
+                  ${(f.replies && f.replies.length) ? `
+                    <div class="pr-4 border-r-2 border-emerald-400 space-y-1">
+                      ${f.replies.map(r => `<div class="bg-emerald-50 text-emerald-900 px-2.5 py-1.5 rounded-lg text-[11px] font-bold">✅ ${r.sender} (${r.time}): ${r.text}</div>`).join('')}
+                    </div>
+                  ` : ''}
+                  <div class="flex gap-1.5 pt-1">
+                    <input id="sup-reply-${f.id}" type="text" placeholder="اكتب رد المشرف أو تأكيد التنفيذ (مثال: تم إحضار الطالب / تم التنبيه على البوابة)..." class="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs bg-white">
+                    <button onclick="replyToSupervisorFeed('${f.id}')" class="bg-[#12264A] hover:bg-[#1e3a8a] text-white px-3.5 py-1.5 rounded-xl text-xs font-extrabold">↩️ رد</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
     }
 
     function renderDetentionCommsView() {
@@ -3763,6 +4003,7 @@
                         <span class="text-[10px] text-slate-500">${f.time}</span>
                       </div>
                       <p class="text-slate-800 font-semibold leading-relaxed">${f.msg}</p>
+                      ${(f.replies && f.replies.length) ? f.replies.map(r => `<div class="mt-1 bg-emerald-50 text-emerald-900 px-2 py-1 rounded text-[10px] font-bold">↩️ ${r.sender}: ${r.text}</div>`).join('') : ''}
                     </div>
                   </div>
                 `;
@@ -3794,13 +4035,8 @@
     }
 
     // --- SUPER ADMIN SINGLE MASTER CONTROL & CONFIDENTIAL SPECIAL CASES ---
-    function unlockSuperAdmin(demo) {
+    function unlockSuperAdmin() {
       ensureV3Data();
-      if (demo) {
-        state.v3.superAdminUnlocked = true; saveState(); renderAll();
-        showToast('تم فتح النافذة المسيطرة الوحيدة (Super Admin) بنجاح');
-        return;
-      }
       const u = document.getElementById('sa-user')?.value.trim();
       const p = document.getElementById('sa-pass')?.value.trim();
       if (u === state.v3.superAdminUser && p === state.v3.superAdminPass) {
@@ -3846,7 +4082,7 @@
       reader.readAsDataURL(file);
     }
 
-    function saveStudentV3Profile(studentId) {
+    function saveStudentV3Profile(studentId, silent) {
       ensureV3Data();
       const s = getStudent(studentId);
       if (!s) return;
@@ -3859,11 +4095,13 @@
       s.specialCase.psych = document.getElementById('sp-psych')?.value.trim() || '';
       s.specialCase.social = document.getElementById('sp-social')?.value.trim() || '';
       s.specialCase.medical = document.getElementById('sp-medical')?.value.trim() || '';
-      saveState(); renderAll(); showToast('تم حفظ بيانات الطالب وملف الحالات الخاصة السرية');
+      saveState(); if (!silent) { renderAll(); showToast('تم حفظ بيانات الطالب وملف الحالات الخاصة السرية'); }
     }
 
     function shareSpecialCaseWithTeacher(studentId) {
       ensureV3Data();
+      // Auto-save form fields first so unsaved text is never lost!
+      saveStudentV3Profile(studentId, true);
       const s = getStudent(studentId);
       const tName = document.getElementById('sp-share-teacher')?.value;
       if (!s || !tName) return;
@@ -3871,12 +4109,18 @@
         s.specialCase.sharedWithTeachers.push(tName);
       }
       saveState(); renderAll();
-      showToast(`تم رفع/إرسال تنبيه الحالة الخاصة إلى المعلم: ${tName}`);
+      showToast(`تم الحفظ تلقائياً وإرسال ملف الحالة الخاصة إلى المعلم: ${tName} فقط`);
     }
 
     function renderTeacherSpecialAlertsBanner() {
       ensureV3Data();
-      const shared = state.students.filter(s => s.specialCase && s.specialCase.sharedWithTeachers.length > 0 && (s.specialCase.psych || s.specialCase.social || s.specialCase.medical));
+      const activeT = getAccount(state.smartboard.loggedInTeacherId);
+      const activeName = activeT ? activeT.nameAr : '';
+      const shared = state.students.filter(s =>
+        s.specialCase &&
+        s.specialCase.sharedWithTeachers.includes(activeName) &&
+        (s.specialCase.psych || s.specialCase.social || s.specialCase.medical)
+      );
       if (!shared.length) return '';
       return `
         <div class="mb-4 p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs space-y-1.5">
@@ -3903,12 +4147,11 @@
             <h2 class="text-xl font-extrabold text-[#12264A]">النافذة المسيطرة الوحيدة (Super Admin)</h2>
             <p class="text-xs text-slate-600 leading-relaxed">هذه الواجهة محصورة بمدير المنظومة فقط لقفل/حذف حسابات المعلمين وإدارة خزنة الحالات النفسية والاجتماعية والمرضية السرية. الحسابات الإدارية المساعدة (مثل أ. مها وأ. إيفا) لا تملك صلاحية الدخول هنا.</p>
             <div class="space-y-2.5 text-right">
-              <input id="sa-user" type="text" placeholder="اسم المستخدم (superadmin)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs font-bold">
-              <input id="sa-pass" type="password" placeholder="كلمة المرور (Akhnaton@2026)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs font-bold">
+              <input id="sa-user" type="text" placeholder="اسم المستخدم" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs font-bold">
+              <input id="sa-pass" type="password" placeholder="كلمة المرور" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs font-bold">
             </div>
             <div class="flex gap-2">
-              <button onclick="unlockSuperAdmin(false)" class="flex-1 bg-[#12264A] hover:bg-[#1e3a8a] text-white font-extrabold py-2.5 rounded-xl text-xs">تسجيل الدخول السيادي</button>
-              <button onclick="unlockSuperAdmin(true)" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold px-4 py-2.5 rounded-xl text-xs">فتح تجريبي سريع</button>
+              <button onclick="unlockSuperAdmin(false)" class="w-full bg-[#12264A] hover:bg-[#1e3a8a] text-white font-extrabold py-2.5 rounded-xl text-xs">🔐 تسجيل الدخول السيادي بالباسورد</button>
             </div>
           </div>
         `;
@@ -4120,14 +4363,16 @@
                 ${buildOfficialLetterheadHTML('تقرير الأخصائي النفسي', 'وحدة الدعم النفسي وتعديل السلوك — القرار الوزاري ١٥٠')}
                 <p class="text-xs font-extrabold text-slate-900">الطالب: ${st.nameAr} (${st.className})</p>
                 <div class="p-3 rounded-xl bg-purple-50 border border-purple-200 text-xs"><b>ملاحظات الملف النفسي:</b> ${st.specialCase.psych || 'لا توجد ملاحظات مسجلة حالياً — جاهز لتدوين تقييم الجلسة الإرشادية.'}</div>
-                <textarea rows="4" placeholder="توصيات وخطة تعديل السلوك النفسي..." class="w-full rounded-xl border border-slate-300 p-3 text-xs"></textarea>
+                <textarea rows="4" oninput="getStudent('${st.id}').specialCase.psychRec=this.value; saveState();" placeholder="توصيات وخطة تعديل السلوك النفسي..." class="w-full rounded-xl border border-slate-300 p-3 text-xs">${st.specialCase.psychRec || ''}</textarea>
+                <button onclick="saveState(); showToast('تم حفظ توصيات الأخصائي النفسي بنجاح');" class="bg-purple-700 text-white px-3 py-1.5 rounded-lg text-xs font-extrabold no-print">💾 حفظ التوصيات</button>
                 <div class="text-xs font-bold text-slate-600 pt-2">توقيع الأخصائي النفسي: ___________________</div>
               </div>
               <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
                 ${buildOfficialLetterheadHTML('تقرير الأخصائي الاجتماعي ودراسة الحالة', 'تحديد الولاية التعليمية والمتابعة الأسرية')}
                 <p class="text-xs font-extrabold text-slate-900">الطالب: ${st.nameAr} (${st.className}) • ${getGuardianBadge(st)}</p>
                 <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs"><b>ملخص دراسة الحالة الاجتماعية:</b> ${st.specialCase.social || 'الأسرة مستقرة — التواصل متاح مع الأب والأم.'}</div>
-                <textarea rows="4" placeholder="توصيات الأخصائي الاجتماعي والتواصل الأسري..." class="w-full rounded-xl border border-slate-300 p-3 text-xs"></textarea>
+                <textarea rows="4" oninput="getStudent('${st.id}').specialCase.socialRec=this.value; saveState();" placeholder="توصيات الأخصائي الاجتماعي والتواصل الأسري..." class="w-full rounded-xl border border-slate-300 p-3 text-xs">${st.specialCase.socialRec || ''}</textarea>
+                <button onclick="saveState(); showToast('تم حفظ توصيات الأخصائي الاجتماعي بنجاح');" class="bg-amber-700 text-white px-3 py-1.5 rounded-lg text-xs font-extrabold no-print">💾 حفظ التوصيات</button>
                 <div class="text-xs font-bold text-slate-600 pt-2">توقيع الأخصائي الاجتماعي (أ. كريم حسن): ___________________</div>
               </div>
             </div>
