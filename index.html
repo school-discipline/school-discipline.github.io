@@ -1865,7 +1865,8 @@
         { id: 'specialist', label: t('tabSpecialist'), icon: 'heart-handshake' },
         { id: 'admin', label: t('tabAdmin'), icon: 'shield-check' },
         { id: 'pr', label: state.lang === 'ar' ? 'الاتصال PR' : 'PR & Parents', icon: 'phone-call' },
-        { id: 'detention', label: state.lang === 'ar' ? 'غرفة الانضباط والتواصل' : 'Detention & Comms', icon: 'door-open' },
+        { id: 'detention', label: state.lang === 'ar' ? 'غرفة الانضباط' : 'Detention Room', icon: 'door-open' },
+        { id: 'comms', label: state.lang === 'ar' ? 'قناة التواصل' : 'Comms Hub', icon: 'messages-square' },
         { id: 'superadmin', label: state.lang === 'ar' ? 'التحكم المركزي والحالات' : 'Master Control', icon: 'lock' },
         { id: 'analytics', label: state.lang === 'ar' ? 'التحليلات ولجنة الحماية' : 'Analytics & Forms', icon: 'bar-chart-3' },
         { id: 'reports', label: t('tabReports'), icon: 'file-text' },
@@ -2284,9 +2285,14 @@
               <img src="${(activeTeacher && activeTeacher.photo) || getAvatarSvg('T','#0f766e')}" class="w-10 h-10 rounded-full object-cover border border-slate-300">
               <div>
                 <div class="flex items-center gap-2">
-                  <select onchange="state.smartboard.loggedInTeacherId=this.value; saveState(); renderAll();" class="text-sm font-extrabold text-slate-900 bg-transparent border-b border-dashed border-slate-300 focus:outline-none cursor-pointer">
-                    ${state.accounts.filter(a => a.active !== false).map(a => `<option value="${a.id}" ${activeTeacher && a.id === activeTeacher.id ? 'selected' : ''}>${getAccountName(a)}</option>`).join('')}
-                  </select>
+                  ${state.v3 && state.v3.superAdminUnlocked ? `
+                    <select onchange="state.smartboard.loggedInTeacherId=this.value; saveState(); renderAll();" class="text-sm font-extrabold text-slate-900 bg-amber-50 px-2 py-0.5 rounded-lg border border-amber-300 focus:outline-none cursor-pointer">
+                      ${state.accounts.filter(a => a.active !== false).map(a => `<option value="${a.id}" ${activeTeacher && a.id === activeTeacher.id ? 'selected' : ''}>${getAccountName(a)}</option>`).join('')}
+                    </select>
+                    <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-extrabold">👑 تبديل الأدمن</span>
+                  ` : `
+                    <h2 class="text-base font-extrabold text-slate-900">${getAccountName(activeTeacher)}</h2>
+                  `}
                 </div>
                 <p class="text-[11px] text-slate-500">${t('teacherHours')}</p>
               </div>
@@ -3333,7 +3339,8 @@
       else if (state.activeTab === 'specialist') main.innerHTML = renderSpecialistView();
       else if (state.activeTab === 'admin') main.innerHTML = renderAdminView();
       else if (state.activeTab === 'pr') main.innerHTML = renderPrView();
-      else if (state.activeTab === 'detention') main.innerHTML = renderDetentionCommsView();
+      else if (state.activeTab === 'detention') main.innerHTML = renderDetentionOnlyView();
+      else if (state.activeTab === 'comms') main.innerHTML = renderUnifiedCommsView();
       else if (state.activeTab === 'superadmin') main.innerHTML = renderSuperAdminView();
       else if (state.activeTab === 'analytics') main.innerHTML = renderAnalyticsFormsView();
       else if (state.activeTab === 'reports') main.innerHTML = renderReportsView();
@@ -3697,7 +3704,7 @@
                           </div>
                         </div>
                         <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-200/80">
-                          ${(s.behaviors || []).some(b => b.step >= 5) ? `<button onclick="openWhatsAppForStudent('${s.id}','repeat_warn')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-extrabold">📩 إخطار تكرار (5/5)</button>` : ''}
+                          ${renderSmartNoticeButton(s)}
                           <button onclick="openWhatsAppForStudent('${s.id}','meeting')" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-900 text-[11px] font-extrabold">📅 استدعاء اجتماع إدارة</button>
                           <button onclick="openWhatsAppForStudent('${s.id}','thanks')" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-[11px] font-extrabold">🌟 شكر وتكريم سلوك</button>
                           <button onclick="openUniformStage1Modal('${s.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-extrabold">📄 إنذار زي (مرحلة ١)</button>
@@ -3747,22 +3754,10 @@
               <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
                 <h3 class="text-sm font-extrabold text-[#12264A] flex items-center gap-2"><i data-lucide="megaphone" class="w-4 h-4 text-emerald-600"></i> التعميم الجماعي لكل أولياء الأمور (الموبايل / الزي)</h3>
                 <textarea id="pr-broadcast-input" rows="3" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs font-semibold">${state.v3.prBroadcastText}</textarea>
-                <div class="flex gap-2">
-                  <button onclick="state.v3.showBroadcastList=!state.v3.showBroadcastList; sendPrBroadcast(); renderAll();" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-2 rounded-xl">📢 فتح قائمة واتساب التعميم لجميع أولياء الأمور (${state.students.length})</button>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="openBroadcastQueueModal(0)" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-2.5 px-3 rounded-xl">🚀 بدء طابور التعميم (${(state.v3.broadcastSentIds||[]).length} / ${state.students.length} تم)</button>
+                  <button onclick="exportParentPhonesList()" class="bg-[#12264A] hover:bg-[#1e3a8a] text-white text-xs font-extrabold py-2.5 px-3 rounded-xl">📋 تصدير قائمة الأرقام</button>
                 </div>
-                ${state.v3.showBroadcastList ? `
-                  <div class="mt-2 p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5 max-h-48 overflow-y-auto text-[11px]">
-                    <div class="font-extrabold text-emerald-900 mb-1">اضغط «فتح واتساب» لكل ولي أمر لإرسال التعميم فوراً:</div>
-                    ${state.students.map(s => {
-                      const sent = (state.v3.broadcastSentIds || []).includes(s.id);
-                      const ap = getAuthorizedPhones(s)[0];
-                      return `<div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-lg border border-emerald-100">
-                        <span class="font-bold text-slate-800">${s.nameAr} <span class="text-slate-400">(${ap.phone})</span></span>
-                        <button onclick="sendBroadcastWhatsAppOne('${s.id}')" class="px-2.5 py-0.5 rounded-lg font-extrabold ${sent ? 'bg-slate-200 text-slate-600' : 'bg-emerald-600 text-white'}">${sent ? '✓ تم الفتح' : 'فتح واتساب'}</button>
-                      </div>`;
-                    }).join('')}
-                  </div>
-                ` : ''}
               </div>
             </div>
           </div>
@@ -4442,6 +4437,415 @@
               </div>
             </div>
           ` : ''}
+        </div>
+      `;
+    }
+
+
+    // =========================================================================
+    // V3.2 UPGRADES: SMART STATUS NOTICE, BROADCAST QUEUE, SEPARATE DETENTION & UNIFIED COMMS
+    // =========================================================================
+    const PENALTY_LABELS_AR = {
+      1: 'تنبيه شفهي تربوي داخل الصف',
+      2: 'توجيه فردي وتغيير المقعد',
+      3: 'مهام مدرسية إضافية بعد اليوم الدراسي',
+      4: 'أعمال إضافية + إشعار ولي الأمر',
+      5: 'خصم درجات سلوك وإخطار رسمي',
+      6: 'إحالة رسمية للأخصائي الاجتماعي والنفسي (البند 6)',
+      7: 'استدعاء ولي الأمر وتوقيع تعهد سلوكي رسمي (البند 7)',
+      8: 'فصل مؤقت لمدة أسبوع + تعهد ولي الأمر (البند 8)',
+      9: 'فصل مؤقت لمدة أسبوعين (البند 9)',
+      10: 'نقل الطالب لفصل آخر (البند 10)',
+      11: 'إحالة للجنة الحماية الفرعية (البند 11)',
+      12: 'تخفيض درجة السلوك وحرمان من الأنشطة (البند 12)',
+      13: 'تحويل للجنة الحماية المدرسية — دراسة من المنزل (البند 13)'
+    };
+
+    function getStudentNoticeSummary(st) {
+      const behs = st.behaviors || [];
+      const count5 = behs.filter(b => b.step >= 5).length;
+      const totalReps = behs.reduce((acc, b) => acc + (b.step || 0), 0);
+      const hasSevere = behs.some(b => {
+        const v = (typeof getViolationObj === 'function') ? getViolationObj(b.code) : null;
+        return (v && v.level >= 2) || b.referred;
+      });
+      const step = st.formalPenaltyStep || 0;
+      const uniform = st.uniformStrikes || 0;
+      const eligible = count5 >= 1 || step >= 6 || uniform >= 3 || hasSevere;
+
+      let statusLabel = 'متابعة تربوية اعتيادية';
+      if (count5 >= 2) statusLabel = `استنفاد 5/5 في ${count5} سلوكيات مختلفة — إحالة فورية للأخصائي والإدارة`;
+      else if (count5 === 1) statusLabel = 'استنفاد 5/5 في مخالفة سلوكية — محال للأخصائي تلقائياً';
+      else if (step >= 7) statusLabel = `تصعيد إداري متقدم (الإجراء #${step}) + ${uniform >= 3 ? 'مخالفة زي 3/3' : 'ملف مفتوح'}`;
+      else if (step >= 6 || hasSevere) statusLabel = 'محال للأخصائي / إدارة الانضباط';
+      else if (uniform >= 3) statusLabel = 'استنفاد 3/3 في مخالفات الزي المدرسي';
+
+      let penaltyText = PENALTY_LABELS_AR[step] || (uniform >= 3 ? 'استدعاء ولي الأمر لاستلام الطالب للعودة للمنزل (زي 3/3)' : 'تنبيه ومتابعة تربوية');
+      if (uniform >= 3 && step >= 6) {
+        penaltyText += ' + استلام الطالب للعودة للمنزل (مخالفة زي 3/3)';
+      }
+
+      return { count5, totalReps, hasSevere, step, uniform, eligible, statusLabel, penaltyText };
+    }
+
+    function renderSmartNoticeButton(st) {
+      const info = getStudentNoticeSummary(st);
+      if (!info.eligible) return '';
+      if (info.count5 >= 2) {
+        return `<button onclick="openStudentNoticeDetailModal('${st.id}')" class="px-2.5 py-1 rounded-lg bg-red-800 hover:bg-red-900 text-white text-[11px] font-extrabold shadow-sm">🚨 ×${info.count5} 5/5 إخطار وحالة</button>`;
+      }
+      if (info.count5 === 1) {
+        return `<button onclick="openStudentNoticeDetailModal('${st.id}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-extrabold shadow-sm">🚨 5/5 إخطار وحالة</button>`;
+      }
+      if (info.step >= 6 || info.hasSevere) {
+        return `<button onclick="openStudentNoticeDetailModal('${st.id}')" class="px-2.5 py-1 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-extrabold shadow-sm">⚖️ محال للأخصائي (#${info.step})</button>`;
+      }
+      return `<button onclick="openStudentNoticeDetailModal('${st.id}')" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-extrabold shadow-sm">👔 إخطار زي (3/3)</button>`;
+    }
+
+    function openStudentNoticeDetailModal(studentId) {
+      ensureV3Data();
+      const st = getStudent(studentId);
+      if (!st) return;
+      const info = getStudentNoticeSummary(st);
+      const behs = st.behaviors || [];
+      const auth = getAuthorizedPhones(st);
+      const customWaMsg = `ولي أمر الطالب/ة (${st.nameAr} - ${st.className}): نحيطكم علماً بحالة الطالب الحالية (${info.statusLabel}) والعقوبة/الإجراء المستحق وفق القرار الوزاري ١٥٠ (${info.penaltyText}). إجمالي التكرارات المسجلة: ${info.totalReps}، ومخالفات الزي: ${info.uniform}/3. يرجى التواصل مع الإدارة المدرسية. — مدرسة أخناتون للغات`;
+
+      openModal(`
+        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-6 animate-fade-up space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+            <div class="flex items-center gap-3">
+              <img src="${st.photo}" class="w-12 h-12 rounded-full object-cover border-2 border-[#12264A]">
+              <div>
+                <h3 class="text-sm font-extrabold text-[#12264A]">${st.nameAr} (${st.className})</h3>
+                <div class="mt-0.5">${getGuardianBadge(st)}</div>
+              </div>
+            </div>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 font-black text-lg">✕</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
+              <p class="text-[10px] font-bold text-rose-700">حالة الطالب دلوقتي</p>
+              <p class="font-extrabold text-rose-950 mt-0.5">${info.statusLabel}</p>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+              <p class="text-[10px] font-bold text-amber-800">العقوبة المستحقة حالياً</p>
+              <p class="font-extrabold text-amber-950 mt-0.5">${info.penaltyText}</p>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+            <div class="flex justify-between items-center font-extrabold text-slate-900">
+              <span>عدّاد كل مخالفة لوحدها</span>
+              <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px]">إجمالي المخالفات والتكرارات: ${info.totalReps}</span>
+            </div>
+            ${behs.length ? behs.map(b => {
+              const pct = Math.min(100, (b.step / 5) * 100);
+              return `
+                <div class="bg-white p-2.5 rounded-lg border border-slate-200 space-y-1">
+                  <div class="flex justify-between font-bold">
+                    <span>${getViolationLabel(b.code)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${b.step >= 5 ? 'bg-rose-600 text-white' : 'bg-amber-100 text-amber-900'}">${b.step}/5</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden"><div style="width:${pct}%" class="h-full ${b.step >= 5 ? 'bg-rose-600' : 'bg-amber-500'}"></div></div>
+                </div>
+              `;
+            }).join('') : '<p class="text-slate-500">لا توجد مخالفات صفية مسجلة حالياً.</p>'}
+            <div class="bg-white p-2.5 rounded-lg border border-slate-200 flex justify-between font-bold">
+              <span>👔 عدّاد مخالفات الزي المدرسي</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${info.uniform >= 3 ? 'bg-rose-600 text-white' : 'bg-amber-100 text-amber-900'}">${info.uniform}/3</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="window.open(buildWhatsAppUrl('${auth[0].phone}', ${JSON.stringify(customWaMsg)}), '_blank'); showToast('تم فتح واتساب الإخطار إلى ${auth[0].who}');" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-xl text-xs">📲 إرسال إخطار واتساب لولي الأمر (${auth[0].who})</button>
+            <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">إغلاق</button>
+          </div>
+        </div>
+      `);
+    }
+
+    // --- BROADCAST QUEUE MODAL (3 OF 10 + DONE/NEXT) + EXPORT NUMBERS LIST ---
+    function openBroadcastQueueModal(idx) {
+      ensureV3Data();
+      const el = document.getElementById('pr-broadcast-input');
+      if (el) state.v3.prBroadcastText = el.value;
+      if (!state.v3.broadcastSentIds) state.v3.broadcastSentIds = [];
+      const total = state.students.length;
+      const curIdx = Math.max(0, Math.min(idx || 0, total - 1));
+      const st = state.students[curIdx];
+      const ap = getAuthorizedPhones(st)[0];
+      const sentCount = state.v3.broadcastSentIds.length;
+      const isSent = state.v3.broadcastSentIds.includes(st.id);
+      const pct = Math.round((sentCount / total) * 100);
+
+      openModal(`
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 animate-fade-up space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-[#12264A]">🚀 طابور إرسال التعميم الجماعي عبر واتساب</h3>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-extrabold">${curIdx + 1} من ${total}</span>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px] font-bold text-slate-600">
+              <span>تم الإرسال لـ ${sentCount} من ${total} ولي أمر</span>
+              <span>${pct}%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden"><div style="width:${pct}%" class="h-full bg-emerald-600 transition-all"></div></div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+            <img src="${st.photo}" class="w-14 h-14 rounded-full object-cover border-2 border-[#12264A]">
+            <div class="flex-1 text-xs space-y-1">
+              <p class="font-extrabold text-slate-900 text-sm">${st.nameAr} (${st.className})</p>
+              <p class="font-bold text-indigo-800">${ap.who}: <span dir="ltr">${ap.phone}</span></p>
+              ${isSent ? '<span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">✓ تم الإرسال لهذا الرقم</span>' : '<span class="inline-block px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-extrabold">⏳ في انتظار الإرسال</span>'}
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200 text-xs text-slate-700 leading-relaxed">${state.v3.prBroadcastText}</div>
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="window.open(buildWhatsAppUrl('${ap.phone}', state.v3.prBroadcastText), '_blank');" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-xl text-xs">📲 فتح واتساب</button>
+            <button onclick="markBroadcastDoneAndNext('${st.id}', ${curIdx})" class="flex-1 bg-[#12264A] hover:bg-[#1e3a8a] text-white font-extrabold py-2.5 rounded-xl text-xs">✓ تم / التالي (${curIdx + 1 < total ? (curIdx + 2) + ' من ' + total : 'إنهاء'}) ←</button>
+          </div>
+          <div class="flex justify-between items-center pt-1 text-[11px]">
+            <button onclick="openBroadcastQueueModal(${Math.max(0, curIdx - 1)})" class="font-bold text-slate-600 underline" ${curIdx === 0 ? 'disabled' : ''}>→ السابق</button>
+            <button onclick="state.v3.broadcastSentIds=[]; saveState(); openBroadcastQueueModal(0);" class="font-bold text-rose-600 underline">تصفير الطابور</button>
+            <button onclick="closeModal(); renderAll();" class="font-bold text-slate-600 underline">إغلاق</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function markBroadcastDoneAndNext(studentId, curIdx) {
+      ensureV3Data();
+      if (!state.v3.broadcastSentIds) state.v3.broadcastSentIds = [];
+      if (!state.v3.broadcastSentIds.includes(studentId)) state.v3.broadcastSentIds.push(studentId);
+      saveState();
+      if (curIdx + 1 < state.students.length) {
+        openBroadcastQueueModal(curIdx + 1);
+      } else {
+        closeModal(); renderAll();
+        showToast(`✅ اكتمل طابور التعميم! تم تسجيل الإرسال لجميع أولياء الأمور (${state.students.length}/${state.students.length})`);
+      }
+    }
+
+    function exportParentPhonesList() {
+      ensureV3Data();
+      const rows = ['Student Name,Class,Authorized Guardian,Phone'];
+      const plainLines = [];
+      state.students.forEach(s => {
+        const ap = getAuthorizedPhones(s)[0];
+        rows.push(`"${s.nameAr}","${s.className}","${ap.who}","${ap.phone}"`);
+        plainLines.push(`${s.nameAr} (${s.className}) — ${ap.who}: ${ap.phone}`);
+      });
+      const csv = '\uFEFF' + rows.join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'akhnaton_parents_phones.csv';
+      a.click();
+      try { navigator.clipboard.writeText(plainLines.join('\n')); } catch (e) {}
+      showToast(`تم تصدير ونسخ قائمة أرقام أولياء الأمور (${state.students.length} رقم) بنجاح`);
+    }
+
+    // --- SEPARATE DEDICATED TAB 1: DETENTION ROOM ONLY ---
+    function renderDetentionOnlyView() {
+      ensureV3Data();
+      return `
+        <div class="space-y-5">
+          <div class="bg-gradient-to-l from-amber-700 to-amber-600 text-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+            <div>
+              <h2 class="text-lg font-extrabold flex items-center gap-2"><i data-lucide="door-open" class="w-5 h-5"></i> غرفة الانضباط (Detention Room)</h2>
+              <p class="text-xs text-amber-100 mt-1">نافذة مستقلة مخصصة حصرياً للديتنشن: تسجيل الطالب، تقرير الواقعة، الإجراء المطلوب، وبنك المهام الإضافية</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold">${state.v3.detentionQueue.filter(d => d.status !== 'done').length} طالب داخل الغرفة الآن</span>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <div class="xl:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3 text-xs">
+              <h3 class="text-sm font-extrabold text-[#12264A]">➕ تحويل طالب جديد إلى غرفة الانضباط</h3>
+              <select id="det-student" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">
+                ${state.students.map(s => `<option value="${s.id}">${s.nameAr} (${s.className})</option>`).join('')}
+              </select>
+              <input id="det-incident" type="text" placeholder="تقرير الواقعة (Incident)..." class="w-full rounded-xl border border-slate-300 px-3 py-2">
+              <input id="det-action" type="text" placeholder="الإجراء المطلوب تنفيذه داخل غرفة الانضباط..." class="w-full rounded-xl border border-slate-300 px-3 py-2">
+              <select id="det-task" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold">
+                ${state.v3.extraTasksBank.map(tk => `<option value="${tk.subject}: ${tk.title}">📚 ${tk.subject} — ${tk.title}</option>`).join('')}
+              </select>
+              <button onclick="addDetentionEntry()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-extrabold py-2.5 rounded-xl">إرسال الطالب لقائمة الديتنشن</button>
+
+              <div class="pt-4 border-t border-slate-200 space-y-2">
+                <h4 class="text-xs font-extrabold text-[#12264A]">📚 بنك المهام الإضافية (امتحانات / أوراق مراجعة / كلمات إنجليزي):</h4>
+                <div class="flex gap-1.5">
+                  <input id="bank-subj" type="text" placeholder="المادة" class="w-24 rounded-lg border border-slate-300 px-2 py-1.5">
+                  <input id="bank-title" type="text" placeholder="عنوان المهمة الإضافية..." class="flex-1 rounded-lg border border-slate-300 px-2 py-1.5">
+                  <button onclick="addExtraTaskItem()" class="bg-[#12264A] text-white px-3.5 py-1.5 rounded-lg font-extrabold">+</button>
+                </div>
+                <div class="space-y-1.5 max-h-48 overflow-y-auto pt-1">
+                  ${state.v3.extraTasksBank.map(tk => `<div class="p-2 rounded-lg bg-slate-50 border border-slate-200 flex justify-between"><span><b>${tk.subject}:</b> ${tk.title}</span><span class="text-slate-400">${tk.teacher}</span></div>`).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="xl:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+              <h3 class="text-sm font-extrabold text-[#12264A]">📋 سجل الطلاب في غرفة الانضباط (${state.v3.detentionQueue.length})</h3>
+              <div class="space-y-3">
+                ${state.v3.detentionQueue.map(d => {
+                  const st = getStudent(d.studentId) || state.students[0];
+                  return `
+                    <div class="p-4 rounded-2xl border ${d.status === 'done' ? 'border-emerald-200 bg-emerald-50/40' : 'border-amber-300 bg-amber-50/50'} text-xs space-y-2">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-3">
+                          <img src="${st.photo}" class="w-11 h-11 rounded-full object-cover border-2 border-[#12264A]">
+                          <div>
+                            <p class="font-extrabold text-slate-900 text-sm">${st.nameAr} (${st.className})</p>
+                            <p class="text-[11px] text-slate-500">وقت التحويل: ${d.time}</p>
+                          </div>
+                        </div>
+                        <button onclick="toggleDetentionStatus('${d.id}')" class="px-3 py-1 rounded-xl text-xs font-extrabold ${d.status === 'done' ? 'bg-emerald-600 text-white' : 'bg-amber-600 text-white'}">${d.status === 'done' ? '✅ أتم المهمة وغادر' : '⏳ داخل الغرفة الآن'}</button>
+                      </div>
+                      <p class="text-rose-800 font-bold">📌 الواقعة: ${d.incident}</p>
+                      <p class="text-slate-800 font-semibold">⚖️ الإجراء: ${d.action}</p>
+                      <p class="text-indigo-800 font-extrabold bg-white/80 p-2 rounded-lg border border-indigo-100">📚 المهمة الإضافية: ${d.taskTitle}</p>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- SEPARATE DEDICATED TAB 2: UNIFIED TWO-WAY COMMS CHANNEL (SUPERVISOR, SPECIALIST, PR, ADMIN, TEACHERS) ---
+    function ensureUnifiedComms() {
+      ensureV3Data();
+      if (!state.v3.commsRoleFilter) state.v3.commsRoleFilter = 'ALL';
+      if (!state.v3.unifiedComms) {
+        state.v3.unifiedComms = [
+          { id: 'CM-1', from: 'الإدارة والانضباط', to: 'المشرف', studentId: 'S_SEIF', time: '10:45 ص', text: 'إخطار منع دخول للطالب سيف أسامة لمدة أسبوع (قرار #8) — يرجى المتابعة بالصورة عند البوابة.', replies: [] },
+          { id: 'CM-2', from: 'الإدارة والانضباط', to: 'قسم PR', studentId: 'S_OMAR', time: '10:25 ص', text: 'يرجى التواصل مع ولي أمر عمر محمد لتحديد موعد اجتماع الأخصائي بعد استنفاد 5/5.', replies: [] },
+          { id: 'CM-3', from: 'الأخصائي', to: 'الإدارة والانضباط', studentId: 'S_OMAR', time: '11:05 ص', text: 'تم عقد الجلسة الأولى وتحديث التوصيات في ملف الطالب؛ جاهز لاجتماع ولي الأمر.', replies: [] }
+        ];
+      }
+    }
+
+    function sendUnifiedCommMessage() {
+      ensureUnifiedComms();
+      const from = document.getElementById('uc-from')?.value || 'الإدارة والانضباط';
+      const to = document.getElementById('uc-to')?.value || 'المشرف';
+      const sid = document.getElementById('uc-student')?.value || '';
+      const text = document.getElementById('uc-text')?.value.trim();
+      if (!text) { showToast('اكتب نص الرسالة أولاً'); return; }
+      const item = { id: 'CM-' + Date.now(), from, to, studentId: sid, time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }), text, replies: [] };
+      state.v3.unifiedComms.unshift(item);
+      // Sync to Supervisor Inbox if addressed to Supervisor!
+      if (to === 'المشرف' && sid) {
+        state.v3.supervisorFeed.unshift({ id: 'SUP-' + Date.now(), direction: 'to_supervisor', type: 'summon', studentId: sid, time: item.time, msg: `[${from}] ${text}`, replies: [] });
+      }
+      // Sync to Teachers Chat if addressed to Teachers!
+      if (to === 'المعلمين') {
+        state.v3.teacherGroupChat.push({ id: 'CH-' + Date.now(), sender: from, role: 'admin', time: item.time, text });
+        state.v3.unreadTeacherChat = (state.v3.unreadTeacherChat || 0) + 1;
+      }
+      saveState(); renderAll();
+      showToast(`تم إرسال الرسالة من (${from}) إلى (${to}) بنجاح`);
+    }
+
+    function replyUnifiedComm(id) {
+      ensureUnifiedComms();
+      const inp = document.getElementById('uc-reply-' + id);
+      const from = document.getElementById('uc-reply-role-' + id)?.value || 'الإدارة والانضباط';
+      const text = inp?.value.trim();
+      if (!text) return;
+      const item = state.v3.unifiedComms.find(x => x.id === id);
+      if (item) {
+        item.replies.push({ sender: from, time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }), text });
+        saveState(); renderAll(); showToast('تم تسجيل الرد بنجاح');
+      }
+    }
+
+    function renderUnifiedCommsView() {
+      ensureUnifiedComms();
+      const rf = state.v3.commsRoleFilter || 'ALL';
+      const list = state.v3.unifiedComms.filter(m => rf === 'ALL' || m.to === rf || m.from === rf);
+      const roles = ['الإدارة والانضباط', 'المشرف', 'الأخصائي', 'قسم PR', 'المعلمين'];
+      return `
+        <div class="space-y-5">
+          <div class="bg-gradient-to-l from-[#12264A] to-indigo-800 text-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+            <div>
+              <h2 class="text-lg font-extrabold flex items-center gap-2"><i data-lucide="messages-square" class="w-5 h-5 text-amber-300"></i> قناة التواصل المستقلة بين فريق العمل</h2>
+              <p class="text-xs text-slate-200 mt-1">تبادل فوري وثنائي الاتجاه للرسائل والردود بين: المشرف، الأخصائي، قسم PR، الإدارة، والمعلمين</p>
+            </div>
+            <div class="flex flex-wrap gap-1 bg-white/15 p-1 rounded-xl">
+              ${['ALL', ...roles].map(r => `<button onclick="state.v3.commsRoleFilter='${r}'; renderAll();" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${rf===r?'bg-amber-400 text-slate-950':'text-white hover:bg-white/10'}">${r==='ALL'?'الكل':r}</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <div class="xl:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3 text-xs h-fit">
+              <h3 class="text-sm font-extrabold text-[#12264A]">✉️ إرسال رسالة / توجيه جديد</h3>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">المرسل (صفتك):</label>
+                <select id="uc-from" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">
+                  ${roles.map(r => `<option value="${r}">${r}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">إلى (الجهة المستقبلة):</label>
+                <select id="uc-to" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">
+                  ${roles.map((r, i) => `<option value="${r}" ${i===1?'selected':''}>${r}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">ربط بطالب (اختياري — لإرفاق صورته):</label>
+                <select id="uc-student" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">
+                  <option value="">— بدون طالب محدد —</option>
+                  ${state.students.map(s => `<option value="${s.id}">${s.nameAr} (${s.className})</option>`).join('')}
+                </select>
+              </div>
+              <textarea id="uc-text" rows="3" placeholder="اكتب الرسالة أو الطلب هنا..." class="w-full rounded-xl border border-slate-300 p-3"></textarea>
+              <button onclick="sendUnifiedCommMessage()" class="w-full bg-[#12264A] hover:bg-[#1e3a8a] text-white font-extrabold py-2.5 rounded-xl">📤 إرسال في قناة التواصل</button>
+            </div>
+
+            <div class="xl:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+              <h3 class="text-sm font-extrabold text-[#12264A]">📥 صندوق الرسائل والردود (${list.length})</h3>
+              <div class="space-y-3 max-h-[560px] overflow-y-auto pr-1">
+                ${list.map(m => {
+                  const st = m.studentId ? getStudent(m.studentId) : null;
+                  return `
+                    <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5 text-xs">
+                      <div class="flex flex-wrap justify-between items-center gap-2">
+                        <div class="flex items-center gap-2">
+                          <span class="px-2.5 py-0.5 rounded-full bg-[#12264A] text-white font-extrabold text-[11px]">من: ${m.from}</span>
+                          <span class="text-slate-400 font-black">←</span>
+                          <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-900 font-extrabold text-[11px]">إلى: ${m.to}</span>
+                        </div>
+                        <span class="text-[11px] font-bold text-slate-500">${m.time}</span>
+                      </div>
+                      ${st ? `<div class="flex items-center gap-2.5 bg-white p-2 rounded-xl border border-slate-200"><img src="${st.photo}" class="w-9 h-9 rounded-full object-cover border border-[#12264A]"><span class="font-extrabold text-slate-900">${st.nameAr} (${st.className})</span></div>` : ''}
+                      <p class="text-slate-800 font-bold leading-relaxed">${m.text}</p>
+                      ${(m.replies && m.replies.length) ? `
+                        <div class="pr-3 border-r-2 border-emerald-400 space-y-1.5">
+                          ${m.replies.map(r => `<div class="bg-emerald-50 text-emerald-950 px-3 py-1.5 rounded-xl font-bold text-[11px]">↩️ ${r.sender} (${r.time}): ${r.text}</div>`).join('')}
+                        </div>
+                      ` : ''}
+                      <div class="flex flex-wrap gap-1.5 pt-1">
+                        <select id="uc-reply-role-${m.id}" class="rounded-xl border border-slate-300 px-2 py-1.5 text-[11px] font-bold bg-white">
+                          ${roles.map(r => `<option value="${r}" ${r===m.to?'selected':''}>${r}</option>`).join('')}
+                        </select>
+                        <input id="uc-reply-${m.id}" type="text" placeholder="اكتب ردك هنا..." class="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs bg-white">
+                        <button onclick="replyUnifiedComm('${m.id}')" class="bg-indigo-700 hover:bg-indigo-800 text-white px-3.5 py-1.5 rounded-xl font-extrabold text-xs">رد</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
         </div>
       `;
     }
