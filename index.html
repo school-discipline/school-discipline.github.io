@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>منظومة الانضباط المدرسي الذكية v4.3 — مدرسة أخناتون للغات (القسم الأمريكي)</title>
+  <title>منظومة الانضباط المدرسي الذكية — مدرسة أخناتون للغات (القسم الأمريكي)</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <!-- Google Fonts: Cairo & Inter -->
@@ -11,9 +11,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&amp;family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
   <!-- Lucide Icons CDN -->
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
-  <!-- Real Scannable QR Generator & Cross-Browser Camera QR Decoder (jsQR) -->
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" crossorigin="anonymous"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -130,7 +127,7 @@
 
       <!-- Center Title -->
       <div class="text-center flex-1 min-w-[230px]">
-        <h1 id="hdr-main-title" class="text-base sm:text-xl font-black tracking-tight text-white">منظومة الانضباط المدرسي الذكية — القرار الوزاري ١٥٠ <span class="inline-block align-middle text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 mr-1">v4.3</span></h1>
+        <h1 id="hdr-main-title" class="text-base sm:text-xl font-black tracking-tight text-white">منظومة الانضباط المدرسي الذكية — القرار الوزاري ١٥٠</h1>
         <p id="hdr-sub-title" class="text-[11px] sm:text-xs text-slate-300 font-semibold mt-0.5">لائحة التحفيز التربوي والانضباط المدرسي (القرار الوزاري ١٥٠ بتاريخ ٤/٩/٢٠٢٤)</p>
       </div>
 
@@ -496,7 +493,7 @@
   <div id="auth-login-gate" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto no-print"></div>
 
   <!-- ==================== MODALS & TOASTS ==================== -->
-  <div id="modal-root" class="hidden fixed inset-0 z-[110] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print"></div>
+  <div id="modal-root" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print"></div>
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none no-print"></div>
 
   <script>
@@ -1462,20 +1459,18 @@
           { nameAr: 'أ. محمود نبيل', nameEn: 'Mr. Mahmoud Nabil', subject: 'Math', className: 'G9B / G10A', disciplineRate: 78, loggingActivity: '92%' }
         ],
         accounts: [
-          { id: 'ACC-P01', nameAr: 'أ. أحمد صبحي', nameEn: 'Mr. Ahmed Sobhy', email: 'ahmed.sobhy@aels.edu.eg', pass: '261001', roleKey: 'teacher', roleAr: 'معلم لغة عربية', roleEn: 'Arabic Teacher', isCoAdmin: false, phone: '01159733939', dept: 'اللغة العربية', jobTitle: 'معلم لغة عربية', floor: '', assignedClasses: 'G9A, G9B', bio: '' },
-          { id: 'ACC-P02', nameAr: 'أ. أحمد حامد', nameEn: 'Mr. Ahmed Hamed', email: 'ahmed.hamed@aels.edu.eg', pass: '261002', roleKey: 'teacher', roleAr: 'معلم ساينس (علوم)', roleEn: 'Science Teacher', isCoAdmin: false, phone: '01142257127', dept: 'العلوم (Science)', jobTitle: 'معلم ساينس (Science)', floor: '', assignedClasses: 'G9A, G10A', bio: '' },
-          { id: 'ACC-P03', nameAr: 'أ. نادر السيد', nameEn: 'Mr. Nader El-Sayed', email: 'nader.elsayed@aels.edu.eg', pass: '261003', roleKey: 'teacher', roleAr: 'معلم لغة إنجليزية', roleEn: 'English Teacher', isCoAdmin: false, phone: '01276688154', dept: 'اللغة الإنجليزية', jobTitle: 'معلم لغة إنجليزية (English)', floor: '', assignedClasses: 'G9B, G10A', bio: '' },
-          { id: 'ACC-P04', nameAr: 'أ. عاطف الطيب', nameEn: 'Mr. Atef El-Tayeb', email: 'atef.eltayeb@aels.edu.eg', pass: '261004', roleKey: 'supervisor', roleAr: 'مشرف دور', roleEn: 'Floor Supervisor', isCoAdmin: false, phone: '01149560152', dept: 'الإشراف اليومي', jobTitle: 'مشرف دور', floor: '', assignedClasses: '', bio: '' },
-          { id: 'ACC-P05', nameAr: 'د. أماني', nameEn: 'Dr. Amany', email: 'dr.amany@aels.edu.eg', pass: '261005', roleKey: 'clinic', roleAr: 'طبيبة العيادة', roleEn: 'Clinic Doctor', isCoAdmin: false, phone: '01001563296', dept: 'العيادة الطبية', jobTitle: 'طبيبة العيادة المدرسية', floor: 'العيادة الطبية', assignedClasses: 'جميع طلاب المدرسة', bio: '' },
-          { id: 'ACC-P06', nameAr: 'أ. إيفا هراس', nameEn: 'Ms. Eva Haras', email: 'eva.haras@aels.edu.eg', pass: '261006', roleKey: 'admin', roleAr: 'مدير مرحلة الهاي', roleEn: 'High School Principal', isCoAdmin: true, phone: '01120003008', dept: 'إدارة المرحلة الثانوية', jobTitle: 'مدير مرحلة الهاي', floor: 'مكتب الإدارة', assignedClasses: 'إشراف عام — مرحلة الهاي', bio: '' },
+          { id: 'ACC-P01', nameAr: 'أ. أحمد صبحي', nameEn: 'Mr. Ahmed Sobhy', email: 'ahmed.sobhy@aels.edu.eg', pass: '261001', roleKey: 'teacher', roleAr: 'معلم لغة عربية', roleEn: 'Arabic Teacher', isCoAdmin: false, phone: '', dept: 'اللغة العربية', jobTitle: 'معلم لغة عربية', floor: '', assignedClasses: '', bio: '' },
+          { id: 'ACC-P02', nameAr: 'أ. أحمد حامد', nameEn: 'Mr. Ahmed Hamed', email: 'ahmed.hamed@aels.edu.eg', pass: '261002', roleKey: 'teacher', roleAr: 'معلم ساينس (علوم)', roleEn: 'Science Teacher', isCoAdmin: false, phone: '', dept: 'العلوم (Science)', jobTitle: 'معلم ساينس (Science)', floor: '', assignedClasses: '', bio: '' },
+          { id: 'ACC-P03', nameAr: 'أ. نادر السيد', nameEn: 'Mr. Nader El-Sayed', email: 'nader.elsayed@aels.edu.eg', pass: '261003', roleKey: 'teacher', roleAr: 'معلم لغة إنجليزية', roleEn: 'English Teacher', isCoAdmin: false, phone: '', dept: 'اللغة الإنجليزية', jobTitle: 'معلم لغة إنجليزية (English)', floor: '', assignedClasses: '', bio: '' },
+          { id: 'ACC-P04', nameAr: 'أ. عاطف الطيب', nameEn: 'Mr. Atef El-Tayeb', email: 'atef.eltayeb@aels.edu.eg', pass: '261004', roleKey: 'supervisor', roleAr: 'مشرف دور', roleEn: 'Floor Supervisor', isCoAdmin: false, phone: '', dept: 'الإشراف اليومي', jobTitle: 'مشرف دور', floor: '', assignedClasses: '', bio: '' },
+          { id: 'ACC-P05', nameAr: 'د. أماني', nameEn: 'Dr. Amany', email: 'dr.amany@aels.edu.eg', pass: '261005', roleKey: 'clinic', roleAr: 'طبيبة العيادة', roleEn: 'Clinic Doctor', isCoAdmin: false, phone: '', dept: 'العيادة الطبية', jobTitle: 'طبيبة العيادة المدرسية', floor: 'العيادة الطبية', assignedClasses: 'جميع طلاب المدرسة', bio: '' },
+          { id: 'ACC-P06', nameAr: 'أ. إيفا هراس', nameEn: 'Ms. Eva Haras', email: 'eva.haras@aels.edu.eg', pass: '261006', roleKey: 'admin', roleAr: 'مدير مرحلة الهاي', roleEn: 'High School Principal', isCoAdmin: true, phone: '', dept: 'إدارة المرحلة الثانوية', jobTitle: 'مدير مرحلة الهاي', floor: 'مكتب الإدارة', assignedClasses: 'إشراف عام — مرحلة الهاي', bio: '' },
           { id: 'ACC-P07', nameAr: 'أ. مها سيفين', nameEn: 'Ms. Maha Sefein', email: 'maha.sefein@aels.edu.eg', pass: '261007', roleKey: 'admin', roleAr: 'رئيس مجلس الإدارة', roleEn: 'Chairperson', isCoAdmin: true, phone: '', dept: 'الإدارة العليا', jobTitle: 'رئيس مجلس الإدارة', floor: 'مكتب الإدارة العليا', assignedClasses: 'الإشراف العام والتقارير التنفيذية', bio: '' },
-          { id: 'ACC-P08', nameAr: 'أ. محمد زايد', nameEn: 'Mr. Mohamed Zayed', email: 'mohamed.zayed@aels.edu.eg', pass: '261008', roleKey: 'discipline', roleAr: 'مسؤول الانضباط', roleEn: 'Discipline Officer', isCoAdmin: false, phone: '01114958585', dept: 'شؤون الانضباط المدرسي', jobTitle: 'مسؤول الانضباط المدرسي', floor: 'مكتب شؤون الانضباط', assignedClasses: 'متابعة جميع القنوات التشغيلية والانضباط', bio: '' },
-          { id: 'ACC-P09', nameAr: 'أ. آية أحمد', nameEn: 'Ms. Aya Ahmed', email: 'aya.ahmed@aels.edu.eg', pass: '261009', roleKey: 'specialist', roleAr: 'أخصائي اجتماعي', roleEn: 'Social Specialist', isCoAdmin: false, phone: '01099475005', dept: 'التربية الاجتماعية', jobTitle: 'أخصائي اجتماعي', floor: '', assignedClasses: 'متابعة الحالات الاجتماعية', bio: '' },
+          { id: 'ACC-P08', nameAr: 'أ. محمد زايد', nameEn: 'Mr. Mohamed Zayed', email: 'mohamed.zayed@aels.edu.eg', pass: '261008', roleKey: 'discipline', roleAr: 'مسؤول الانضباط', roleEn: 'Discipline Officer', isCoAdmin: false, phone: '', dept: 'شؤون الانضباط المدرسي', jobTitle: 'مسؤول الانضباط المدرسي', floor: 'مكتب شؤون الانضباط', assignedClasses: 'متابعة جميع القنوات التشغيلية والانضباط', bio: '' },
+          { id: 'ACC-P09', nameAr: 'أ. آية أحمد', nameEn: 'Ms. Aya Ahmed', email: 'aya.ahmed@aels.edu.eg', pass: '261009', roleKey: 'specialist', roleAr: 'أخصائي اجتماعي', roleEn: 'Social Specialist', isCoAdmin: false, phone: '', dept: 'التربية الاجتماعية', jobTitle: 'أخصائي اجتماعي', floor: '', assignedClasses: 'متابعة الحالات الاجتماعية', bio: '' },
           { id: 'ACC-P10', nameAr: 'أ. رشا حمدي', nameEn: 'Ms. Rasha Hamdy', email: 'rasha.hamdy@aels.edu.eg', pass: '261010', roleKey: 'specialist', roleAr: 'أخصائي نفسي', roleEn: 'Psychological Specialist', isCoAdmin: false, phone: '', dept: 'الإرشاد النفسي', jobTitle: 'أخصائي نفسي', floor: '', assignedClasses: 'متابعة الحالات النفسية والسلوكية', bio: '' },
-          { id: 'ACC-P11', nameAr: 'أ. رامي فوزي', nameEn: 'Mr. Ramy Fawzy', email: 'ramy.fawzy@aels.edu.eg', pass: '261011', roleKey: 'detention', roleAr: 'مسؤول غرفة الانضباط', roleEn: 'Detention Room Officer', isCoAdmin: false, phone: '01226617353', dept: 'غرفة الانضباط المدرسي', jobTitle: 'مسؤول غرفة الانضباط', floor: 'غرفة الانضباط', assignedClasses: 'متابعة الإحالات اليومية', bio: '' },
-          { id: 'ACC-P12', nameAr: 'أ. شيماء', nameEn: 'Ms. Shaimaa', email: 'shaimaa.pr@aels.edu.eg', pass: '261012', roleKey: 'pr', roleAr: 'مسؤول الاتصال PR', roleEn: 'PR Officer', isCoAdmin: false, phone: '01020164057', dept: 'العلاقات العامة PR', jobTitle: 'مسؤول الاتصال والعلاقات العامة (PR)', floor: '', assignedClasses: 'التواصل مع أولياء الأمور', bio: '' },
-          { id: 'ACC-P13', nameAr: 'أ. أحمد راضي', nameEn: 'Mr. Ahmed Rady', email: 'ahmed.rady@aels.edu.eg', pass: '261013', roleKey: 'hod', roleAr: 'معلم ورئيس قسم الدراسات الاجتماعية', roleEn: 'Social Studies Teacher & HOD', isCoAdmin: false, phone: '01223799978', dept: 'الدراسات الاجتماعية', jobTitle: 'معلم ورئيس قسم الدراسات الاجتماعية', floor: '', assignedClasses: 'G9A, G9B, G10A', supervisedTeacherIds: ['ACC-P13'], bio: '' },
-          { id: 'ACC-P14', nameAr: 'ميس ريهام حامد', nameEn: 'Ms. Reham Hamed', email: 'reham.hamed@aels.edu.eg', pass: '261014', roleKey: 'hod', roleAr: 'معلمة لغة عربية ورئيسة قسم', roleEn: 'Arabic Teacher & HOD', isCoAdmin: false, phone: '01009959061', dept: 'اللغة العربية', jobTitle: 'معلمة لغة عربية ورئيسة قسم', floor: '', assignedClasses: 'G9A, G9B, G10A', supervisedTeacherIds: ['ACC-P01', 'ACC-P14'], bio: '' },
+          { id: 'ACC-P11', nameAr: 'أ. رامي فوزي', nameEn: 'Mr. Ramy Fawzy', email: 'ramy.fawzy@aels.edu.eg', pass: '261011', roleKey: 'detention', roleAr: 'مسؤول غرفة الانضباط', roleEn: 'Detention Room Officer', isCoAdmin: false, phone: '', dept: 'غرفة الانضباط المدرسي', jobTitle: 'مسؤول غرفة الانضباط', floor: 'غرفة الانضباط', assignedClasses: 'متابعة الإحالات اليومية', bio: '' },
+          { id: 'ACC-P12', nameAr: 'أ. شيماء', nameEn: 'Ms. Shaimaa', email: 'shaimaa.pr@aels.edu.eg', pass: '261012', roleKey: 'pr', roleAr: 'مسؤول الاتصال PR', roleEn: 'PR Officer', isCoAdmin: false, phone: '', dept: 'العلاقات العامة PR', jobTitle: 'مسؤول الاتصال والعلاقات العامة (PR)', floor: '', assignedClasses: 'التواصل مع أولياء الأمور', bio: '' },
           { id: 'ACC-P00', nameAr: 'أ. حسام حلمي', nameEn: 'Mr. Hossam Helmy', email: 'hossam@aels.edu.eg', pass: '261000', roleKey: 'superadmin', roleAr: 'المطور / السوبر أدمن', roleEn: 'Developer / Super Admin', isCoAdmin: true, phone: '', dept: 'تطوير وإدارة المنظومة', jobTitle: 'مطور المنظومة والسوبر أدمن', floor: 'الإدارة التقنية', assignedClasses: 'صلاحية كاملة + قناة المطور', bio: '' }
         ]
       };
@@ -1487,114 +1482,37 @@
       return `${n1}-${n2}`;
     }
 
-    const SB_SESSION_AUTH_KEY = 'akhnaton_sb_session_auth_v4';
-    const PHONE_PERSIST_AUTH_KEY = 'akhnaton_phone_persist_auth_v4';
-    const LANG_PICKED_SESSION_KEY = 'akhnaton_lang_picked_v4';
-
-    function hydrateAuthFromDeviceStorage(loaded) {
-      if (!loaded.v4) loaded.v4 = {};
-      if (!loaded.smartboard) loaded.smartboard = getDefaultState().smartboard;
-      let sbAuth = null;
-      let phoneAuth = null;
-      try { sbAuth = sessionStorage.getItem(SB_SESSION_AUTH_KEY); } catch (e) {}
-      try { phoneAuth = localStorage.getItem(PHONE_PERSIST_AUTH_KEY); } catch (e) {}
-      if (sbAuth) {
-        loaded.v4.authAccountId = sbAuth;
-        loaded.deviceMode = 'smartboard';
-        loaded.smartboard.unlocked = true;
-        loaded.smartboard.loggedInTeacherId = sbAuth;
-      } else if (phoneAuth) {
-        loaded.v4.authAccountId = phoneAuth;
-        loaded.deviceMode = 'mobile';
-      } else {
-        loaded.v4.authAccountId = null;
-        loaded.deviceMode = 'smartboard';
-        loaded.smartboard.unlocked = false;
-      }
-      return loaded;
-    }
-
     let state = loadState();
     function loadState() {
-      let loaded = null;
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           const def = getDefaultState();
-          loaded = Object.assign(def, parsed, {
+          return Object.assign(def, parsed, {
             smartboard: Object.assign(def.smartboard, parsed.smartboard || {}, { lastActivityAt: Date.now(), qrExpiresAt: Date.now() + 60000 })
           });
-        } else {
-          const emb = document.getElementById('akhnaton-embedded-backup');
-          if (emb && emb.textContent && emb.textContent.trim()) {
-            const parsedEmb = JSON.parse(emb.textContent);
-            const def = getDefaultState();
-            loaded = Object.assign(def, parsedEmb, {
-              smartboard: Object.assign(def.smartboard, parsedEmb.smartboard || {}, { lastActivityAt: Date.now(), qrExpiresAt: Date.now() + 60000 })
-            });
-          }
+        }
+        const emb = document.getElementById('akhnaton-embedded-backup');
+        if (emb && emb.textContent && emb.textContent.trim()) {
+          const parsedEmb = JSON.parse(emb.textContent);
+          const def = getDefaultState();
+          return Object.assign(def, parsedEmb, {
+            smartboard: Object.assign(def.smartboard, parsedEmb.smartboard || {}, { lastActivityAt: Date.now(), qrExpiresAt: Date.now() + 60000 })
+          });
         }
       } catch (e) {}
-      if (!loaded) loaded = getDefaultState();
-      return hydrateAuthFromDeviceStorage(loaded);
+      return getDefaultState();
     }
     function saveState() {
-      try {
-        const curAuth = state && state.v4 ? state.v4.authAccountId : null;
-        if (curAuth) {
-          if (state.deviceMode === 'smartboard') {
-            sessionStorage.setItem(SB_SESSION_AUTH_KEY, curAuth);
-            localStorage.removeItem(PHONE_PERSIST_AUTH_KEY);
-          } else {
-            localStorage.setItem(PHONE_PERSIST_AUTH_KEY, curAuth);
-            sessionStorage.removeItem(SB_SESSION_AUTH_KEY);
-          }
-        } else {
-          sessionStorage.removeItem(SB_SESSION_AUTH_KEY);
-          localStorage.removeItem(PHONE_PERSIST_AUTH_KEY);
-        }
-        // Strip authAccountId from shared localStorage state so Smartboard tabs NEVER stay logged in after closing
-        const toStore = Object.assign({}, state, {
-          v4: state.v4 ? Object.assign({}, state.v4, { authAccountId: null }) : undefined
-        });
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(toStore));
-      } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       if (typeof scheduleCloudPush === 'function') scheduleCloudPush();
     }
 
     // =========================================================================
     // 5. PURE-JS REALISTIC QR CODE MATRIX SVG GENERATOR + CROSS-TAB PAIRING
     // =========================================================================
-    function buildSmartboardPairUrl(token) {
-      try {
-        if (window.location && /^https?:/i.test(window.location.protocol)) {
-          return window.location.origin + window.location.pathname + '?sb_pair=' + encodeURIComponent(token);
-        }
-      } catch (e) {}
-      return 'https://school-discipline.github.io/?sb_pair=' + encodeURIComponent(token);
-    }
-
     function generateQRCodeSVG(payload) {
-      if (typeof window.qrcode === 'function') {
-        try {
-          const qr = window.qrcode(0, 'M');
-          qr.addData(String(payload || ''));
-          qr.make();
-          const count = qr.getModuleCount();
-          const margin = 2;
-          const total = count + margin * 2;
-          let rects = '';
-          for (let r = 0; r < count; r++) {
-            for (let c = 0; c < count; c++) {
-              if (qr.isDark(r, c)) {
-                rects += `<rect x="${c + margin}" y="${r + margin}" width="1" height="1" fill="#0F172A"/>`;
-              }
-            }
-          }
-          return `<svg viewBox="0 0 ${total} ${total}" class="w-44 h-44 mx-auto rounded-2xl border-2 border-slate-200 bg-white shadow-inner p-1" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect width="${total}" height="${total}" fill="#FFFFFF"/>${rects}</svg>`;
-        } catch (e) {}
-      }
       const size = 25;
       const grid = Array.from({ length: size }, () => Array(size).fill(0));
       const reserved = Array.from({ length: size }, () => Array(size).fill(false));
@@ -1833,10 +1751,9 @@
       c.appendChild(d);
       setTimeout(() => { d.style.opacity = '0'; d.style.transition = 'opacity 0.3s'; setTimeout(() => d.remove(), 300); }, 3500);
     }
-    function openModal(html, cardWidthClass) { const r = document.getElementById('modal-root'); r.innerHTML = cardWidthClass ? `<div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full ${cardWidthClass} overflow-hidden animate-fade-up my-auto">${html}</div>` : html; r.classList.remove('hidden'); if (window.lucide && window.lucide.createIcons) lucide.createIcons(); }
+    function openModal(html) { const r = document.getElementById('modal-root'); r.innerHTML = html; r.classList.remove('hidden'); lucide.createIcons(); }
     function closeModal() {
       if (window.__activeCamStream) { window.__activeCamStream.getTracks().forEach(tr => tr.stop()); window.__activeCamStream = null; }
-      if (typeof stopMobileQrScanner === 'function') stopMobileQrScanner();
       const r = document.getElementById('modal-root'); r.classList.add('hidden'); r.innerHTML = '';
     }
 
@@ -2007,7 +1924,6 @@
       const allNavTabs = [
         { id: 'home', label: t('tabHome'), icon: 'layout-dashboard' },
         { id: 'teacher', label: t('tabTeacher'), icon: 'graduation-cap' },
-        { id: 'hod', label: state.lang === 'ar' ? 'متابعة القسم' : 'Dept Supervision', icon: 'users' },
         { id: 'supervisor', label: t('tabSupervisor'), icon: 'radio' },
         { id: 'clinic', label: state.lang === 'ar' ? 'العيادة الطبية' : 'School Clinic', icon: 'stethoscope' },
         { id: 'specialist', label: t('tabSpecialist'), icon: 'heart-handshake' },
@@ -2045,7 +1961,7 @@
       }).join('');
       if (navTabsEl) navTabsEl.scrollLeft = prevNavScroll;
 
-      const canUseSos = !curAcc || ['teacher', 'hod', 'supervisor', 'specialist', 'admin', 'discipline', 'superadmin'].includes(curAcc.roleKey);
+      const canUseSos = !curAcc || ['teacher', 'supervisor', 'specialist', 'admin', 'discipline', 'superadmin'].includes(curAcc.roleKey);
       const userAvatar = curAcc ? getAccountAvatar(curAcc) : '';
       document.getElementById('nav-right-actions').innerHTML = `
         <div class="flex items-center gap-1.5">
@@ -2057,13 +1973,9 @@
                 <div class="text-[9px] font-bold text-indigo-700 truncate">${state.lang === 'ar' ? curAcc.roleAr : curAcc.roleEn}</div>
               </div>
             </button>
-            <button onclick="openMobileQrScannerModal()" title="${L('مسح رمز QR لفتح السبورة الذكية', 'Scan Smartboard QR Code')}" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-sm transition cursor-pointer">
-              <i data-lucide="scan-line" class="w-3.5 h-3.5 text-white"></i>
-              <span class="hidden sm:inline">${L('مسح QR', 'Scan QR')}</span>
-            </button>
-            <button onclick="requestLockOrLogoutConfirm('logout')" title="${L('قفل الجلسة / تسجيل الخروج', 'Lock Session / Logout')}" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-700 text-white text-[11px] font-extrabold shadow-sm transition cursor-pointer">
-              <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-300"></i>
-              <span class="hidden md:inline">${L('قفل / خروج', 'Lock')}</span>
+            <button onclick="logoutCurrentUser()" title="${L('تسجيل الخروج / تبديل الحساب', 'Switch Account / Logout')}" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-extrabold shadow-sm transition cursor-pointer">
+              <i data-lucide="log-out" class="w-3.5 h-3.5 text-amber-300"></i>
+              <span class="hidden md:inline">${L('تبديل الحساب', 'Switch')}</span>
             </button>
           ` : `
             <button onclick="openAuthLoginGate()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#12264A] hover:bg-indigo-900 text-white text-xs font-extrabold shadow">
@@ -2164,7 +2076,7 @@
         `🚨 طلاب تجاوزوا 3 مرات خروج يومياً: ${overExitStudents.length ? overExitStudents.map(x => `${x.st.nameAr} (${x.st.className}: ${x.count} مرات)`).join('، ') : 'لا يوجد'}`,
         `🌟 نجوم التحفيز اليوم: ${topStars.map((x, i) => `${i + 1}) ${x.st.nameAr} (${x.pts} نقطة)`).join(' • ')}`,
         `────────────────────`,
-        `تم التوليد تلقائياً عبر المنظومة الذكية v4.3`
+        `تم التوليد تلقائياً عبر المنظومة الذكية v4.0`
       ].join('\n');
 
       openModal(`
@@ -2375,7 +2287,7 @@
     // 11. TAB 2: TEACHER VIEW + REALISTIC QR SMARTBOARD LOCK SCREEN
     // =========================================================================
     function renderSmartboardLockScreen() {
-      const payload = buildSmartboardPairUrl(state.smartboard.qrToken);
+      const payload = `AKHNATON-SB|ROOM:${state.selectedClass}|TOKEN:${state.smartboard.qrToken}|TS:${state.smartboard.qrExpiresAt}`;
       const qrRem = Math.max(0, Math.ceil((state.smartboard.qrExpiresAt - Date.now()) / 1000));
       return `
         <div class="max-w-3xl mx-auto my-6 bg-white rounded-3xl shadow-xl border border-slate-200 p-6 sm:p-8 animate-fade-up">
@@ -2413,12 +2325,12 @@
               <h3 class="text-sm font-extrabold text-slate-800 mb-2">${t('orEmailLogin')}</h3>
               <div>
                 <label class="block text-xs font-bold text-slate-600 mb-1">${t('emailLabel')}</label>
-                <input id="sb-email" type="email" placeholder="name@aels.edu.eg" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500" />
+                <input id="sb-email" type="email" value="hossam@aels.edu.eg" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-600 mb-1">${t('passLabel')}</label>
                 <div class="relative">
-                  <input id="sb-pass" type="password" placeholder="••••••••" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500" />
+                  <input id="sb-pass" type="password" value="123456" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500" />
                   <button type="button" onclick="toggleSbPass()" class="absolute inset-y-0 ${state.lang === 'ar' ? 'left-2.5' : 'right-2.5'} text-slate-400 hover:text-slate-700"><i data-lucide="eye" class="w-4 h-4"></i></button>
                 </div>
               </div>
@@ -2607,11 +2519,7 @@
               <button onclick="setDeviceMode('smartboard')" class="px-2.5 py-1 rounded-lg text-xs font-bold ${state.deviceMode === 'smartboard' ? 'bg-[#12264A] text-white shadow' : 'text-slate-500'}">${t('modeSmartboard')}</button>
             </div>
             ${state.deviceMode === 'mobile' ? `
-              <div class="flex flex-wrap items-center gap-1.5 no-print">
-                <button onclick="openMobileQrScannerModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition cursor-pointer" title="${L('افتح الكاميرا لمسح QR السبورة الذكية', 'Open camera to scan Smartboard QR')}">
-                  <span>📷</span>
-                  <span>${L('مسح QR للسبورة', 'Scan Board QR')}</span>
-                </button>
+              <div class="flex items-center gap-1.5 no-print">
                 <button onclick="openTeacherNotificationsModal()" class="relative px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold flex items-center gap-1 transition" title="إشعارات المعلم (الموبايل فقط)">
                   <span>🔔</span>
                   <span class="hidden sm:inline">الإشعارات</span>
@@ -2731,7 +2639,11 @@
       renderAll();
     }
     function lockSmartboardNow() {
-      requestLockOrLogoutConfirm('lock');
+      state.smartboard.unlocked = false;
+      state.smartboard.qrToken = generatePairingToken();
+      state.smartboard.qrExpiresAt = Date.now() + 60000;
+      saveState();
+      renderAll();
     }
     function toggleAttendance(id) { const s = getStudent(id); s.present = !s.present; saveState(); renderAll(); }
     function addPositive(id, kind) {
@@ -3491,7 +3403,7 @@
             <div class="flex flex-wrap items-center justify-between gap-4">
               <div class="max-w-2xl space-y-2">
                 <span class="inline-block bg-amber-400 text-slate-950 text-[11px] font-black px-3 py-1 rounded-full">
-                  ${L('مدرسة أخناتون للغات — القسم الأمريكي • دليل المستخدم المحدّث (الإصدار v4.3)', 'Akhnaton Egyptian Language School — American Division • Updated User Guide (v4.3)')}
+                  ${L('مدرسة أخناتون للغات — القسم الأمريكي • دليل الاستخدام التفاعلي (الإصدار المطور v4.0)', 'Akhnaton Egyptian Language School — American Division • Interactive User Guide (v4.0)')}
                 </span>
                 <h2 class="text-2xl sm:text-3xl font-black leading-tight">
                   ${L('وداعاً للورق.. أهلاً بغرفة عمليات الانضباط الذكية!', 'Goodbye Paper.. Welcome to the Smart Discipline Command Room!')}
@@ -3506,62 +3418,15 @@
             </div>
           </div>
 
-          <!-- Section 1-Login: How to Sign In & Version 4.3 New Capabilities -->
-          <div class="bg-white rounded-2xl border-2 border-[#12264A]/25 shadow-sm p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-              <div>
-                <span class="inline-block bg-[#12264A] text-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded-full mb-1">
-                  ${L('جديد الإصدار v4.3 • ابدأ من هنا', 'NEW IN v4.3 • START HERE')}
-                </span>
-                <h3 class="text-base font-black text-[#12264A]">
-                  🔐 ${L('كيفية تسجيل الدخول والعمل بين السبورة الذكية والهاتف الشخصي', 'How to Sign In & Work Between Smartboard and Mobile Phone')}
-                </h3>
-              </div>
-              <span class="px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-black">
-                v4.3 Live
-              </span>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs text-slate-700 leading-relaxed">
-              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
-                <div class="font-black text-[#12264A] flex items-center gap-1.5"><span>1️⃣</span><span>${L('اختيار لغة العرض ونوع الجهاز', 'Choose Display Language & Device Type')}</span></div>
-                <p>${L('عند فتح الموقع لأول مرة، اختر لغة العرض (<b>العربية</b> أو <b>English</b>)، ثم حدّد نوع الجهاز من أعلى لوحة التسجيل:', 'On first launch, choose your display language (<b>العربية</b> or <b>English</b>), then pick your device mode at the top of the login card:')}</p>
-                <ul class="list-disc pr-4 space-y-1 font-semibold">
-                  <li>${L('<b>🖥️ السبورة الذكية (الوضع الافتراضي):</b> تُغلق الجلسة <b>تلقائياً</b> بمجرد إغلاق تبويب المتصفح (Tab) حتى لو لم تضغط على «قفل»، وتُخفى الإشعارات وسجلات المخالفات السرية عن الطلاب.', '<b>🖥️ Smartboard (Default):</b> Automatically locks as soon as the browser tab closes even without pressing Lock, and hides private logs & notifications from students.')}</li>
-                  <li>${L('<b>📱 الهاتف الشخصي:</b> يبقى حسابك مفتوحاً ومُحفظاً على هاتفك حتى تضغط بنفسك على <b>«قفل / خروج»</b>.', '<b>📱 Mobile Phone:</b> Stays signed in across tab closes until you explicitly tap <b>Lock / Exit</b>.')}</li>
-                </ul>
-              </div>
-
-              <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
-                <div class="font-black text-emerald-950 flex items-center gap-1.5"><span>2️⃣</span><span>${L('الدخول السريع للسبورة الذكية عبر رمز QR', 'Instant Smartboard Login via Mobile QR Scan')}</span></div>
-                <p>${L('بدلاً من كتابة بريدك وكلمة المرور أمام الطلاب على السبورة:', 'Instead of typing your email and password in front of students on the board:')}</p>
-                <ul class="list-disc pr-4 space-y-1 font-semibold">
-                  <li>${L('على <b>السبورة الذكية</b>، اضغط زر <b>«📷 إظهار رمز QR للدخول بالهاتف»</b> أسفل لوحة الدخول.', 'On the <b>Smartboard</b>, tap <b>"📷 Show QR Code for Mobile Login"</b> below the form.')}</li>
-                  <li>${L('من <b>هاتفك الشخصي</b> (المسجّل دخولك عليه مرة واحدة)، اضغط زر <b>«📷 مسح QR»</b> في الشريط العلوي أو شريط المعلم ووجّه الكاميرا للرمز (أو أدخل الرمز اليدوي من 6 أرقام)، فتفتح السبورة بحسابك فوراً.', 'From your <b>Mobile Phone</b> (already signed in), tap <b>"📷 Scan QR"</b> in the top bar or teacher bar and scan the board QR (or type the 6-digit manual code) to unlock instantly.')}</li>
-                </ul>
-              </div>
-
-              <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-1.5">
-                <div class="font-black text-amber-950 flex items-center gap-1.5"><span>3️⃣</span><span>${L('القفل الآمن برسالة تأكيد + زر الطوارئ SOS', 'Confirmed Session Lock + Floating SOS Button')}</span></div>
-                <p>${L('عند الضغط على <b>«🔒 قفل / خروج»</b> أو <b>«قفل الآن»</b> تظهر <b>رسالة تأكيد</b> لمنع الخروج بالخطأ. كما تم نقل زر <b>🚨 طوارئ SOS</b> ليكون أعلى الأزرار العائمة أسفل اليسار لسهولة الوصول الفوري في أي وقت.', 'Pressing <b>"🔒 Lock / Exit"</b> or <b>"Lock Now"</b> shows a <b>confirmation prompt</b> to prevent accidental sign-outs. The <b>🚨 SOS Emergency</b> button now floats at the top of the bottom-left action stack for instant access.')}</p>
-              </div>
-
-              <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-1.5">
-                <div class="font-black text-indigo-950 flex items-center gap-1.5"><span>4️⃣</span><span>${L('المزامنة اللحظية السحابية والفصل الصلاحي (v4.3)', 'Real-Time Cloud Sync & Role Separation (v4.3)')}</span></div>
-                <p>${L('تتزامن جميع البيانات والمخالفات والأذونات وحالات الطوارئ لحظياً بين الأجهزة عبر السحابة (شارة <b>🟢 متصل لحظياً</b>)، مع فصل كامل بين صلاحيات <b>مسؤول الانضباط</b> و<b>قناة المطور / السوبر أدمن</b> التي تضم النسخ الاحتياطي الكامل للموقع والبيانات.', 'All records, passes, and alerts sync live across devices via cloud (<b>🟢 Live Connected</b> badge), with strict separation between the <b>Discipline Officer</b> and the exclusive <b>Developer Console</b> with full site + data backups.')}</p>
-              </div>
-            </div>
-          </div>
-
           <!-- Section 1A: V4.0 Major Operational Upgrades Guide -->
           <div class="bg-white rounded-2xl border-2 border-emerald-300 shadow-sm p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <span class="inline-block bg-emerald-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full mb-1">
-                  ${L('تحديثات الإصدار v4.3 — المزايا التشغيلية الكاملة (الدخول بالـ QR، المزامنة اللحظية، والسبورة الذكية)', 'VERSION 4.3 UPDATES — COMPLETE OPERATIONAL FEATURES (QR LOGIN, LIVE SYNC & SMARTBOARD)')}
+                  ${L('جديد — تحديثات الإصدار v4.1 الشاملة (السبورة الذكية، القنوات المدمجة، والتحفيز الإيجابي)', 'NEW — VERSION 4.1 COMPLETE UPGRADES (SMARTBOARD, CONSOLIDATED TABS & GAMIFICATION)')}
                 </span>
                 <h3 class="text-base font-extrabold text-[#12264A]">
-                  ${L('دليل المزايا التشغيلية والتحديثات حتى الإصدار v4.3', 'Guide to Operational Features & Upgrades through v4.3')}
+                  ${L('دليل المزايا والإصلاحات الجديدة في الإصدار v4.0', 'Guide to New Features & Upgrades in Version 4.0')}
                 </h3>
               </div>
               <span class="text-[11px] font-bold text-emerald-700">
@@ -4133,18 +3998,11 @@
     function setDeviceMode(m) {
       state.deviceMode = m;
       if (m === 'smartboard') {
-        if (state.v4 && state.v4.authAccountId) {
-          state.smartboard.unlocked = true;
-          state.smartboard.loggedInTeacherId = state.v4.authAccountId;
-          state.smartboard.lastActivityAt = Date.now();
-        } else {
-          state.smartboard.unlocked = false;
-        }
+        state.smartboard.unlocked = false;
         state.smartboard.qrToken = generatePairingToken();
         state.smartboard.qrExpiresAt = Date.now() + 60000;
       }
-      saveState();
-      renderAll();
+      saveState(); renderAll();
     }
 
     function renderAll() {
@@ -4158,7 +4016,6 @@
       if (isTabLocked(state.activeTab)) main.innerHTML = renderLockScreen();
       else if (state.activeTab === 'home') main.innerHTML = renderHomeView();
       else if (state.activeTab === 'teacher') main.innerHTML = renderTeacherView();
-      else if (state.activeTab === 'hod') main.innerHTML = renderHodView();
       else if (state.activeTab === 'supervisor') main.innerHTML = renderSupervisorView();
       else if (state.activeTab === 'clinic') main.innerHTML = renderClinicView();
       else if (state.activeTab === 'specialist') main.innerHTML = renderSpecialistView();
@@ -6521,7 +6378,7 @@
       }
       ensureV4Data();
       const curAcc = (typeof getCurrentAccount === 'function') ? getCurrentAccount() : null;
-      const canUseSos = !!curAcc && ['teacher', 'hod', 'supervisor', 'specialist', 'admin', 'discipline', 'superadmin'].includes(curAcc.roleKey);
+      const canUseSos = !!curAcc && ['teacher', 'supervisor', 'specialist', 'admin', 'discipline', 'superadmin'].includes(curAcc.roleKey);
       const showTeacherFabs = !!curAcc && state.activeTab === 'teacher' && !isTabLocked('teacher') && !(state.deviceMode === 'smartboard' && !state.smartboard.unlocked);
       if (!showTeacherFabs && !canUseSos) { host.innerHTML = ''; return; }
 
@@ -7849,7 +7706,6 @@
     // =========================================================================
     const ROLE_ALLOWED_TABS = {
       teacher: ['teacher', 'profile'],
-      hod: ['teacher', 'hod', 'comms', 'profile'],
       supervisor: ['supervisor', 'profile'],
       clinic: ['clinic', 'profile'],
       specialist: ['specialist', 'comms', 'profile'],
@@ -7858,7 +7714,7 @@
       mun: ['mun', 'profile'],
       admin: ['home', 'supervisor', 'clinic', 'specialist', 'admin', 'pr', 'detention', 'mun', 'comms', 'analytics', 'profile'],
       discipline: ['home', 'teacher', 'supervisor', 'clinic', 'specialist', 'admin', 'pr', 'detention', 'mun', 'comms', 'analytics', 'profile'],
-      superadmin: ['home', 'teacher', 'hod', 'supervisor', 'clinic', 'specialist', 'admin', 'pr', 'detention', 'mun', 'comms', 'analytics', 'superadmin', 'developer', 'profile']
+      superadmin: ['home', 'teacher', 'supervisor', 'clinic', 'specialist', 'admin', 'pr', 'detention', 'mun', 'comms', 'analytics', 'superadmin', 'developer', 'profile']
     };
 
     function inferRoleKey(acc) {
@@ -7874,7 +7730,6 @@
       if (r.includes('pr') || r.includes('اتصال')) return 'pr';
       if (r.includes('غرفة الانضباط') || r.includes('detention')) return 'detention';
       if (r.includes('أنشطة') || r.includes('mun') || r.includes('activities')) return 'mun';
-      if (r.includes('رئيس قسم') || r.includes('رئيسة قسم') || r.includes('hod') || r.includes('head of department')) return 'hod';
       return 'teacher';
     }
 
@@ -7924,19 +7779,6 @@
         }
         state.v4.roleSeparationV2Applied = true;
       }
-      if (!state.v4.hodRoleV1Applied) {
-        const p01 = state.accounts.find(a => a.id === 'ACC-P01');
-        if (p01 && !p01.assignedClasses) p01.assignedClasses = 'G9A, G9B';
-        const p02 = state.accounts.find(a => a.id === 'ACC-P02');
-        if (p02 && !p02.assignedClasses) p02.assignedClasses = 'G9A, G10A';
-        const p03 = state.accounts.find(a => a.id === 'ACC-P03');
-        if (p03 && !p03.assignedClasses) p03.assignedClasses = 'G9B, G10A';
-        const p13 = state.accounts.find(a => a.id === 'ACC-P13');
-        if (p13) { p13.roleKey = 'hod'; if (!Array.isArray(p13.supervisedTeacherIds)) p13.supervisedTeacherIds = ['ACC-P13']; }
-        const p14 = state.accounts.find(a => a.id === 'ACC-P14');
-        if (p14) { p14.roleKey = 'hod'; if (!Array.isArray(p14.supervisedTeacherIds)) p14.supervisedTeacherIds = ['ACC-P01', 'ACC-P14']; }
-        state.v4.hodRoleV1Applied = true;
-      }
       state.accounts.forEach(a => {
         a.roleKey = inferRoleKey(a);
         if (!a.pass) a.pass = '123456';
@@ -7981,83 +7823,20 @@
       lucide.createIcons();
     }
 
-    let authGateDeviceMode = 'smartboard'; // Default is Smartboard as requested
-    let authGateShowQr = false;
-    let qrFirebasePollTimer = null;
-    let qrGateCountdownTimer = null;
-    let activeQrCamStream = null;
-    let activeQrScanRaf = null;
-    let activeQrScanBusy = false;
-
-    function stopAuthGateQrTimers() {
-      if (qrFirebasePollTimer) { clearInterval(qrFirebasePollTimer); qrFirebasePollTimer = null; }
-      if (qrGateCountdownTimer) { clearInterval(qrGateCountdownTimer); qrGateCountdownTimer = null; }
-    }
-
-    function requestLockOrLogoutConfirm(kind) {
-      const isSb = state.deviceMode === 'smartboard';
-      const title = L('🔒 تأكيد قفل الجلسة', '🔒 Confirm Session Lock');
-      const bodyMsg = isSb
-        ? L('هل أنت متأكد من قفل السبورة الذكية والخروج من حسابك الآن؟', 'Are you sure you want to lock the Smartboard and sign out now?')
-        : L('هل أنت متأكد من قفل حسابك وتسجيل الخروج من هذا الهاتف؟', 'Are you sure you want to lock your account and sign out from this phone?');
-      const htmlModal = `
-        <div class="p-6 text-center space-y-4">
-          <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl shadow-inner">🔒</div>
-          <div>
-            <h3 class="text-lg font-black text-[#12264A]">${title}</h3>
-            <p class="text-xs font-bold text-slate-600 mt-1.5 leading-relaxed">${bodyMsg}</p>
-          </div>
-          <div class="flex items-center justify-center gap-2.5 pt-2">
-            <button type="button" onclick="performActualLogout()" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow transition cursor-pointer">
-              🔒 ${L('نعم، اقفل الآن', 'Yes, Lock Now')}
-            </button>
-            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition cursor-pointer">
-              ${L('إلغاء', 'Cancel')}
-            </button>
-          </div>
-        </div>
-      `;
-      openModal(htmlModal, 'max-w-sm');
-    }
-
-    function performActualLogout() {
-      closeModal();
+    function logoutCurrentUser() {
       ensureV4Data();
       state.v4.authAccountId = null;
-      state.v4.devImpersonateOriginId = null;
       if (state.v3) state.v3.superAdminUnlocked = false;
-      state.smartboard.unlocked = false;
-      state.smartboard.qrToken = generatePairingToken();
-      state.smartboard.qrExpiresAt = Date.now() + 60000;
-      authGateDeviceMode = 'smartboard';
-      authGateShowQr = false;
-      try {
-        sessionStorage.removeItem(SB_SESSION_AUTH_KEY);
-        localStorage.removeItem(PHONE_PERSIST_AUTH_KEY);
-      } catch (e) {}
       saveState();
-      showToast(L('تم قفل الجلسة وتسجيل الخروج بنجاح', 'Session locked and signed out successfully'), 'info');
+      showToast(L('تم تسجيل الخروج — اختر حسابك للدخول بواجهتك المخصصة', 'Signed out — select your account to sign in'), 'info');
       renderAll();
     }
 
-    function logoutCurrentUser() {
-      requestLockOrLogoutConfirm('logout');
-    }
-
-    function loginAsAccountById(accId, silent, forcedDeviceMode) {
+    function loginAsAccountById(accId, silent) {
       ensureV4Data();
       const acc = state.accounts.find(a => a.id === accId);
       if (!acc) return;
-      stopAuthGateQrTimers();
-      authGateShowQr = false;
-      const chosenMode = forcedDeviceMode || authGateDeviceMode || 'smartboard';
-      state.deviceMode = chosenMode;
       state.v4.authAccountId = acc.id;
-      if (chosenMode === 'smartboard') {
-        state.smartboard.unlocked = true;
-        state.smartboard.loggedInTeacherId = acc.id;
-        state.smartboard.lastActivityAt = Date.now();
-      }
       if (acc.roleKey === 'superadmin') {
         ensureV3Data();
         state.v3.superAdminUnlocked = true;
@@ -8068,11 +7847,9 @@
       state.activeTab = allowed[0];
       saveState();
       if (!silent) {
-        const modeTag = chosenMode === 'smartboard' ? L('وضع السبورة الذكية', 'Smartboard Mode') : L('وضع الهاتف الشخصي', 'Mobile Mode');
-        showToast(L(`مرحباً ${acc.nameAr} — تم الدخول (${modeTag})`, `Welcome ${acc.nameEn} — Signed in (${modeTag})`), 'success');
+        showToast(L(`مرحباً ${acc.nameAr} — تم فتح واجهة (${acc.roleAr}) المخصصة لك فقط`, `Welcome ${acc.nameEn} — ${acc.roleEn} workspace active`), 'success');
       }
       renderAll();
-      setTimeout(() => { checkPendingSmartboardPairPrompt(); }, 300);
     }
 
     function handleAuthFormSubmit(ev) {
@@ -8085,10 +7862,11 @@
         showToast(L('يرجى إدخال البريد الإلكتروني (أو اسم المستخدم) وكلمة المرور', 'Please enter email and password'), 'error');
         return;
       }
+      // Support Super Admin master login directly
       if (emailIn === String(state.v3.superAdminUser || 'superadmin').toLowerCase() && passIn === String(state.v3.superAdminPass || 'Akhnaton@2026')) {
         const sa = state.accounts.find(a => a.roleKey === 'superadmin') || state.accounts[0];
         state.v3.superAdminUnlocked = true;
-        if (sa) loginAsAccountById(sa.id, false, authGateDeviceMode);
+        if (sa) loginAsAccountById(sa.id, false);
         return;
       }
       const found = state.accounts.find(a => (a.email || '').toLowerCase() === emailIn && String(a.pass || '123456') === passIn);
@@ -8096,411 +7874,12 @@
         showToast(L('بيانات الدخول غير صحيحة. يرجى مراجعة البريد الإلكتروني وكلمة المرور.', 'Invalid email or password.'), 'error');
         return;
       }
-      loginAsAccountById(found.id, false, authGateDeviceMode);
+      loginAsAccountById(found.id, false);
     }
 
     function toggleAuthPassVisibility() {
       const inp = document.getElementById('auth-pass-input');
       if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
-    }
-
-    function selectInitialLanguage(langCode) {
-      state.lang = langCode === 'en' ? 'en' : 'ar';
-      document.documentElement.lang = state.lang;
-      document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
-      try { sessionStorage.setItem(LANG_PICKED_SESSION_KEY, '1'); } catch (e) {}
-      saveState();
-      renderAuthLoginGate();
-    }
-
-    function switchAuthGateLanguage() {
-      state.lang = state.lang === 'ar' ? 'en' : 'ar';
-      document.documentElement.lang = state.lang;
-      document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
-      try { sessionStorage.setItem(LANG_PICKED_SESSION_KEY, '1'); } catch (e) {}
-      saveState();
-      renderAuthLoginGate();
-    }
-
-    function selectAuthGateDeviceMode(mode) {
-      authGateDeviceMode = mode === 'mobile' ? 'mobile' : 'smartboard';
-      if (authGateDeviceMode === 'mobile') {
-        authGateShowQr = false;
-        stopAuthGateQrTimers();
-      }
-      renderAuthLoginGate();
-    }
-
-    function toggleAuthGateQr() {
-      authGateShowQr = !authGateShowQr;
-      if (authGateShowQr) {
-        refreshAuthGateQrToken(false);
-        startAuthGateQrPolling();
-      } else {
-        stopAuthGateQrTimers();
-      }
-      renderAuthLoginGate();
-    }
-
-    function refreshAuthGateQrToken(rerender) {
-      state.smartboard.qrToken = generatePairingToken();
-      state.smartboard.qrExpiresAt = Date.now() + 90000;
-      if (rerender !== false) renderAuthLoginGate();
-    }
-
-    function startAuthGateQrPolling() {
-      stopAuthGateQrTimers();
-      qrGateCountdownTimer = setInterval(() => {
-        if (!authGateShowQr || getCurrentAccount()) { stopAuthGateQrTimers(); return; }
-        const rem = Math.max(0, Math.ceil((state.smartboard.qrExpiresAt - Date.now()) / 1000));
-        const el = document.getElementById('auth-qr-countdown');
-        if (el) el.textContent = rem + (state.lang === 'ar' ? 'ث' : 's');
-        if (rem <= 0) {
-          refreshAuthGateQrToken(true);
-        }
-      }, 1000);
-
-      qrFirebasePollTimer = setInterval(async () => {
-        if (!authGateShowQr || getCurrentAccount()) { stopAuthGateQrTimers(); return; }
-        const token = state.smartboard.qrToken;
-        if (!token) return;
-        const safeKey = token.replace(/[^A-Za-z0-9_-]/g, '');
-        try {
-          const url = `${activeFirebaseBaseUrl}/${CLOUD_NODE}/qr_sessions/${safeKey}.json`;
-          const res = await fetch(url, { cache: 'no-store' });
-          if (!res.ok) return;
-          const data = await res.json();
-          if (data && data.approved && data.accountId) {
-            stopAuthGateQrTimers();
-            // Consume token immediately so it can never be reused
-            fetch(url, { method: 'DELETE' }).catch(() => {});
-            if (typeof playLiveSyncChime === 'function') playLiveSyncChime(false);
-            loginAsAccountById(data.accountId, false, 'smartboard');
-          }
-        } catch (e) {}
-      }, 2000);
-    }
-
-    function extractPairTokenFromScannedText(raw) {
-      const txt = String(raw || '').trim();
-      if (!txt) return '';
-      try {
-        if (/^https?:/i.test(txt)) {
-          const u = new URL(txt);
-          const p = u.searchParams.get('sb_pair');
-          if (p) return p.trim();
-        }
-      } catch (e) {}
-      const m1 = txt.match(/sb_pair=([A-Za-z0-9_-]+)/i);
-      if (m1) return m1[1].trim();
-      const m2 = txt.match(/TOKEN:([A-Za-z0-9_-]+)/i);
-      if (m2) return m2[1].trim();
-      const m3 = txt.match(/(\d{3}-\d{3})/);
-      if (m3) return m3[1].trim();
-      return txt.replace(/[^A-Za-z0-9_-]/g, '');
-    }
-
-    async function approveSmartboardQrToken(rawInput) {
-      const curAcc = getCurrentAccount();
-      if (!curAcc) {
-        showToast(L('يرجى تسجيل الدخول أولاً على هاتفك', 'Please sign in on your phone first'), 'error');
-        return false;
-      }
-      const token = extractPairTokenFromScannedText(rawInput);
-      if (!token || token.length < 4) {
-        showToast(L('رمز QR غير صالح. حاول المسح مرة أخرى.', 'Invalid QR token. Please try again.'), 'error');
-        return false;
-      }
-      const safeKey = token.replace(/[^A-Za-z0-9_-]/g, '');
-      const payload = {
-        approved: true,
-        accountId: curAcc.id,
-        accountName: curAcc.nameAr,
-        approvedAt: Date.now()
-      };
-      try {
-        const url = `${activeFirebaseBaseUrl}/${CLOUD_NODE}/qr_sessions/${safeKey}.json`;
-        const res = await fetch(url, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        // Also broadcast locally for same-device testing
-        if (typeof broadcastQrUnlock === 'function') broadcastQrUnlock(token, curAcc.id);
-        if (res.ok) {
-          if (typeof playLiveSyncChime === 'function') playLiveSyncChime(false);
-          showToast(L(`✅ تم تأكيد فتح السبورة الذكية بحسابك (${curAcc.nameAr})!`, `✅ Smartboard login approved as ${curAcc.nameEn}!`), 'success');
-          return true;
-        }
-      } catch (e) {}
-      showToast(L('تعذر الاتصال السحابي. تأكد من الإنترنت وحاول مجدداً.', 'Cloud connection failed. Check internet and try again.'), 'error');
-      return false;
-    }
-
-    function stopMobileQrScanner() {
-      if (activeQrScanRaf) { cancelAnimationFrame(activeQrScanRaf); activeQrScanRaf = null; }
-      if (activeQrCamStream) {
-        try { activeQrCamStream.getTracks().forEach(t => t.stop()); } catch (e) {}
-        activeQrCamStream = null;
-      }
-      activeQrScanBusy = false;
-    }
-
-    function closeMobileQrScannerModal() {
-      stopMobileQrScanner();
-      closeModal();
-    }
-
-    function openMobileQrScannerModal() {
-      const curAcc = getCurrentAccount();
-      if (!curAcc) {
-        showToast(L('سجّل الدخول أولاً لاستخدام ماسح QR', 'Sign in first to use the QR scanner'), 'error');
-        return;
-      }
-      stopMobileQrScanner();
-      const htmlModal = `
-        <div class="p-5 space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-            <div class="flex items-center gap-2">
-              <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg">📷</span>
-              <div>
-                <h3 class="text-sm font-black text-[#12264A]">${L('مسح رمز QR لفتح السبورة الذكية', 'Scan Smartboard QR Code')}</h3>
-                <p class="text-[11px] font-bold text-slate-500">${L('سيتم فتح السبورة بحسابك:', 'Will unlock board as:')} <strong class="text-emerald-700">${getAccountName(curAcc)}</strong></p>
-              </div>
-            </div>
-            <button type="button" onclick="closeMobileQrScannerModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-black text-xs cursor-pointer">✕</button>
-          </div>
-
-          <div class="relative rounded-2xl overflow-hidden bg-slate-950 aspect-[4/3] flex items-center justify-center border-2 border-emerald-500/60 shadow-inner">
-            <video id="qr-cam-video" playsinline autoplay muted class="w-full h-full object-cover"></video>
-            <canvas id="qr-cam-canvas" class="hidden"></canvas>
-            <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <div class="w-48 h-48 rounded-2xl border-4 border-emerald-400/90 shadow-[0_0_0_9999px_rgba(15,23,42,0.45)]"></div>
-            </div>
-            <div id="qr-cam-status" class="absolute bottom-2.5 inset-x-3 text-center text-[11px] font-extrabold text-white bg-slate-900/80 rounded-xl py-1.5 px-3 backdrop-blur-sm">
-              ${L('⏳ جاري فتح الكاميرا الخلفية...', '⏳ Opening rear camera...')}
-            </div>
-          </div>
-
-          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
-            <label class="block text-[11px] font-extrabold text-slate-700">${L('أو أدخل رمز الربط الظاهر أسفل QR على السبورة يدوياً:', 'Or enter the 6-digit pairing code shown on the Smartboard:')}</label>
-            <div class="flex gap-2">
-              <input id="qr-manual-code-input" type="text" dir="ltr" placeholder="123-456" class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono font-black tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              <button type="button" onclick="submitManualQrPairCode()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow transition cursor-pointer">
-                ${L('تأكيد', 'Approve')}
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-      openModal(htmlModal, 'max-w-md');
-      setTimeout(() => { startLiveQrCameraFeed(); }, 120);
-    }
-
-    async function submitManualQrPairCode() {
-      const val = (document.getElementById('qr-manual-code-input')?.value || '').trim();
-      if (!val) return;
-      const ok = await approveSmartboardQrToken(val);
-      if (ok) closeMobileQrScannerModal();
-    }
-
-    async function startLiveQrCameraFeed() {
-      const video = document.getElementById('qr-cam-video');
-      const canvas = document.getElementById('qr-cam-canvas');
-      const statusEl = document.getElementById('qr-cam-status');
-      if (!video || !canvas) return;
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        if (statusEl) statusEl.textContent = L('⚠️ الكاميرا غير مدعومة هنا — استخدم الرمز اليدوي بالأسفل.', '⚠️ Camera unavailable — use manual code below.');
-        return;
-      }
-      try {
-        activeQrCamStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' } },
-          audio: false
-        });
-        video.srcObject = activeQrCamStream;
-        await video.play();
-        if (statusEl) statusEl.textContent = L('🎯 وجّه الكاميرا نحو رمز QR على السبورة الذكية', '🎯 Point camera at the Smartboard QR code');
-
-        const ctx = canvas.getContext('2d', { willReadFrequently: true });
-        let nativeDetector = null;
-        if ('BarcodeDetector' in window) {
-          try { nativeDetector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) {}
-        }
-
-        const scanTick = async () => {
-          if (!activeQrCamStream || activeQrScanBusy) return;
-          if (video.readyState === video.HAVE_ENOUGH_DATA && video.videoWidth > 0) {
-            canvas.width = video.videoWidth;
-            canvas.height = video.videoHeight;
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            let decodedText = '';
-            if (typeof window.jsQR === 'function') {
-              try {
-                const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                const code = window.jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'dontInvert' });
-                if (code && code.data) decodedText = code.data;
-              } catch (e) {}
-            }
-            if (!decodedText && nativeDetector) {
-              try {
-                const barcodes = await nativeDetector.detect(canvas);
-                if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) decodedText = barcodes[0].rawValue;
-              } catch (e) {}
-            }
-            if (decodedText) {
-              activeQrScanBusy = true;
-              if (statusEl) statusEl.textContent = L('✅ تم قراءة الرمز! جاري فتح السبورة الذكية...', '✅ Code detected! Unlocking Smartboard...');
-              stopMobileQrScanner();
-              const ok = await approveSmartboardQrToken(decodedText);
-              if (ok) closeModal();
-              return;
-            }
-          }
-          activeQrScanRaf = requestAnimationFrame(scanTick);
-        };
-        activeQrScanRaf = requestAnimationFrame(scanTick);
-      } catch (err) {
-        if (statusEl) statusEl.textContent = L('⚠️ يرجى السماح بصلاحية الكاميرا أو إدخال الرمز يدوياً بالأسفل.', '⚠️ Allow camera access or enter the pairing code below.');
-      }
-    }
-
-    function captureIncomingQrPairUrlParam() {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const pairToken = params.get('sb_pair');
-        if (pairToken && pairToken.trim()) {
-          sessionStorage.setItem('akhnaton_pending_sb_pair', pairToken.trim());
-          // Clean URL bar so refreshing does not re-trigger
-          const cleanUrl = window.location.pathname + window.location.hash;
-          window.history.replaceState({}, document.title, cleanUrl);
-        }
-      } catch (e) {}
-    }
-
-    function checkPendingSmartboardPairPrompt() {
-      let pendingToken = '';
-      try { pendingToken = sessionStorage.getItem('akhnaton_pending_sb_pair') || ''; } catch (e) {}
-      if (!pendingToken) return;
-      const curAcc = getCurrentAccount();
-      if (!curAcc) return;
-      try { sessionStorage.removeItem('akhnaton_pending_sb_pair'); } catch (e) {}
-      const htmlModal = `
-        <div class="p-6 text-center space-y-4">
-          <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl shadow-inner">🖥️</div>
-          <div>
-            <h3 class="text-base font-black text-[#12264A]">${L('تأكيد فتح السبورة الذكية', 'Confirm Smartboard Login')}</h3>
-            <p class="text-xs font-bold text-slate-600 mt-1.5">
-              ${L('هل تريد فتح السبورة الذكية الآن بحسابك:', 'Do you want to unlock the Smartboard with your account:')}
-              <span class="block text-sm font-black text-emerald-700 mt-1">${getAccountName(curAcc)}</span>
-            </p>
-          </div>
-          <div class="flex items-center justify-center gap-2.5 pt-2">
-            <button type="button" onclick="confirmPendingSbPair('${pendingToken.replace(/'/g, '')}')" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow transition cursor-pointer">
-              ✅ ${L('نعم، افتح السبورة', 'Yes, Unlock Board')}
-            </button>
-            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition cursor-pointer">
-              ${L('إلغاء', 'Cancel')}
-            </button>
-          </div>
-        </div>
-      `;
-      openModal(htmlModal, 'max-w-sm');
-    }
-
-    async function confirmPendingSbPair(token) {
-      const ok = await approveSmartboardQrToken(token);
-      if (ok) closeModal();
-    }
-
-    function openLoginGateUserGuideModal() {
-      const isAr = state.lang === 'ar';
-      const htmlModal = `
-        <div class="flex flex-col max-h-[85vh]">
-          <!-- Static Header with Close X Only -->
-          <div class="exec-header-bg text-white px-5 py-4 flex items-center justify-between gap-3 shrink-0">
-            <div class="flex items-center gap-2.5">
-              <span class="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center text-lg shadow">📖</span>
-              <div>
-                <h3 class="text-sm sm:text-base font-black">${L('دليل المستخدم — منظومة الانضباط المدرسي', 'User Guide — School Discipline System')}</h3>
-                <p class="text-[11px] text-amber-300 font-bold">${L('الإصدار المحدّث v4.3 • نسخة للعرض والقراءة فقط', 'Updated Version v4.3 • Read-Only Reference')}</p>
-              </div>
-            </div>
-            <button type="button" onclick="closeModal()" title="${L('إغلاق', 'Close')}" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white font-black text-sm flex items-center justify-center transition cursor-pointer shrink-0">✕</button>
-          </div>
-
-          <!-- Scrollable Read-Only Guide Content (Zero Interactive Action Buttons) -->
-          <div class="p-5 overflow-y-auto space-y-4 text-xs text-slate-700 leading-relaxed">
-            <!-- Part 1: How to Sign In (Starts Here as Requested) -->
-            <div class="rounded-2xl border-2 border-[#12264A]/20 bg-indigo-50/40 p-4 space-y-3">
-              <div class="flex items-center justify-between gap-2 border-b border-indigo-100 pb-2">
-                <h4 class="text-sm font-black text-[#12264A]">🔐 ${L('أولاً: كيفية تسجيل الدخول إلى المنظومة', '1. How to Sign In to the System')}</h4>
-                <span class="px-2 py-0.5 rounded-full bg-[#12264A] text-amber-300 text-[10px] font-black">v4.3</span>
-              </div>
-              <ol class="list-decimal ${isAr ? 'pr-4' : 'pl-4'} space-y-2 font-semibold text-slate-800">
-                <li>
-                  <strong class="text-[#12264A]">${L('اختيار لغة العرض:', 'Select Display Language:')}</strong>
-                  ${L('عند فتح المنظومة لأول مرة اختر (العربية) أو (English)، ويمكنك تبديل اللغة لاحقاً من الزر العلوي في بطاقة الدخول.', 'On first launch choose العربية or English; you can switch anytime from the top corner button.')}
-                </li>
-                <li>
-                  <strong class="text-[#12264A]">${L('تحديد نوع الجهاز قبل الدخول:', 'Select Device Type Before Signing In:')}</strong>
-                  <ul class="list-disc ${isAr ? 'pr-4' : 'pl-4'} mt-1 space-y-1 text-[11px] text-slate-700">
-                    <li><b>🖥️ ${L('السبورة الذكية (الوضع الافتراضي):', 'Smartboard (Default):')}</b> ${L('يُقفل الحساب تلقائياً بمجرد إغلاق تبويب المتصفح (Tab) حتى بدون الضغط على «قفل»، وتبقى الإشعارات وسجلات المخالفات السرية مخفية عن الطلاب.', 'Automatically locks as soon as the browser tab closes even without pressing Lock, keeping private logs and notifications hidden from students.')}</li>
-                    <li><b>📱 ${L('الهاتف الشخصي:', 'Mobile Phone:')}</b> ${L('يظل حسابك مسجلاً ومفتوحاً على هاتفك ولا يخرج إلا عند الضغط على «🔒 قفل / خروج» وتأكيد القفل.', 'Stays signed in on your phone until you explicitly press "🔒 Lock / Exit" and confirm.')}</li>
-                  </ul>
-                </li>
-                <li>
-                  <strong class="text-[#12264A]">${L('الدخول بالبريد الإلكتروني وكلمة المرور:', 'Sign In with Email & Password:')}</strong>
-                  ${L('أدخل بريدك المدرسي المعتمد وكلمة المرور الخاصة بحسابك ثم اضغط «🔐 تسجيل الدخول». يمكنك تغيير كلمة مرورك لاحقاً من تبويب «ملفي الشخصي».', 'Enter your assigned school email and password then tap "🔐 Sign In". You can change your password later in "My Profile".')}
-                </li>
-                <li>
-                  <strong class="text-[#12264A]">${L('الدخول السريع للسبورة الذكية عبر QR (بدون كتابة أمام الطلاب):', 'Touchless Smartboard QR Login:')}</strong>
-                  ${L('على السبورة الذكية اضغط «📷 إظهار رمز QR للدخول بالهاتف»، ثم من هاتفك (المسجّل دخولك عليه مسبقاً) اضغط زر «📷 مسح QR» في الشريط العلوي أو شريط المعلم ووجّه الكاميرا نحو الرمز (أو أدخل الرمز اليدوي من 6 أرقام)، فتفتح السبورة بحسابك فوراً.', 'On the Smartboard tap "📷 Show QR Code for Mobile Login", then on your signed-in phone tap "📷 Scan QR" in the top or teacher bar and scan the code (or enter the 6-digit manual code) to unlock immediately.')}
-                </li>
-                <li>
-                  <strong class="text-[#12264A]">${L('القفل الآمن برسالة تأكيد:', 'Confirmed Session Lock:')}</strong>
-                  ${L('عند الضغط على «🔒 قفل / خروج» أو «قفل الآن» تظهر رسالة تأكيد لضمان عدم إغلاق الجلسة بالخطأ.', 'Pressing "🔒 Lock / Exit" or "Lock Now" displays a confirmation prompt to prevent accidental logouts.')}
-                </li>
-              </ol>
-            </div>
-
-            <!-- Part 2: Key System Capabilities (Read-Only Summary) -->
-            <div class="space-y-2.5">
-              <h4 class="text-sm font-black text-[#12264A]">✨ ${L('ثانياً: أبرز إمكانات المنظومة (تحديث v4.3)', '2. Key System Capabilities (v4.3)')}</h4>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div class="p-3 rounded-xl border border-emerald-200 bg-emerald-50/50 space-y-1">
-                  <div class="font-black text-emerald-950">🟢 ${L('المزامنة اللحظية السحابية', 'Real-Time Cloud Sync')}</div>
-                  <p class="text-[11px]">${L('تتزامن المخالفات والأذونات وحالات الطوارئ والعيادة فورياً بين جميع الأجهزة مع تنبيهات صوتية وشارة «متصل لحظياً».', 'Violations, passes, SOS alerts, and clinic statuses sync live across all devices with audio chimes.')}</p>
-                </div>
-                <div class="p-3 rounded-xl border border-rose-200 bg-rose-50/50 space-y-1">
-                  <div class="font-black text-rose-950">🚨 ${L('زر الطوارئ العائم SOS', 'Floating SOS Emergency')}</div>
-                  <p class="text-[11px]">${L('متاح دائماً أعلى الأزرار العائمة أسفل الشاشة لاستدعاء الإشراف أو العيادة أو الأمن بضغطة واحدة مع تحديد الفصل والدور.', 'Always reachable at the top of the bottom-left floating buttons to alert supervision, clinic, or security with room & floor.')}</p>
-                </div>
-                <div class="p-3 rounded-xl border border-sky-200 bg-sky-50/50 space-y-1">
-                  <div class="font-black text-sky-950">🚪 ${L('أذونات خروج الطلاب وعداد 10 دقائق', 'Student Passes & 10-Min Timer')}</div>
-                  <p class="text-[11px]">${L('قاعدة الخانتين المستقلة للحمام والعيادة (الخانة الثانية للحالات الخاصة فقط) مع عدّاد 10 دقائق وتنبيه تلقائي للإشراف عند التأخير.', 'Independent 2-slot rule for bathroom & clinic (Slot 2 for special cases only) with a 10-minute timer and automatic delay alert.')}</p>
-                </div>
-                <div class="p-3 rounded-xl border border-amber-200 bg-amber-50/50 space-y-1">
-                  <div class="font-black text-amber-950">⏰ ${L('الحضور الذكي وجدول رمضان', 'Smart Attendance & Ramadan Schedule')}</div>
-                  <p class="text-[11px]">${L('رصد الحضور والغياب والتأخير على مرحلتين مع إرسال تلقائي لقائمة الغياب لمشرف الدور، ومبدّل فوري لجدول رمضان.', 'Two-stage attendance & tardy tracking with auto-dispatch of absentees to the Floor Supervisor and instant Ramadan timetable toggle.')}</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Part 3: Roles & Ministerial Decree 150 Overview -->
-            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-2">
-              <h4 class="text-sm font-black text-[#12264A]">🛡️ ${L('ثالثاً: الأدوار والصلاحيات وفق القرار الوزاري 150', '3. Roles & Ministerial Decree 150 Governance')}</h4>
-              <p class="text-[11px] font-semibold text-slate-700">
-                ${L('تُفتح لكل مستخدم التبويبات المخصصة لدوره فقط: المعلم (إدارة الفصل والتحفيز والمخالفات والأذونات)، رئيس القسم (متابعة معلمي قسمه وبيانات طلابهم وتقرير انضباط الفصل المختصر فقط دون صلاحيات مسؤول الانضباط)، مشرف الدور (متابعة الغياب والاستلام والطوارئ)، العيادة الطبية (حالة العيادة واستقبال الطلاب)، الأخصائي الاجتماعي والنفسي (خطط العلاج والتقارير 360°)، العلاقات العامة (تواصل ولي الأمر)، غرفة الانضباط، مسؤول الانضباط والإدارة العليا، وقناة المطور المستقلة للنسخ الاحتياطي والصيانة.', 'Each user sees only the workspace assigned to their role: Teacher (class roster, positive points, violations & passes), Floor Supervisor (attendance, handovers & SOS), School Clinic, Social/Psych Specialist (360° reports), PR & Parents, Detention Room, Discipline Officer & Administration, and the separate Developer Console for backups and maintenance.')}
-              </p>
-              <div class="text-[11px] font-bold text-slate-600 pt-1 border-t border-slate-200">
-                ${L('• مستويات المخالفات الأربعة: المستوى 1 (بسيطة) ← المستوى 2 (متوسطة) ← المستوى 3 (خطيرة) ← المستوى 4 (شديدة الخطورة) مع توثيق فوري للقرارات والإنذارات.', '• Four Decree 150 Levels: Level 1 (Minor) → Level 2 (Moderate) → Level 3 (Serious) → Level 4 (Severe) with instant policy guidance.')}
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-      openModal(htmlModal, 'max-w-2xl');
     }
 
     function renderAuthLoginGate() {
@@ -8509,155 +7888,45 @@
       ensureV4Data();
       const curAcc = getCurrentAccount();
       if (curAcc) {
-        stopAuthGateQrTimers();
         gate.classList.add('hidden');
         return;
       }
       gate.classList.remove('hidden');
 
-      let langPicked = false;
-      try { langPicked = sessionStorage.getItem(LANG_PICKED_SESSION_KEY) === '1'; } catch (e) {}
-
-      // Step 1: First-Launch Display Language Selection Prompt
-      if (!langPicked) {
-        gate.innerHTML = `
-          <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-fade-up my-auto">
-            <div class="exec-header-bg text-white p-6 text-center space-y-3 relative">
-              <button type="button" onclick="openLoginGateUserGuideModal()" class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-amber-400/95 hover:bg-amber-300 text-slate-950 text-[11px] font-black shadow-sm transition cursor-pointer flex items-center gap-1">
-                <span>📖</span>
-                <span>دليل المستخدم</span>
-              </button>
-              <div class="flex items-center justify-center gap-4 pt-3">
-                <div class="w-12 h-12 shrink-0 flex items-center justify-center">${getSchoolLogoMarkup('light')}</div>
-                <div class="w-12 h-12 shrink-0 flex items-center justify-center">${getCogniaLogoMarkup()}</div>
-              </div>
-              <div>
-                <h2 class="text-lg font-black">منظومة الانضباط المدرسي <span class="inline-block align-middle text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 mr-1">v4.3</span></h2>
-                <p class="text-[11px] text-amber-300 font-bold mt-0.5">Akhnaton Egyptian Language Schools — American Division</p>
-              </div>
-            </div>
-            <div class="p-6 space-y-4 text-center">
-              <div>
-                <h3 class="text-base font-black text-[#12264A]">اختر لغة العرض • Choose Display Language</h3>
-                <p class="text-xs font-semibold text-slate-500 mt-1">حدد اللغة المفضلة للمتابعة إلى شاشة الدخول</p>
-              </div>
-              <div class="grid grid-cols-2 gap-3 pt-1">
-                <button type="button" onclick="selectInitialLanguage('ar')" class="p-4 rounded-2xl border-2 border-[#12264A] bg-indigo-50/60 hover:bg-[#12264A] hover:text-white text-[#12264A] transition shadow-sm cursor-pointer flex flex-col items-center gap-1.5 group">
-                  <span class="text-2xl">🇪🇬</span>
-                  <span class="text-base font-black">العربية</span>
-                  <span class="text-[10px] font-bold opacity-75">واجهة عربية كاملة</span>
-                </button>
-                <button type="button" onclick="selectInitialLanguage('en')" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-[#12264A] bg-slate-50 hover:bg-[#12264A] hover:text-white text-slate-800 transition shadow-sm cursor-pointer flex flex-col items-center gap-1.5 group">
-                  <span class="text-2xl">🇬🇧</span>
-                  <span class="text-base font-black">English</span>
-                  <span class="text-[10px] font-bold opacity-75">Full English UI</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-        return;
-      }
-
-      const isAr = state.lang === 'ar';
-      const isSb = authGateDeviceMode === 'smartboard';
-      const qrRem = Math.max(0, Math.ceil((state.smartboard.qrExpiresAt - Date.now()) / 1000));
-      const qrUrlPayload = buildSmartboardPairUrl(state.smartboard.qrToken);
-
       gate.innerHTML = `
         <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-fade-up my-auto">
-          <div class="exec-header-bg text-white p-5 text-center space-y-2.5 relative">
-            <button type="button" onclick="openLoginGateUserGuideModal()" class="absolute top-3 ${isAr ? 'right-3' : 'left-3'} px-2.5 py-1 rounded-lg bg-amber-400/95 hover:bg-amber-300 text-slate-950 text-[11px] font-black shadow-sm transition cursor-pointer flex items-center gap-1">
-              <span>📖</span>
-              <span>${L('دليل المستخدم', 'User Guide')}</span>
-            </button>
-            <button type="button" onclick="switchAuthGateLanguage()" class="absolute top-3 ${isAr ? 'left-3' : 'right-3'} px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-extrabold transition cursor-pointer">
-              🌐 ${isAr ? 'English' : 'العربية'}
-            </button>
-            <div class="flex items-center justify-center gap-4 pt-3">
-              <div class="w-11 h-11 shrink-0 flex items-center justify-center">${getSchoolLogoMarkup('light')}</div>
-              <div class="w-11 h-11 shrink-0 flex items-center justify-center">${getCogniaLogoMarkup()}</div>
+          <div class="exec-header-bg text-white p-6 text-center space-y-3">
+            <div class="flex items-center justify-center gap-4">
+              <div class="w-12 h-12 shrink-0 flex items-center justify-center">${getSchoolLogoMarkup('light')}</div>
+              <div class="w-12 h-12 shrink-0 flex items-center justify-center">${getCogniaLogoMarkup()}</div>
             </div>
             <div>
-              <h2 class="text-lg font-black">${L('منظومة الانضباط المدرسي', 'School Discipline System')} <span class="inline-block align-middle text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 mx-1">v4.3</span></h2>
-              <p class="text-[11px] text-amber-300 font-bold mt-0.5">${L('مدارس أخناتون المصرية للغات — القسم الأمريكي', 'Akhnaton Egyptian Language Schools — American Division')}</p>
+              <h2 class="text-lg font-black">منظومة الانضباط المدرسي</h2>
+              <p class="text-[11px] text-amber-300 font-bold mt-0.5">مدارس أخناتون المصرية للغات — القسم الأمريكي</p>
             </div>
           </div>
 
-          <div class="p-5 sm:p-6 space-y-4">
-            <!-- Device Mode Selector (Default: Smartboard) -->
-            <div class="space-y-2">
-              <div class="text-[11px] font-extrabold text-slate-600 text-center">${L('اختر نوع الجهاز قبل تسجيل الدخول:', 'Select Device Type Before Signing In:')}</div>
-              <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-2xl border border-slate-200">
-                <button type="button" onclick="selectAuthGateDeviceMode('smartboard')" class="py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition cursor-pointer ${isSb ? 'bg-[#12264A] text-white shadow-md' : 'text-slate-600 hover:bg-white'}">
-                  <span>🖥️</span>
-                  <span>${L('السبورة الذكية', 'Smartboard')}</span>
+          <form onsubmit="handleAuthFormSubmit(event)" class="p-6 space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">البريد الإلكتروني أو اسم المستخدم</label>
+              <input id="auth-email-input" type="text" dir="ltr" autocomplete="username" placeholder="name@aels.edu.eg" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">كلمة المرور</label>
+              <div class="relative">
+                <input id="auth-pass-input" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••••" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 py-2.5 pl-10 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+                <button type="button" onclick="toggleAuthPassVisibility()" title="إظهار / إخفاء كلمة المرور" class="absolute inset-y-0 left-0 px-3 flex items-center text-slate-400 hover:text-slate-700 cursor-pointer">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
                 </button>
-                <button type="button" onclick="selectAuthGateDeviceMode('mobile')" class="py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition cursor-pointer ${!isSb ? 'bg-emerald-600 text-white shadow-md' : 'text-slate-600 hover:bg-white'}">
-                  <span>📱</span>
-                  <span>${L('الهاتف الشخصي', 'Mobile Phone')}</span>
-                </button>
-              </div>
-              <div class="text-[10px] font-bold text-center px-3 py-1.5 rounded-xl border ${isSb ? 'bg-blue-50 text-blue-900 border-blue-200' : 'bg-emerald-50 text-emerald-900 border-emerald-200'}">
-                ${isSb
-                  ? L('🛡️ وضع السبورة الذكية: يُقفل الحساب تلقائياً بمجرد إغلاق التبويب (Tab).', '🛡️ Smartboard Mode: Automatically locks as soon as this browser tab closes.')
-                  : L('📱 وضع الهاتف الشخصي: يبقى حسابك مفتوحاً حتى تضغط على «قفل / خروج».', '📱 Mobile Mode: Stays signed in until you tap Lock / Logout.')}
               </div>
             </div>
-
-            <!-- Standard Email & Password Form -->
-            <form onsubmit="handleAuthFormSubmit(event)" class="space-y-3.5">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">${L('البريد الإلكتروني أو اسم المستخدم', 'Email or Username')}</label>
-                <input id="auth-email-input" type="text" dir="ltr" autocomplete="username" placeholder="name@aels.edu.eg" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">${L('كلمة المرور', 'Password')}</label>
-                <div class="relative">
-                  <input id="auth-pass-input" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••••" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 py-2.5 ${isAr ? 'pl-10' : 'pr-10'} text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
-                  <button type="button" onclick="toggleAuthPassVisibility()" title="${L('إظهار / إخفاء كلمة المرور', 'Show / Hide Password')}" class="absolute inset-y-0 ${isAr ? 'left-0' : 'right-0'} px-3 flex items-center text-slate-400 hover:text-slate-700 cursor-pointer">
-                    <i data-lucide="eye" class="w-4 h-4"></i>
-                  </button>
-                </div>
-              </div>
-              <button type="submit" class="w-full py-3 rounded-xl bg-[#12264A] hover:bg-indigo-900 text-white text-sm font-black shadow-md transition cursor-pointer">
-                🔐 ${L('تسجيل الدخول', 'Sign In')}
-              </button>
-            </form>
-
-            <!-- Smartboard-Only QR Login Toggle & Live Scannable Box -->
-            ${isSb ? `
-              <div class="pt-1 space-y-3">
-                <div class="flex items-center gap-2 text-[11px] font-bold text-slate-400">
-                  <div class="flex-1 h-px bg-slate-200"></div>
-                  <span>${L('أو الدخول السريع بدون كتابة', 'OR Instant Touchless Login')}</span>
-                  <div class="flex-1 h-px bg-slate-200"></div>
-                </div>
-                <button type="button" onclick="toggleAuthGateQr()" class="w-full py-2.5 px-4 rounded-xl border-2 ${authGateShowQr ? 'border-slate-300 bg-slate-100 text-slate-700' : 'border-emerald-500 bg-emerald-50 hover:bg-emerald-100 text-emerald-900'} text-xs font-black flex items-center justify-center gap-2 transition cursor-pointer">
-                  <span>📷</span>
-                  <span>${authGateShowQr ? L('إخفاء رمز QR', 'Hide QR Code') : L('إظهار رمز QR للدخول بالهاتف', 'Show QR Code for Mobile Login')}</span>
-                </button>
-
-                ${authGateShowQr ? `
-                  <div class="bg-slate-50 border-2 border-emerald-300 rounded-2xl p-4 text-center space-y-3 animate-fade-up">
-                    <div class="flex items-center justify-between text-[11px] font-extrabold text-[#12264A]">
-                      <span class="flex items-center gap-1">📱 ${L('امسح الكود بهاتفك', 'Scan with your phone')}</span>
-                      <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-mono">⏱ <strong id="auth-qr-countdown">${qrRem}${isAr ? 'ث' : 's'}</strong></span>
-                    </div>
-                    ${generateQRCodeSVG(qrUrlPayload)}
-                    <div class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-1.5">
-                      <span class="text-[10px] font-bold text-slate-500">${L('رمز الربط اليدوي:', 'Manual Code:')}</span>
-                      <span class="text-base font-black tracking-widest text-[#12264A] font-mono" dir="ltr">${state.smartboard.qrToken}</span>
-                      <button type="button" onclick="refreshAuthGateQrToken(true)" class="text-[10px] font-extrabold text-indigo-600 hover:underline cursor-pointer">🔄 ${L('تحديث', 'Refresh')}</button>
-                    </div>
-                    <p class="text-[10px] font-bold text-emerald-800 leading-relaxed">
-                      ${L('افتح «📷 مسح QR» من داخل حسابك على هاتفك أو وجّه كاميرا الهاتف مباشرة نحو الرمز لفتح السبورة فوراً.', 'Tap "📷 Scan QR" inside your phone app or point your phone camera at the code to unlock immediately.')}
-                    </p>
-                  </div>
-                ` : ''}
-              </div>
-            ` : ''}
-          </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-[#12264A] hover:bg-indigo-900 text-white text-sm font-black shadow-md transition cursor-pointer">
+              🔐 تسجيل الدخول
+            </button>
+            <p class="text-[11px] text-center text-slate-500 font-semibold pt-1">
+              أدخل البريد الإلكتروني وكلمة المرور الخاصة بحسابك للدخول إلى واجهتك المخصصة.
+            </p>
+          </form>
         </div>
       `;
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -9273,18 +8542,6 @@
       cloudPushTimer = setTimeout(() => { pushStateToCloud(); }, 200);
     }
 
-    let consecutiveCloudFailures = 0;
-    let isCloudBusy = false;
-
-    function unwrapCloudPayload(raw) {
-      if (!raw) return null;
-      if (typeof raw === 'object' && typeof raw.json === 'string') {
-        try { return JSON.parse(raw.json); } catch (e) { return null; }
-      }
-      if (typeof raw === 'object') return raw;
-      return null;
-    }
-
     async function pushStateToCloud() {
       if (isApplyingRemoteSync) return;
       try {
@@ -9296,36 +8553,27 @@
           updatedBy: CLIENT_DEVICE_ID,
           actorName: curAcc ? curAcc.nameAr : 'النظام'
         };
-        // Wrap payload as JSON string so Firebase RTDB never rejects keys containing '.', '#', '$', '[', ']'
-        const wrappedBody = JSON.stringify({ json: JSON.stringify(payload), updatedAt: ts });
         const res = await fetch(`${activeFirebaseBaseUrl}/${CLOUD_NODE}/payload.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: wrappedBody
+          body: JSON.stringify(payload)
         });
         if (res.status === 401 || res.status === 403) {
           cloudSyncStatus = 'permission_denied';
           updateCloudSyncBadge();
           return;
         }
-        if (!res.ok) {
-          const errTxt = await res.text().catch(() => '');
-          if (typeof logDevEvent === 'function') logDevEvent('خطأ رفع', `HTTP ${res.status} ${errTxt.slice(0, 80)}`);
-          throw new Error('HTTP ' + res.status);
-        }
-        const metaRes = await fetch(`${activeFirebaseBaseUrl}/${CLOUD_NODE}/meta.json`, {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        await fetch(`${activeFirebaseBaseUrl}/${CLOUD_NODE}/meta.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(meta)
         });
-        if (!metaRes.ok) throw new Error('Meta HTTP ' + metaRes.status);
         lastCloudTimestamp = ts;
-        consecutiveCloudFailures = 0;
         cloudSyncStatus = 'connected';
         updateCloudSyncBadge();
       } catch (e) {
-        consecutiveCloudFailures++;
-        if (cloudSyncStatus !== 'permission_denied' && consecutiveCloudFailures >= 3) {
+        if (cloudSyncStatus !== 'permission_denied') {
           cloudSyncStatus = 'offline';
           updateCloudSyncBadge();
         }
@@ -9409,19 +8657,18 @@
           }
           if (res.ok) {
             activeFirebaseBaseUrl = candidate;
-            consecutiveCloudFailures = 0;
             cloudSyncStatus = 'connected';
             updateCloudSyncBadge();
             const meta = await res.json();
             if (!meta) {
+              // Empty DB — seed it once with our real 12+1 roster & initial state
               await pushStateToCloud();
             } else if (meta.updatedAt && meta.updatedAt > lastCloudTimestamp) {
               const pRes = await fetch(`${activeFirebaseBaseUrl}/${CLOUD_NODE}/payload.json`);
               if (pRes.ok) {
-                const rawPayload = await pRes.json();
-                const payload = unwrapCloudPayload(rawPayload);
+                const payload = await pRes.json();
                 lastCloudTimestamp = meta.updatedAt;
-                if (payload) applyRemoteCloudPayload(payload, meta.actorName);
+                applyRemoteCloudPayload(payload, meta.actorName);
               }
             }
             return;
@@ -9433,8 +8680,6 @@
     }
 
     async function pollCloudSync(forceFetch) {
-      if (isCloudBusy && !forceFetch) return;
-      isCloudBusy = true;
       try {
         const res = await fetch(`${activeFirebaseBaseUrl}/${CLOUD_NODE}/meta.json`);
         if (res.status === 401 || res.status === 403) {
@@ -9443,7 +8688,6 @@
           return;
         }
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        consecutiveCloudFailures = 0;
         cloudSyncStatus = 'connected';
         updateCloudSyncBadge();
         const meta = await res.json();
@@ -9455,20 +8699,16 @@
         if (shouldPull) {
           const pRes = await fetch(`${activeFirebaseBaseUrl}/${CLOUD_NODE}/payload.json`);
           if (pRes.ok) {
-            const rawPayload = await pRes.json();
-            const payload = unwrapCloudPayload(rawPayload);
+            const payload = await pRes.json();
             lastCloudTimestamp = meta.updatedAt || Date.now();
             if (payload) applyRemoteCloudPayload(payload, meta.actorName);
           }
         }
       } catch (e) {
-        consecutiveCloudFailures++;
-        if (cloudSyncStatus !== 'permission_denied' && consecutiveCloudFailures >= 3) {
+        if (cloudSyncStatus !== 'permission_denied') {
           cloudSyncStatus = 'offline';
           updateCloudSyncBadge();
         }
-      } finally {
-        isCloudBusy = false;
       }
     }
 
@@ -9529,84 +8769,6 @@
         <span>👁️ وضع معاينة المطور: أنت تشاهد واجهة (${cur.nameAr} — ${cur.roleAr})</span>
         <button type="button" onclick="devReturnToDeveloperAccount()" class="px-3 py-1 rounded-full bg-[#12264A] text-white hover:bg-indigo-900 transition cursor-pointer">↩️ العودة لقناة المطور</button>
       `;
-    }
-
-    function devGetLiveSiteUrl() {
-      try {
-        if (window.location && /^https?:/i.test(window.location.protocol)) {
-          return window.location.origin + window.location.pathname;
-        }
-      } catch (e) {}
-      return 'https://school-discipline.github.io/';
-    }
-
-    function devBuildCredentialMessage(acc) {
-      const siteUrl = devGetLiveSiteUrl();
-      return [
-        'السلام عليكم ورحمة الله وبركاته',
-        `تحية طيبة، ${acc.nameAr}`,
-        'بيانات الدخول الخاصة بحسابكم في منظومة الانضباط المدرسي الذكية (مدارس أخناتون المصرية للغات — القسم الأمريكي):',
-        '',
-        `🌐 رابط المنظومة: ${siteUrl}`,
-        `👤 الصلاحية: ${acc.roleAr || acc.jobTitle || ''}`,
-        `📧 البريد الإلكتروني: ${acc.email}`,
-        `🔑 كلمة المرور: ${acc.pass || '123456'}`,
-        '',
-        '📱 ملاحظة: على هاتفك الشخصي اختر وضع «الهاتف الشخصي» قبل تسجيل الدخول ليبقى حسابك مفتوحاً، ويمكنك تغيير كلمة المرور لاحقاً من تبويب «ملفي الشخصي».'
-      ].join('\n');
-    }
-
-    function devSendWhatsAppCreds(accId) {
-      const acc = (state.accounts || []).find(a => a.id === accId);
-      if (!acc) return;
-      const msg = devBuildCredentialMessage(acc);
-      let rawPhone = String(acc.phone || '').replace(/[^0-9]/g, '');
-      if (rawPhone.startsWith('00')) rawPhone = rawPhone.slice(2);
-      if (rawPhone.startsWith('01') && rawPhone.length === 11) rawPhone = '2' + rawPhone;
-      const waUrl = rawPhone
-        ? `https://wa.me/${rawPhone}?text=${encodeURIComponent(msg)}`
-        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-      window.open(waUrl, '_blank', 'noopener');
-      if (typeof logDevEvent === 'function') logDevEvent('WA', `فتح إرسال بيانات ${acc.nameAr} عبر واتساب`);
-    }
-
-    function devCopyCredsMessage(accId) {
-      const acc = (state.accounts || []).find(a => a.id === accId);
-      if (!acc) return;
-      const msg = devBuildCredentialMessage(acc);
-      const done = () => {
-        showToast(`✅ تم نسخ رسالة بيانات دخول ${acc.nameAr} — جاهزة للصق والإرسال`, 'success');
-        if (typeof logDevEvent === 'function') logDevEvent('COPY', `نسخ رسالة دخول ${acc.nameAr}`);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(msg).then(done).catch(() => {
-          const ta = document.createElement('textarea');
-          ta.value = msg;
-          document.body.appendChild(ta);
-          ta.select();
-          try { document.execCommand('copy'); } catch (e) {}
-          document.body.removeChild(ta);
-          done();
-        });
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = msg;
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); } catch (e) {}
-        document.body.removeChild(ta);
-        done();
-      }
-    }
-
-    function devSendEmailCreds(accId) {
-      const acc = (state.accounts || []).find(a => a.id === accId);
-      if (!acc) return;
-      const msg = devBuildCredentialMessage(acc);
-      const subj = `بيانات الدخول — منظومة الانضباط المدرسي (${acc.nameAr})`;
-      const mailUrl = `mailto:${encodeURIComponent(acc.email || '')}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}`;
-      window.location.href = mailUrl;
-      if (typeof logDevEvent === 'function') logDevEvent('MAIL', `فتح إرسال بيانات ${acc.nameAr} بالبريد الإلكتروني`);
     }
 
     function devQuickChangePassword(accId) {
@@ -9696,7 +8858,7 @@
         const snap = {
           savedAt: new Date().toISOString(),
           savedBy: cur ? cur.nameAr : 'المطور',
-          payloadJson: JSON.stringify(buildSharedCloudPayload())
+          payload: buildSharedCloudPayload()
         };
         const tsKey = 'snap_' + Date.now();
         const res = await fetch(`${activeFirebaseBaseUrl}/${CLOUD_NODE}/backups/latest.json`, {
@@ -9724,12 +8886,11 @@
         const res = await fetch(`${activeFirebaseBaseUrl}/${CLOUD_NODE}/backups/latest.json`);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const snap = await res.json();
-        const restoredPayload = snap && snap.payloadJson ? JSON.parse(snap.payloadJson) : (snap && snap.payload ? snap.payload : null);
-        if (!restoredPayload) {
+        if (!snap || !snap.payload) {
           showToast('لا توجد نسخة احتياطية سحابية محفوظة حتى الآن', 'error');
           return;
         }
-        applyRemoteCloudPayload(restoredPayload, 'استعادة نسخة سحابية');
+        applyRemoteCloudPayload(snap.payload, 'استعادة نسخة سحابية');
         await pushStateToCloud();
         logDevEvent('استعادة سحابية', `استرجاع نسخة محفوظة بتاريخ ${snap.savedAt || ''}`);
         showToast('✅ تم استرجاع النسخة الاحتياطية السحابية ومزامنتها على كل الموبايلات!', 'success');
@@ -9788,286 +8949,6 @@
       logDevEvent('تصفير', 'تم تصفير بيانات التجربة مع الحفاظ على الحسابات');
       showToast('🧹 تم تصفير بيانات التجربة بنجاح مع حفظ كل الحسابات والصور!', 'success');
       renderAll();
-    }
-
-    // =========================================================================
-    // HEAD OF DEPARTMENT (HOD) SUPERVISION VIEW — SCOPED READ-ONLY BRIEF
-    // =========================================================================
-    let hodSelectedTeacherId = '';
-    let hodSelectedClassFilter = 'ALL';
-
-    function getHodSupervisedTeachers(curAcc) {
-      if (!curAcc) return [];
-      const allAccs = Array.isArray(state.accounts) ? state.accounts : [];
-      if (curAcc.roleKey === 'superadmin') {
-        return allAccs.filter(a => a.roleKey === 'teacher' || a.roleKey === 'hod');
-      }
-      const explicitIds = Array.isArray(curAcc.supervisedTeacherIds) ? curAcc.supervisedTeacherIds : [];
-      const myDept = (curAcc.dept || '').trim().toLowerCase();
-      return allAccs.filter(a => {
-        if (a.roleKey !== 'teacher' && a.roleKey !== 'hod') return false;
-        if (explicitIds.includes(a.id)) return true;
-        if (myDept && (a.dept || '').trim().toLowerCase() === myDept) return true;
-        return false;
-      });
-    }
-
-    function selectHodTeacher(tid) {
-      hodSelectedTeacherId = tid;
-      hodSelectedClassFilter = 'ALL';
-      renderAll();
-    }
-
-    function selectHodClassFilter(cls) {
-      hodSelectedClassFilter = cls;
-      renderAll();
-    }
-
-    function parseTeacherClasses(acc) {
-      const raw = (acc && acc.assignedClasses) ? String(acc.assignedClasses) : '';
-      const found = raw.match(/G9A|G9B|G10A/g);
-      return (found && found.length) ? Array.from(new Set(found)) : ['G9A', 'G9B', 'G10A'];
-    }
-
-    function renderHodView() {
-      const curAcc = getCurrentAccount();
-      if (!curAcc || (curAcc.roleKey !== 'hod' && curAcc.roleKey !== 'superadmin')) {
-        return `<div class="max-w-xl mx-auto my-10 bg-white rounded-3xl border border-rose-200 p-8 text-center shadow">
-          <div class="text-4xl mb-2">🔒</div>
-          <h3 class="text-base font-black text-rose-800">${L('هذه الصفحة مخصصة لرؤساء الأقسام فقط', 'This workspace is restricted to Heads of Department')}</h3>
-        </div>`;
-      }
-
-      const teachers = getHodSupervisedTeachers(curAcc);
-      if (!teachers.length) {
-        return `<div class="max-w-xl mx-auto my-10 bg-white rounded-3xl border border-slate-200 p-8 text-center shadow space-y-2">
-          <div class="text-3xl">👥</div>
-          <h3 class="text-base font-black text-[#12264A]">${L('لا يوجد معلمون مرتبطون بقسمك حالياً', 'No teachers currently linked to your department')}</h3>
-          <p class="text-xs text-slate-500 font-semibold">${L('تواصل مع إدارة المنظومة لربط معلمي قسمك بحسابك.', 'Contact system administration to link your department teachers.')}</p>
-        </div>`;
-      }
-
-      if (!hodSelectedTeacherId || !teachers.some(t => t.id === hodSelectedTeacherId)) {
-        // Prefer selecting a supervised teacher other than self first if available
-        const firstOther = teachers.find(t => t.id !== curAcc.id);
-        hodSelectedTeacherId = firstOther ? firstOther.id : teachers[0].id;
-      }
-      const selTeacher = teachers.find(t => t.id === hodSelectedTeacherId) || teachers[0];
-      const teacherClasses = parseTeacherClasses(selTeacher);
-      const activeClasses = (hodSelectedClassFilter !== 'ALL' && teacherClasses.includes(hodSelectedClassFilter))
-        ? [hodSelectedClassFilter]
-        : teacherClasses;
-
-      const students = (state.students || []).filter(s => activeClasses.includes(s.className));
-      const presentCount = students.filter(s => s.present !== false).length;
-
-      // Compute teacher-specific discipline metrics (strictly concise brief)
-      let teacherViolationsTotal = 0;
-      let classViolationsTotal = 0;
-      const lvlCounts = { 1: 0, 2: 0, 3: 0, 4: 0 };
-      const codeFreq = {};
-      let totalPositivePts = 0;
-
-      const studentRows = students.map(st => {
-        const pos = (st.toolsPoints || 0) + (st.homeworkPoints || 0) + (st.interactionPoints || 0);
-        totalPositivePts += pos;
-        let stTeacherViols = 0;
-        let stAllViols = 0;
-        let lastCode = '';
-        (st.behaviors || []).forEach(b => {
-          const vObj = getViolationObj(b.code);
-          const lvl = (vObj && vObj.level) ? vObj.level : 1;
-          (b.logs || []).forEach(lg => {
-            stAllViols++;
-            classViolationsTotal++;
-            const matchT = (lg.teacherAr && lg.teacherAr === selTeacher.nameAr) || (lg.teacherEn && lg.teacherEn === selTeacher.nameEn);
-            if (matchT) {
-              stTeacherViols++;
-              teacherViolationsTotal++;
-              lvlCounts[lvl] = (lvlCounts[lvl] || 0) + 1;
-              codeFreq[b.code] = (codeFreq[b.code] || 0) + 1;
-              lastCode = b.code;
-            }
-          });
-        });
-        return { st, pos, stTeacherViols, stAllViols, lastCode };
-      });
-
-      const studentsWithTeacherViols = studentRows.filter(r => r.stTeacherViols > 0).length;
-      const disciplineRate = students.length > 0
-        ? Math.max(0, Math.min(100, Math.round(((students.length - studentsWithTeacherViols) / students.length) * 100)))
-        : 100;
-
-      const statusBadge = disciplineRate >= 85
-        ? { cls: 'bg-emerald-100 text-emerald-900 border-emerald-300', lbl: L('🟢 انضباط ممتاز', '🟢 Excellent Discipline') }
-        : disciplineRate >= 65
-          ? { cls: 'bg-amber-100 text-amber-900 border-amber-300', lbl: L('🟡 جيد — يحتاج متابعة بسيطة', '🟡 Good — Minor Follow-Up') }
-          : { cls: 'bg-rose-100 text-rose-900 border-rose-300', lbl: L('🔴 يحتاج دعم ومتابعة تربوية', '🔴 Needs Pedagogical Support') };
-
-      const topCode = Object.entries(codeFreq).sort((a, b) => b[1] - a[1])[0];
-      const topStars = [...studentRows].sort((a, b) => b.pos - a.pos).slice(0, 3);
-      const needsFollowUp = studentRows.filter(r => r.stTeacherViols > 0).sort((a, b) => b.stTeacherViols - a.stTeacherViols).slice(0, 3);
-
-      return `
-        <div class="space-y-5 max-w-6xl mx-auto animate-fade-up">
-          <!-- HOD Header -->
-          <div class="exec-header-bg text-white rounded-3xl p-5 sm:p-6 shadow-xl flex flex-wrap items-center justify-between gap-4">
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">${L('صلاحية رئيس القسم', 'Head of Department')}</span>
-                <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-white text-[10px] font-bold">${curAcc.dept || L('القسم الأكاديمي', 'Academic Dept')}</span>
-              </div>
-              <h2 class="text-xl sm:text-2xl font-black">👥 ${L('متابعة معلمي القسم وانضباط الفصول', 'Department Teacher & Class Discipline Brief')}</h2>
-              <p class="text-xs text-slate-200 font-semibold">
-                ${L('اختر أحد معلمي قسمك لاستعراض بيانات طلابه وتقرير مختصر بحالة انضباط الفصل معه.', 'Select a teacher in your department to view their students and a concise class discipline brief.')}
-              </p>
-            </div>
-            <div class="bg-white/10 border border-white/20 rounded-2xl px-4 py-2.5 text-center">
-              <div class="text-[10px] text-amber-300 font-bold">${L('معلمو القسم', 'Dept Teachers')}</div>
-              <div class="text-2xl font-black">${teachers.length}</div>
-            </div>
-          </div>
-
-          <!-- Scoped Permissions Notice (Clearly Distinct from Discipline Officer) -->
-          <div class="bg-indigo-50 border border-indigo-200 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span class="font-extrabold text-indigo-950">
-              🛡️ ${L('صلاحية متابعة تربوية مختصرة للقسم فقط: تتيح الاطلاع على طلاب معلمي قسمك وحالة انضباط الفصل معهم، بدون صلاحيات مسؤول الانضباط أو ملفات العيادة والأخصائي والجزاءات المركزية.', 'Scoped Department View: Read-only brief of your department teachers and their classes — without Discipline Officer, Clinic, Counselor, or central penalty permissions.')}
-            </span>
-          </div>
-
-          <!-- Step 1: Teacher Selector -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <label class="text-xs font-black text-[#12264A] flex items-center gap-1.5">
-                <span>🎯</span>
-                <span>${L('تحديد المعلم للمتابعة:', 'Select Teacher to Review:')}</span>
-              </label>
-              <select onchange="selectHodTeacher(this.value)" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 min-w-[220px]">
-                ${teachers.map(tc => `<option value="${tc.id}" ${tc.id === selTeacher.id ? 'selected' : ''}>${getAccountName(tc)} — ${tc.dept || ''}</option>`).join('')}
-              </select>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              ${teachers.map(tc => {
-                const active = tc.id === selTeacher.id;
-                return `
-                  <button type="button" onclick="selectHodTeacher('${tc.id}')" class="flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-extrabold transition cursor-pointer ${active ? 'bg-[#12264A] text-white border-[#12264A] shadow' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'}">
-                    <img src="${getAccountAvatar(tc)}" class="w-6 h-6 rounded-full object-cover border border-white/40" />
-                    <span>${getAccountName(tc)}</span>
-                    <span class="text-[10px] px-1.5 py-0.5 rounded-md ${active ? 'bg-amber-400 text-slate-950' : 'bg-slate-200 text-slate-600'}">${parseTeacherClasses(tc).join(' • ')}</span>
-                  </button>
-                `;
-              }).join('')}
-            </div>
-          </div>
-
-          <!-- Step 2: Concise Class Discipline Brief for Selected Teacher -->
-          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
-              <div class="flex items-center gap-3">
-                <img src="${getAccountAvatar(selTeacher)}" class="w-11 h-11 rounded-2xl object-cover border-2 border-[#12264A]/20" />
-                <div>
-                  <h3 class="text-base font-black text-[#12264A]">${L('تقرير مختصر بحالة انضباط الفصل مع:', 'Concise Discipline Brief for:')} ${getAccountName(selTeacher)}</h3>
-                  <p class="text-[11px] font-bold text-slate-500">${selTeacher.jobTitle || selTeacher.roleAr} • ${L('الفصول:', 'Classes:')} ${teacherClasses.join(', ')}</p>
-                </div>
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="px-3 py-1 rounded-full border text-xs font-black ${statusBadge.cls}">${statusBadge.lbl}</span>
-                <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 gap-1">
-                  <button type="button" onclick="selectHodClassFilter('ALL')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold cursor-pointer ${hodSelectedClassFilter === 'ALL' ? 'bg-[#12264A] text-white' : 'text-slate-600'}">${L('كل فصوله', 'All')}</button>
-                  ${teacherClasses.map(cl => `<button type="button" onclick="selectHodClassFilter('${cl}')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold cursor-pointer ${hodSelectedClassFilter === cl ? 'bg-[#12264A] text-white' : 'text-slate-600'}">${cl}</button>`).join('')}
-                </div>
-              </div>
-            </div>
-
-            <!-- 4 KPI Cards -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                <div class="text-[11px] font-bold text-slate-500">${L('طلاب المعلم (الحاضرون)', 'Teacher Students (Present)')}</div>
-                <div class="text-2xl font-black text-[#12264A] mt-1">${students.length} <span class="text-xs font-bold text-emerald-700">(${presentCount} ${L('حاضر', 'present')})</span></div>
-              </div>
-              <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200">
-                <div class="text-[11px] font-bold text-emerald-800">${L('مؤشر انضباط الفصل معه', 'Class Discipline Rate')}</div>
-                <div class="text-2xl font-black text-emerald-900 mt-1">${disciplineRate}%</div>
-              </div>
-              <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200">
-                <div class="text-[11px] font-bold text-rose-800">${L('مخالفات مسجّلة مع المعلم', 'Violations Logged With Teacher')}</div>
-                <div class="text-2xl font-black text-rose-900 mt-1">${teacherViolationsTotal} <span class="text-[10px] font-bold text-slate-500">(${L('إجمالي الفصل:', 'Class total:')} ${classViolationsTotal})</span></div>
-              </div>
-              <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200">
-                <div class="text-[11px] font-bold text-amber-800">${L('إجمالي نقاط التحفيز الإيجابي', 'Total Positive Points')}</div>
-                <div class="text-2xl font-black text-amber-900 mt-1">+${totalPositivePts}</div>
-              </div>
-            </div>
-
-            <!-- Concise Executive Brief Box -->
-            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-xs text-slate-700 leading-relaxed">
-              <div class="font-black text-[#12264A]">📋 ${L('الملخص المختصر لحالة الانضباط:', 'Concise Discipline Summary:')}</div>
-              <div class="flex flex-wrap gap-2 text-[11px] font-extrabold">
-                <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200">${L('مستوى 1 (بسيطة):', 'L1:')} <strong class="text-amber-700">${lvlCounts[1]}</strong></span>
-                <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200">${L('مستوى 2 (متوسطة):', 'L2:')} <strong class="text-orange-700">${lvlCounts[2]}</strong></span>
-                <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200">${L('مستوى 3 (خطيرة):', 'L3:')} <strong class="text-rose-700">${lvlCounts[3]}</strong></span>
-                <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200">${L('مستوى 4 (شديدة):', 'L4:')} <strong class="text-red-800">${lvlCounts[4]}</strong></span>
-              </div>
-              <p class="font-semibold">
-                ${teacherViolationsTotal === 0
-                  ? L(`✅ حالة الانضباط في فصول ${getAccountName(selTeacher)} مستقرة تماماً؛ لم تُسجَّل مخالفات في حصصه حتى الآن.`, `✅ Classroom discipline under ${getAccountName(selTeacher)} is calm with zero violations logged in their sessions so far.`)
-                  : L(`• أكثر مخالفة تكررت مع المعلم: ${topCode ? getViolationLabel(topCode[0]) + ' (' + topCode[1] + ' مرات)' : '—'}.`, `• Most frequent logged behavior: ${topCode ? getViolationLabel(topCode[0]) + ' (' + topCode[1] + 'x)' : '—'}.`)}
-                ${needsFollowUp.length ? `<br/>• ${L('طلاب يحتاجون متابعة تربوية مع المعلم:', 'Students needing pedagogical follow-up:')} <strong>${needsFollowUp.map(r => getStudentName(r.st) + ' (' + r.stTeacherViols + ')').join('، ')}</strong>.` : ''}
-                ${topStars.length ? `<br/>• ${L('الأكثر تميزاً في التحفيز الإيجابي:', 'Top positively reinforced students:')} <strong class="text-emerald-800">${topStars.map(r => getStudentName(r.st) + ' (+' + r.pos + ')').join('، ')}</strong>.` : ''}
-              </p>
-            </div>
-          </div>
-
-          <!-- Step 3: Teacher's Students Table (Read-Only) -->
-          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-sm font-black text-[#12264A]">👨‍🎓 ${L('بيانات طلاب المعلم', 'Teacher Students Roster')} (${students.length})</h3>
-              <span class="text-[11px] font-bold text-slate-500">${L('عرض مختصر لمتابعة القسم فقط', 'Read-only department summary')}</span>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-xs text-right">
-                <thead class="bg-slate-100 text-slate-600 font-extrabold border-b border-slate-200">
-                  <tr>
-                    <th class="py-2.5 px-3">${L('اسم الطالب', 'Student')}</th>
-                    <th class="py-2.5 px-3">${L('الفصل', 'Class')}</th>
-                    <th class="py-2.5 px-3 text-center">${L('الحضور اليوم', 'Today')}</th>
-                    <th class="py-2.5 px-3 text-center">${L('التحفيز الإيجابي', 'Positive Pts')}</th>
-                    <th class="py-2.5 px-3 text-center">${L('مخالفات مع المعلم', 'With Teacher')}</th>
-                    <th class="py-2.5 px-3 text-center">${L('الحالة المختصرة', 'Brief Status')}</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                  ${studentRows.map(r => {
-                    const stBadge = r.stTeacherViols === 0
-                      ? { cls: 'bg-emerald-100 text-emerald-800', lbl: L('منضبط', 'Disciplined') }
-                      : r.stTeacherViols <= 2
-                        ? { cls: 'bg-amber-100 text-amber-900', lbl: L('متابعة بسيطة', 'Monitor') }
-                        : { cls: 'bg-rose-100 text-rose-900', lbl: L('يحتاج دعم', 'Needs Support') };
-                    return `
-                      <tr class="hover:bg-slate-50">
-                        <td class="py-2.5 px-3 font-black text-slate-900">${getStudentName(r.st)}</td>
-                        <td class="py-2.5 px-3 font-bold text-indigo-700">${r.st.className}</td>
-                        <td class="py-2.5 px-3 text-center">
-                          <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${r.st.present !== false ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">
-                            ${r.st.present !== false ? L('حاضر', 'Present') : L('غائب', 'Absent')}
-                          </span>
-                        </td>
-                        <td class="py-2.5 px-3 text-center font-black text-emerald-700">+${r.pos}</td>
-                        <td class="py-2.5 px-3 text-center font-black ${r.stTeacherViols > 0 ? 'text-rose-700' : 'text-slate-400'}">
-                          ${r.stTeacherViols}${r.lastCode ? ` <span class="text-[10px] font-mono text-slate-500">[${r.lastCode}]</span>` : ''}
-                        </td>
-                        <td class="py-2.5 px-3 text-center">
-                          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black ${stBadge.cls}">${stBadge.lbl}</span>
-                        </td>
-                      </tr>
-                    `;
-                  }).join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      `;
     }
 
     function renderDeveloperView() {
@@ -10172,15 +9053,12 @@
                       <td class="py-2.5 px-3">
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${a.roleKey === 'superadmin' ? 'bg-amber-400 text-slate-950' : a.roleKey === 'discipline' ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700'}">${a.roleAr} (${a.roleKey})</span>
                       </td>
-                      <td class="py-2.5 px-3 font-mono text-[11px] text-slate-600" dir="ltr">${a.email}${a.phone ? `<div class="text-[10px] font-bold text-emerald-700 mt-0.5">📱 ${a.phone}</div>` : ''}</td>
+                      <td class="py-2.5 px-3 font-mono text-[11px] text-slate-600" dir="ltr">${a.email}</td>
                       <td class="py-2.5 px-3 font-mono font-black text-indigo-700" dir="ltr">${a.pass || '—'}</td>
                       <td class="py-2.5 px-3">
-                        <div class="flex flex-wrap items-center justify-center gap-1.5">
-                          <button type="button" onclick="devSendWhatsAppCreds('${a.id}')" title="إرسال بيانات الدخول عبر واتساب" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer">💬 واتساب</button>
-                          <button type="button" onclick="devCopyCredsMessage('${a.id}')" title="نسخ رسالة بيانات الدخول" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-bold cursor-pointer">📋 نسخ</button>
-                          <button type="button" onclick="devSendEmailCreds('${a.id}')" title="إرسال بيانات الدخول بالبريد الإلكتروني" class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 text-[11px] font-bold cursor-pointer">✉️ إيميل</button>
+                        <div class="flex items-center justify-center gap-1.5">
                           <button type="button" onclick="devQuickChangePassword('${a.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold cursor-pointer">🔑 كلمة المرور</button>
-                          ${a.id !== cur.id ? `<button type="button" onclick="devImpersonateAccount('${a.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold cursor-pointer">👁️ معاينة</button>` : '<span class="text-[10px] font-bold text-emerald-700 px-2">حسابك الحالي</span>'}
+                          ${a.id !== cur.id ? `<button type="button" onclick="devImpersonateAccount('${a.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold cursor-pointer">👁️ معاينة الواجهة</button>` : '<span class="text-[10px] font-bold text-emerald-700 px-2">حسابك الحالي</span>'}
                         </div>
                       </td>
                     </tr>
@@ -10218,12 +9096,10 @@
       renderDevImpersonationBanner();
     };
 
-    // Initialize v4 data & incoming QR pairing param immediately on startup
+    // Initialize v4 data immediately on startup
     ensureV4Data();
-    captureIncomingQrPairUrlParam();
     renderAuthLoginGate();
     discoverAndConnectFirebase();
-    setTimeout(() => { checkPendingSmartboardPairPrompt(); }, 500);
     setInterval(() => { pollCloudSync(false); }, 2500);
 
 </script>
