@@ -234,12 +234,7 @@
             
           </button>
         </div>
-      <div id="nav-right-actions" class="flex items-center gap-2 shrink-0">
-        <button onclick="openSosModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow ">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="siren" aria-hidden="true" class="lucide lucide-siren w-4 h-4"><path d="M7 18v-6a5 5 0 1 1 10 0v6"></path><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"></path><path d="M21 12h1"></path><path d="M18.5 4.5 18 5"></path><path d="M2 12h1"></path><path d="M12 2v1"></path><path d="m4.929 4.929.707.707"></path><path d="M12 12v6"></path></svg>
-          <span>طوارئ SOS</span>
-        </button>
-      </div>
+      <div id="nav-right-actions" class="flex items-center gap-2 shrink-0"></div>
       <button type="button" onclick="scrollNavTabs('left')" aria-label="تمرير لليسار" title="تمرير القنوات لليسار" class="shrink-0 w-8 h-8 rounded-xl bg-slate-100 hover:bg-[#12264A] hover:text-white text-[#12264A] border border-slate-200 flex items-center justify-center shadow-sm transition cursor-pointer">
         <i data-lucide="chevron-left" class="w-4 h-4"></i>
       </button>
@@ -493,6 +488,9 @@
 
   <!-- ==================== SMARTBOARD PRIVACY SHIELD BANNER ==================== -->
   <div id="smartboard-sos-banner" class="hidden fixed bottom-5 left-5 z-40 max-w-sm bg-slate-900/95 text-white border-r-4 border-emerald-500 rounded-2xl shadow-2xl p-4 flex items-center gap-3 animate-fade-up no-print"></div>
+
+  <!-- ==================== FULL-SCREEN ROLE LOGIN GATE ==================== -->
+  <div id="auth-login-gate" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto no-print"></div>
 
   <!-- ==================== MODALS & TOASTS ==================== -->
   <div id="modal-root" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print"></div>
@@ -1461,11 +1459,19 @@
           { nameAr: 'أ. محمود نبيل', nameEn: 'Mr. Mahmoud Nabil', subject: 'Math', className: 'G9B / G10A', disciplineRate: 78, loggingActivity: '92%' }
         ],
         accounts: [
-          { id: 'ACC-1', nameAr: 'أ. حسام حلمي', nameEn: 'Mr. Hossam Helmy', email: 'hossam@aels.edu.eg', pass: '123456', roleAr: 'معلم', roleEn: 'Teacher', isCoAdmin: false },
-          { id: 'ACC-2', nameAr: 'أ. طارق محمود', nameEn: 'Mr. Tarek Mahmoud', email: 'tarek@aels.edu.eg', pass: '123456', roleAr: 'مشرف دور', roleEn: 'Floor Supervisor', isCoAdmin: false },
-          { id: 'ACC-3', nameAr: 'أ. كريم حسن', nameEn: 'Mr. Karim Hassan', email: 'karim@aels.edu.eg', pass: '123456', roleAr: 'أخصائي', roleEn: 'Counselor', isCoAdmin: false },
-          { id: 'ACC-4', nameAr: 'أ. خالد منصور', nameEn: 'Mr. Khaled Mansour', email: 'khaled@aels.edu.eg', pass: '123456', roleAr: 'مسؤول الانضباط', roleEn: 'Discipline Officer', isCoAdmin: true },
-          { id: 'ACC-5', nameAr: 'أ. سارة علي', nameEn: 'Ms. Sara Ali', email: 'sara.admin@aels.edu.eg', pass: '123456', roleAr: 'مدير المدرسة', roleEn: 'Principal / Admin', isCoAdmin: true }
+          { id: 'ACC-P01', nameAr: 'أ. أحمد صبحي', nameEn: 'Mr. Ahmed Sobhy', email: 'ahmed.sobhy@aels.edu.eg', pass: '261001', roleKey: 'teacher', roleAr: 'معلم لغة عربية', roleEn: 'Arabic Teacher', isCoAdmin: false, phone: '', dept: 'اللغة العربية', jobTitle: 'معلم لغة عربية', floor: '', assignedClasses: '', bio: '' },
+          { id: 'ACC-P02', nameAr: 'أ. أحمد حامد', nameEn: 'Mr. Ahmed Hamed', email: 'ahmed.hamed@aels.edu.eg', pass: '261002', roleKey: 'teacher', roleAr: 'معلم ساينس (علوم)', roleEn: 'Science Teacher', isCoAdmin: false, phone: '', dept: 'العلوم (Science)', jobTitle: 'معلم ساينس (Science)', floor: '', assignedClasses: '', bio: '' },
+          { id: 'ACC-P03', nameAr: 'أ. نادر السيد', nameEn: 'Mr. Nader El-Sayed', email: 'nader.elsayed@aels.edu.eg', pass: '261003', roleKey: 'teacher', roleAr: 'معلم لغة إنجليزية', roleEn: 'English Teacher', isCoAdmin: false, phone: '', dept: 'اللغة الإنجليزية', jobTitle: 'معلم لغة إنجليزية (English)', floor: '', assignedClasses: '', bio: '' },
+          { id: 'ACC-P04', nameAr: 'أ. عاطف الطيب', nameEn: 'Mr. Atef El-Tayeb', email: 'atef.eltayeb@aels.edu.eg', pass: '261004', roleKey: 'supervisor', roleAr: 'مشرف دور', roleEn: 'Floor Supervisor', isCoAdmin: false, phone: '', dept: 'الإشراف اليومي', jobTitle: 'مشرف دور', floor: '', assignedClasses: '', bio: '' },
+          { id: 'ACC-P05', nameAr: 'د. أماني', nameEn: 'Dr. Amany', email: 'dr.amany@aels.edu.eg', pass: '261005', roleKey: 'clinic', roleAr: 'طبيبة العيادة', roleEn: 'Clinic Doctor', isCoAdmin: false, phone: '', dept: 'العيادة الطبية', jobTitle: 'طبيبة العيادة المدرسية', floor: 'العيادة الطبية', assignedClasses: 'جميع طلاب المدرسة', bio: '' },
+          { id: 'ACC-P06', nameAr: 'أ. إيفا هراس', nameEn: 'Ms. Eva Haras', email: 'eva.haras@aels.edu.eg', pass: '261006', roleKey: 'admin', roleAr: 'مدير مرحلة الهاي', roleEn: 'High School Principal', isCoAdmin: true, phone: '', dept: 'إدارة المرحلة الثانوية', jobTitle: 'مدير مرحلة الهاي', floor: 'مكتب الإدارة', assignedClasses: 'إشراف عام — مرحلة الهاي', bio: '' },
+          { id: 'ACC-P07', nameAr: 'أ. مها سيفين', nameEn: 'Ms. Maha Sefein', email: 'maha.sefein@aels.edu.eg', pass: '261007', roleKey: 'admin', roleAr: 'رئيس مجلس الإدارة', roleEn: 'Chairperson', isCoAdmin: true, phone: '', dept: 'الإدارة العليا', jobTitle: 'رئيس مجلس الإدارة', floor: 'مكتب الإدارة العليا', assignedClasses: 'الإشراف العام والتقارير التنفيذية', bio: '' },
+          { id: 'ACC-P08', nameAr: 'أ. محمد زايد', nameEn: 'Mr. Mohamed Zayed', email: 'mohamed.zayed@aels.edu.eg', pass: '261008', roleKey: 'discipline', roleAr: 'مسؤول الانضباط', roleEn: 'Discipline Officer', isCoAdmin: false, phone: '', dept: 'شؤون الانضباط المدرسي', jobTitle: 'مسؤول الانضباط المدرسي', floor: 'مكتب شؤون الانضباط', assignedClasses: 'متابعة جميع القنوات التشغيلية والانضباط', bio: '' },
+          { id: 'ACC-P09', nameAr: 'أ. آية أحمد', nameEn: 'Ms. Aya Ahmed', email: 'aya.ahmed@aels.edu.eg', pass: '261009', roleKey: 'specialist', roleAr: 'أخصائي اجتماعي', roleEn: 'Social Specialist', isCoAdmin: false, phone: '', dept: 'التربية الاجتماعية', jobTitle: 'أخصائي اجتماعي', floor: '', assignedClasses: 'متابعة الحالات الاجتماعية', bio: '' },
+          { id: 'ACC-P10', nameAr: 'أ. رشا حمدي', nameEn: 'Ms. Rasha Hamdy', email: 'rasha.hamdy@aels.edu.eg', pass: '261010', roleKey: 'specialist', roleAr: 'أخصائي نفسي', roleEn: 'Psychological Specialist', isCoAdmin: false, phone: '', dept: 'الإرشاد النفسي', jobTitle: 'أخصائي نفسي', floor: '', assignedClasses: 'متابعة الحالات النفسية والسلوكية', bio: '' },
+          { id: 'ACC-P11', nameAr: 'أ. رامي فوزي', nameEn: 'Mr. Ramy Fawzy', email: 'ramy.fawzy@aels.edu.eg', pass: '261011', roleKey: 'detention', roleAr: 'مسؤول غرفة الانضباط', roleEn: 'Detention Room Officer', isCoAdmin: false, phone: '', dept: 'غرفة الانضباط المدرسي', jobTitle: 'مسؤول غرفة الانضباط', floor: 'غرفة الانضباط', assignedClasses: 'متابعة الإحالات اليومية', bio: '' },
+          { id: 'ACC-P12', nameAr: 'أ. شيماء', nameEn: 'Ms. Shaimaa', email: 'shaimaa.pr@aels.edu.eg', pass: '261012', roleKey: 'pr', roleAr: 'مسؤول الاتصال PR', roleEn: 'PR Officer', isCoAdmin: false, phone: '', dept: 'العلاقات العامة PR', jobTitle: 'مسؤول الاتصال والعلاقات العامة (PR)', floor: '', assignedClasses: 'التواصل مع أولياء الأمور', bio: '' },
+          { id: 'ACC-P00', nameAr: 'أ. حسام حلمي', nameEn: 'Mr. Hossam Helmy', email: 'hossam@aels.edu.eg', pass: '261000', roleKey: 'superadmin', roleAr: 'المطور / السوبر أدمن', roleEn: 'Developer / Super Admin', isCoAdmin: true, phone: '', dept: 'تطوير وإدارة المنظومة', jobTitle: 'مطور المنظومة والسوبر أدمن', floor: 'الإدارة التقنية', assignedClasses: 'صلاحية كاملة + قناة المطور', bio: '' }
         ]
       };
     }
@@ -1487,11 +1493,20 @@
             smartboard: Object.assign(def.smartboard, parsed.smartboard || {}, { lastActivityAt: Date.now(), qrExpiresAt: Date.now() + 60000 })
           });
         }
+        const emb = document.getElementById('akhnaton-embedded-backup');
+        if (emb && emb.textContent && emb.textContent.trim()) {
+          const parsedEmb = JSON.parse(emb.textContent);
+          const def = getDefaultState();
+          return Object.assign(def, parsedEmb, {
+            smartboard: Object.assign(def.smartboard, parsedEmb.smartboard || {}, { lastActivityAt: Date.now(), qrExpiresAt: Date.now() + 60000 })
+          });
+        }
       } catch (e) {}
       return getDefaultState();
     }
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (typeof scheduleCloudPush === 'function') scheduleCloudPush();
     }
 
     // =========================================================================
@@ -1906,10 +1921,11 @@
         </span>
       `;
 
-      const navTabs = [
+      const allNavTabs = [
         { id: 'home', label: t('tabHome'), icon: 'layout-dashboard' },
         { id: 'teacher', label: t('tabTeacher'), icon: 'graduation-cap' },
         { id: 'supervisor', label: t('tabSupervisor'), icon: 'radio' },
+        { id: 'clinic', label: state.lang === 'ar' ? 'العيادة الطبية' : 'School Clinic', icon: 'stethoscope' },
         { id: 'specialist', label: t('tabSpecialist'), icon: 'heart-handshake' },
         { id: 'admin', label: t('tabAdmin'), icon: 'shield-check' },
         { id: 'pr', label: state.lang === 'ar' ? 'الاتصال PR' : 'PR & Parents', icon: 'phone-call' },
@@ -1917,29 +1933,58 @@
         { id: 'mun', label: state.lang === 'ar' ? 'الأنشطة والرحلات' : 'Activities & Trips', icon: 'globe' },
         { id: 'comms', label: state.lang === 'ar' ? 'قناة التواصل' : 'Comms Hub', icon: 'messages-square' },
         { id: 'analytics', label: state.lang === 'ar' ? 'التحليلات والتقارير' : 'Analytics & Reports', icon: 'bar-chart-3' },
-        { id: 'superadmin', label: state.lang === 'ar' ? 'الإدارة المركزية والإعدادات' : 'Admin & Settings', icon: 'settings' }
+        { id: 'superadmin', label: state.lang === 'ar' ? 'الإدارة المركزية والإعدادات' : 'Admin & Settings', icon: 'settings' },
+        { id: 'developer', label: state.lang === 'ar' ? 'قناة المطور' : 'Developer Console', icon: 'terminal' },
+        { id: 'profile', label: state.lang === 'ar' ? 'ملفي الشخصي' : 'My Profile', icon: 'user-circle' }
       ];
+
+      const curAcc = getCurrentAccount();
+      const allowedTabs = getAllowedTabsForCurrentUser();
+      const navTabs = allNavTabs.filter(tb => allowedTabs.includes(tb.id));
+      const clinicActiveCount = (state.v4 && state.v4.activePasses ? state.v4.activePasses.filter(p => p.type === 'doctor' && p.status === 'out').length : 0);
 
       const navTabsEl = document.getElementById('main-nav-tabs');
       const prevNavScroll = navTabsEl ? navTabsEl.scrollLeft : 0;
       navTabsEl.innerHTML = navTabs.map(tb => {
         const active = state.activeTab === tb.id;
         const locked = isTabLocked(tb.id);
+        const clinicBadge = (tb.id === 'clinic' && clinicActiveCount > 0)
+          ? `<span class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[9px] font-black animate-pulse">${clinicActiveCount}</span>` : '';
         return `
           <button onclick="switchTab('${tb.id}')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold whitespace-nowrap transition ${active ? 'bg-[#12264A] text-white shadow' : 'text-slate-600 hover:bg-slate-100'}">
             <i data-lucide="${tb.icon}" class="w-4 h-4 shrink-0"></i>
             <span>${tb.label}</span>
+            ${clinicBadge}
             ${locked ? '<i data-lucide="lock" class="w-3 h-3 text-rose-500"></i>' : ''}
           </button>
         `;
       }).join('');
       if (navTabsEl) navTabsEl.scrollLeft = prevNavScroll;
 
+      const canUseSos = !curAcc || ['teacher', 'supervisor', 'specialist', 'admin', 'discipline', 'superadmin'].includes(curAcc.roleKey);
+      const userAvatar = curAcc ? getAccountAvatar(curAcc) : '';
       document.getElementById('nav-right-actions').innerHTML = `
-        <button onclick="openSosModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow ${state.activeEmergency ? 'sos-pulse' : ''}">
-          <i data-lucide="siren" class="w-4 h-4"></i>
-          <span>${t('sosPill')}</span>
-        </button>
+        <div class="flex items-center gap-1.5">
+          ${curAcc ? `
+            <button onclick="switchTab('profile')" title="${L('فتح ملفي الشخصي وتعديل بياناتي وصورتي', 'Open My Live Profile')}" class="flex items-center gap-2 px-2 py-1 rounded-xl border ${state.activeTab === 'profile' ? 'bg-indigo-50 border-indigo-400' : 'bg-slate-50 hover:bg-slate-100 border-slate-200'} transition cursor-pointer">
+              <img src="${userAvatar}" alt="${getAccountName(curAcc)}" class="w-7 h-7 rounded-full object-cover border border-slate-300 shrink-0" />
+              <div class="hidden sm:block text-right leading-tight max-w-[130px] truncate">
+                <div class="text-[11px] font-black text-slate-900 truncate">${getAccountName(curAcc)}</div>
+                <div class="text-[9px] font-bold text-indigo-700 truncate">${state.lang === 'ar' ? curAcc.roleAr : curAcc.roleEn}</div>
+              </div>
+            </button>
+            <button onclick="logoutCurrentUser()" title="${L('تسجيل الخروج / تبديل الحساب', 'Switch Account / Logout')}" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-extrabold shadow-sm transition cursor-pointer">
+              <i data-lucide="log-out" class="w-3.5 h-3.5 text-amber-300"></i>
+              <span class="hidden md:inline">${L('تبديل الحساب', 'Switch')}</span>
+            </button>
+          ` : `
+            <button onclick="openAuthLoginGate()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#12264A] hover:bg-indigo-900 text-white text-xs font-extrabold shadow">
+              <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+              <span>${L('تسجيل الدخول', 'Sign In')}</span>
+            </button>
+          `}
+
+        </div>
       `;
     }
 
@@ -3285,11 +3330,15 @@
           <input id="na-job" type="text" placeholder="${L('المسمى الوظيفي (مثال: معلم رياضيات)', 'Job Title (e.g., Math Teacher)')}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold" />
           <input id="na-dept" type="text" placeholder="${L('القسم / المادة (مثال: الرياضيات)', 'Department / Subject')}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold" />
           <select id="na-role" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold">
-            <option value="Teacher">${L('معلم', 'Teacher')}</option>
-            <option value="Floor Supervisor">${L('مشرف دور', 'Floor Supervisor')}</option>
-            <option value="Counselor">${L('أخصائي', 'Counselor')}</option>
-            <option value="PR Officer">${L('قسم الاتصال PR', 'PR Officer')}</option>
-            <option value="Detention Room Officer">${L('مسؤول غرفة الانضباط', 'Detention Room Officer')}</option>
+            <option value="teacher">${L('معلم (واجهة المعلم فقط)', 'Teacher')}</option>
+            <option value="supervisor">${L('مشرف دور (واجهة المشرف فقط)', 'Floor Supervisor')}</option>
+            <option value="clinic">${L('طبيب العيادة (واجهة العيادة فقط)', 'Clinic Doctor')}</option>
+            <option value="specialist">${L('أخصائي اجتماعي/نفسي', 'Counselor')}</option>
+            <option value="pr">${L('قسم الاتصال PR', 'PR Officer')}</option>
+            <option value="detention">${L('مسؤول غرفة الانضباط', 'Detention Room Officer')}</option>
+            <option value="mun">${L('الأنشطة والرحلات / M.U.N', 'Activities & M.U.N')}</option>
+            <option value="admin">${L('إدارة المدرسة (صلاحية متابعة شاملة)', 'School Admin')}</option>
+            <option value="superadmin">${L('مسؤول الانضباط / سوبر أدمن', 'Super Admin')}</option>
           </select>
           <div class="flex items-center gap-3 pt-1">
             <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-xl text-xs font-bold">
@@ -3312,13 +3361,24 @@
       const phone = document.getElementById('na-phone')?.value.trim() || '01000000000';
       const jobTitle = document.getElementById('na-job')?.value.trim();
       const dept = document.getElementById('na-dept')?.value.trim() || 'هيئة التدريس';
-      const roleEn = document.getElementById('na-role').value;
+      const roleKey = document.getElementById('na-role').value;
       if (!nameAr || !email) { showToast(L('يرجى إدخال الاسم والبريد الإلكتروني', 'Please enter name and email'), 'error'); return; }
-      const roleArMap = { 'Teacher': 'معلم', 'Floor Supervisor': 'مشرف دور', 'Counselor': 'أخصائي', 'PR Officer': 'مسؤول اتصال PR', 'Detention Room Officer': 'مسؤول غرفة الانضباط' };
-      const roleAr = roleArMap[roleEn] || roleEn;
+      const roleMeta = {
+        teacher: { ar: 'معلم', en: 'Teacher', co: false },
+        supervisor: { ar: 'مشرف دور', en: 'Floor Supervisor', co: false },
+        clinic: { ar: 'طبيب العيادة', en: 'Clinic Doctor', co: false },
+        specialist: { ar: 'أخصائي', en: 'Counselor', co: false },
+        pr: { ar: 'قسم الاتصال PR', en: 'PR Officer', co: false },
+        detention: { ar: 'غرفة الانضباط', en: 'Detention Room Officer', co: false },
+        mun: { ar: 'الأنشطة والرحلات', en: 'Activities & M.U.N', co: false },
+        admin: { ar: 'إدارة المدرسة', en: 'School Admin', co: true },
+        superadmin: { ar: 'مسؤول الانضباط (سوبر أدمن)', en: 'Super Admin', co: true }
+      };
+      const rm = roleMeta[roleKey] || roleMeta.teacher;
       state.accounts.unshift({
         id: 'ACC-' + Date.now(), nameAr, nameEn: nameEn || nameAr, email, pass: '123456',
-        roleAr, roleEn, isCoAdmin: false, phone, dept, jobTitle: jobTitle || roleAr, active: true,
+        roleKey, roleAr: rm.ar, roleEn: rm.en, isCoAdmin: rm.co, phone, dept, jobTitle: jobTitle || rm.ar,
+        floor: '', assignedClasses: '', bio: '', active: true,
         photo: pendingNewAccPhoto || getAvatarSvg(nameAr, '#0f766e')
       });
       pendingNewAccPhoto = '';
@@ -3908,17 +3968,22 @@
     // =========================================================================
     function toggleLanguage() { state.lang = state.lang === 'ar' ? 'en' : 'ar'; saveState(); renderAll(); }
     function switchTab(id) {
+      let target = id;
       if (id === 'reports') {
         ensureV3Data();
         state.v3.analyticsSubTab = 'print_reports';
-        state.activeTab = 'analytics';
+        target = 'analytics';
       } else if (id === 'accounts') {
         ensureV4Data();
         state.v4.superAdminSubTab = 'general_settings';
-        state.activeTab = 'superadmin';
-      } else {
-        state.activeTab = id;
+        target = 'superadmin';
       }
+      const allowed = getAllowedTabsForCurrentUser();
+      if (target !== 'guide' && !allowed.includes(target)) {
+        showToast(L('🔒 هذه الواجهة غير متاحة لدورك الوظيفي الحالي.', '🔒 This view is restricted to another role.'), 'warning');
+        target = allowed[0] || 'profile';
+      }
+      state.activeTab = target;
       saveState();
       renderAll();
     }
@@ -3941,12 +4006,18 @@
     }
 
     function renderAll() {
+      ensureV4Data();
+      const allowed = getAllowedTabsForCurrentUser();
+      if (state.v4.authAccountId && state.activeTab !== 'guide' && !allowed.includes(state.activeTab)) {
+        state.activeTab = allowed[0] || 'profile';
+      }
       renderChrome();
       const main = document.getElementById('app-main');
       if (isTabLocked(state.activeTab)) main.innerHTML = renderLockScreen();
       else if (state.activeTab === 'home') main.innerHTML = renderHomeView();
       else if (state.activeTab === 'teacher') main.innerHTML = renderTeacherView();
       else if (state.activeTab === 'supervisor') main.innerHTML = renderSupervisorView();
+      else if (state.activeTab === 'clinic') main.innerHTML = renderClinicView();
       else if (state.activeTab === 'specialist') main.innerHTML = renderSpecialistView();
       else if (state.activeTab === 'admin') main.innerHTML = renderAdminView();
       else if (state.activeTab === 'pr') main.innerHTML = renderPrView();
@@ -3954,11 +4025,14 @@
       else if (state.activeTab === 'detention') main.innerHTML = renderDetentionOnlyView();
       else if (state.activeTab === 'comms') main.innerHTML = renderUnifiedCommsView();
       else if (state.activeTab === 'superadmin') main.innerHTML = renderSuperAdminView();
+      else if (state.activeTab === 'developer') main.innerHTML = renderDeveloperView();
       else if (state.activeTab === 'analytics') main.innerHTML = renderAnalyticsFormsView();
       else if (state.activeTab === 'reports') main.innerHTML = renderReportsView();
       else if (state.activeTab === 'accounts') main.innerHTML = renderAccountsView();
+      else if (state.activeTab === 'profile') main.innerHTML = renderMyProfileView();
       else if (state.activeTab === 'guide') main.innerHTML = renderGuideView();
       renderOverlays();
+      renderAuthLoginGate();
       lucide.createIcons();
     }
 
@@ -6303,29 +6377,42 @@
         document.body.appendChild(host);
       }
       ensureV4Data();
-      const show = state.activeTab === 'teacher' && !isTabLocked('teacher') && !(state.deviceMode === 'smartboard' && !state.smartboard.unlocked);
-      if (!show) { host.innerHTML = ''; return; }
+      const curAcc = (typeof getCurrentAccount === 'function') ? getCurrentAccount() : null;
+      const canUseSos = !!curAcc && ['teacher', 'supervisor', 'specialist', 'admin', 'discipline', 'superadmin'].includes(curAcc.roleKey);
+      const showTeacherFabs = !!curAcc && state.activeTab === 'teacher' && !isTabLocked('teacher') && !(state.deviceMode === 'smartboard' && !state.smartboard.unlocked);
+      if (!showTeacherFabs && !canUseSos) { host.innerHTML = ''; return; }
 
       const activeOut = state.v4.activePasses.filter(p => p.status === 'out');
       const per = getCurrentPeriodInfo();
-      const drawerOpen = Boolean(state.v4.passesDrawerOpen);
+      const drawerOpen = showTeacherFabs && Boolean(state.v4.passesDrawerOpen);
 
       host.innerHTML = `
-        <div class="fixed left-4 bottom-5 z-40 flex flex-col items-stretch gap-2.5">
-          <button type="button" onclick="openQuickViolationPickerModal()" class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-rose-700 hover:bg-rose-800 text-white shadow-2xl border-2 border-rose-300 transition">
-            <span class="flex items-center gap-2">
-              <span class="text-base">⚠️</span>
-              <span class="text-xs font-extrabold">${L('تسجيل مخالفة', 'Log Violation')}</span>
-            </span>
-            <span class="min-w-[22px] h-[22px] px-1.5 rounded-full bg-white/20 text-white text-[11px] font-black flex items-center justify-center">+</span>
-          </button>
-          <button type="button" onclick="togglePassesDrawer()" class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-[#12264A] hover:bg-[#1e3a8a] text-white shadow-2xl border-2 border-amber-400 transition">
-            <span class="flex items-center gap-2">
-              <span class="text-base">🚪</span>
-              <span class="text-xs font-extrabold">${L('أذونات الطلاب', 'Student Passes')}</span>
-            </span>
-            <span id="v4-floating-out-badge" class="min-w-[22px] h-[22px] px-1.5 rounded-full ${activeOut.length > 0 ? 'bg-rose-600 animate-pulse' : 'bg-emerald-500'} text-white text-[11px] font-black flex items-center justify-center">${activeOut.length}</span>
-          </button>
+        <div class="fixed left-4 bottom-14 z-40 flex flex-col items-stretch gap-2.5">
+          ${canUseSos ? `
+            <button type="button" onclick="openSosModal()" class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-red-600 hover:bg-red-700 text-white shadow-2xl border-2 border-amber-300 transition cursor-pointer ${state.activeEmergency ? 'sos-pulse' : ''}">
+              <span class="flex items-center gap-2">
+                <span class="text-base">🚨</span>
+                <span class="text-xs font-black">${t('sosPill')}</span>
+              </span>
+              <span class="min-w-[22px] h-[22px] px-1.5 rounded-full bg-white/20 text-white text-[10px] font-black flex items-center justify-center">SOS</span>
+            </button>
+          ` : ''}
+          ${showTeacherFabs ? `
+            <button type="button" onclick="openQuickViolationPickerModal()" class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-rose-700 hover:bg-rose-800 text-white shadow-2xl border-2 border-rose-300 transition cursor-pointer">
+              <span class="flex items-center gap-2">
+                <span class="text-base">⚠️</span>
+                <span class="text-xs font-extrabold">${L('تسجيل مخالفة', 'Log Violation')}</span>
+              </span>
+              <span class="min-w-[22px] h-[22px] px-1.5 rounded-full bg-white/20 text-white text-[11px] font-black flex items-center justify-center">+</span>
+            </button>
+            <button type="button" onclick="togglePassesDrawer()" class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-[#12264A] hover:bg-[#1e3a8a] text-white shadow-2xl border-2 border-amber-400 transition cursor-pointer">
+              <span class="flex items-center gap-2">
+                <span class="text-base">🚪</span>
+                <span class="text-xs font-extrabold">${L('أذونات الطلاب', 'Student Passes')}</span>
+              </span>
+              <span id="v4-floating-out-badge" class="min-w-[22px] h-[22px] px-1.5 rounded-full ${activeOut.length > 0 ? 'bg-rose-600 animate-pulse' : 'bg-emerald-500'} text-white text-[11px] font-black flex items-center justify-center">${activeOut.length}</span>
+            </button>
+          ` : ''}
         </div>
 
         ${drawerOpen ? `
@@ -6381,23 +6468,38 @@
                 </h4>
                 ${activeOut.length === 0 ? `<p class="text-xs text-slate-400 font-bold text-center py-4 bg-slate-50 rounded-xl">لا يوجد طلاب خارج الفصل حالياً.</p>` : activeOut.map(p => {
                   const st = getStudent(p.studentId);
-                  const mm = String(Math.floor(p.remainingSec / 60)).padStart(2, '0');
-                  const ss = String(p.remainingSec % 60).padStart(2, '0');
+                  const isDoc = p.type === 'doctor';
+                  const secVal = isDoc
+                    ? (p.clinicStage === 'in_clinic' ? (p.medicalElapsedSec || 0) : p.clinicStage === 'returning_to_class' ? (p.returnSec || 0) : (p.transitSec || 0))
+                    : (p.remainingSec || 0);
+                  const mm = String(Math.floor(secVal / 60)).padStart(2, '0');
+                  const ss = String(secVal % 60).padStart(2, '0');
+                  const stageBadge = !isDoc ? '' : p.clinicStage === 'in_clinic'
+                    ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-black">🏥 داخل العيادة (معفى من [1.11])</span>'
+                    : p.clinicStage === 'returning_to_class'
+                      ? `<span class="px-1.5 py-0.5 rounded ${p.returnAlerted ? 'bg-rose-600 text-white animate-pulse' : 'bg-sky-100 text-sky-800'} text-[9px] font-black">${p.returnAlerted ? '🚨 تأخر في طريق العودة!' : '🔙 غادر العيادة وفي طريق العودة'}</span>`
+                      : `<span class="px-1.5 py-0.5 rounded ${p.hallwayAlerted ? 'bg-rose-600 text-white animate-pulse' : 'bg-amber-100 text-amber-900'} text-[9px] font-black">${p.hallwayAlerted ? '🚨 تأخر في الممر (> دقيقتين)!' : '🚶 في الطريق للعيادة (مهلة 2د)'}</span>`;
+                  const timerClass = isDoc && p.clinicStage === 'in_clinic'
+                    ? 'bg-emerald-600 text-white'
+                    : (p.hallwayAlerted || p.returnAlerted || (!isDoc && secVal <= 60))
+                      ? 'bg-rose-600 text-white'
+                      : 'bg-[#12264A] text-amber-300';
                   return `
-                    <div class="p-3 rounded-xl border-2 ${p.remainingSec <= 60 ? 'border-rose-500 bg-rose-50' : 'border-indigo-200 bg-indigo-50/40'} space-y-2">
+                    <div class="p-3 rounded-xl border-2 ${(p.hallwayAlerted || p.returnAlerted || (!isDoc && secVal <= 60)) ? 'border-rose-500 bg-rose-50' : (isDoc && p.clinicStage === 'in_clinic') ? 'border-emerald-400 bg-emerald-50/60' : 'border-indigo-200 bg-indigo-50/40'} space-y-2">
                       <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
                           <img src="${st ? st.photo : ''}" class="w-8 h-8 rounded-full object-cover border border-slate-300">
                           <div>
                             <div class="text-xs font-extrabold text-slate-900">${st ? st.nameAr : p.studentId} ${p.isSpecial ? '<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[9px]">حالة خاصة</span>' : ''}</div>
                             <div class="text-[10px] font-bold text-slate-600">${p.label} • خرج ${p.startTime}</div>
+                            ${stageBadge ? `<div class="mt-0.5">${stageBadge}</div>` : ''}
                           </div>
                         </div>
-                        <span id="pass-timer-${p.id}" class="font-mono text-sm font-black px-2 py-0.5 rounded-lg ${p.remainingSec <= 60 ? 'bg-rose-600 text-white' : 'bg-[#12264A] text-amber-300'}">${mm}:${ss}</span>
+                        <span id="pass-timer-${p.id}" class="font-mono text-sm font-black px-2 py-0.5 rounded-lg ${timerClass}">${mm}:${ss}</span>
                       </div>
                       <div class="flex gap-1.5">
                         <button onclick="confirmStudentReturn('${p.id}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 rounded-lg text-[11px] font-extrabold">✅ تأكيد العودة للفصل</button>
-                        <button onclick="fastForwardPassTimeout('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-200 hover:bg-amber-300 text-amber-950 text-[10px] font-black" title="محاكاة انتهاء الـ 10 دقائق خلال 5 ثوانٍ">⚡ محاكاة انتهاء 10د في 5ث</button>
+                        ${(!isDoc || p.clinicStage !== 'in_clinic') ? `<button onclick="fastForwardPassTimeout('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-200 hover:bg-amber-300 text-amber-950 text-[10px] font-black" title="محاكاة انتهاء المهلة خلال 5 ثوانٍ">⚡ محاكاة (5ث)</button>` : ''}
                       </div>
                     </div>
                   `;
@@ -6436,6 +6538,20 @@
             <h3 class="text-sm font-extrabold text-[#12264A]">${title}</h3>
             <button onclick="closeModal()" class="p-1 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
           </div>
+          ${passType === 'doctor' && state.v4.clinicBusy ? `
+            <div class="p-3 rounded-xl bg-rose-50 border-2 border-rose-400 text-xs font-extrabold text-rose-900 flex items-start gap-2 animate-pulse">
+              <span class="text-base">🚨</span>
+              <div>
+                <div>تنبيه مباشر من د. العيادة: العيادة مشغولة حالياً!</div>
+                <div class="text-[11px] font-bold text-rose-700 mt-0.5">يوجد حالياً ${state.v4.activePasses.filter(p => p.type === 'doctor' && p.clinicStage === 'in_clinic').length} طالب داخل العيادة — يُرجى الانتظار لحين خروج طالب (إلا في الحالات الطارئة).</div>
+              </div>
+            </div>
+          ` : ''}
+          ${passType === 'doctor' ? `
+            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-900">
+              🏥 مسار العيادة الذكي (3 مراحل): إشعار مزدوج فوري لـ <strong>مشرف الدور + طبيبة العيادة</strong> • مهلة دقيقتين للوصول في الممر (تنبيه تأخر تلقائي عند التجاوز) • <strong>وقت الكشف داخل العيادة معفى 100% من مخالفة [1.11]</strong>.
+            </div>
+          ` : ''}
           ${(passType === 'bathroom' || passType === 'doctor') ? `
             <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-[11px] font-bold text-indigo-900">
               ⚖️ قاعدة الخانتين: الخانة (1) لطالب عادي أو حالة خاصة • الخانة (2) محجوزة للحالات الخاصة والضرورة فقط. (طالب عادي = مرة واحدة/حصة، حالة خاصة = غير محدود).
@@ -6494,6 +6610,7 @@
         if (cb) label = cb.label;
       }
 
+      const issuer = getCurrentAccount();
       const passObj = {
         id: 'PASS-' + Date.now(),
         studentId: st.id,
@@ -6503,7 +6620,17 @@
         period: per.code,
         startTime: getNowTime(),
         remainingSec: durationSec || 600,
-        status: 'out'
+        status: 'out',
+        issuedBy: issuer ? issuer.nameAr : 'المعلم',
+        clinicStage: passType === 'doctor' ? 'transit_to_clinic' : null,
+        transitSec: passType === 'doctor' ? 120 : 0,
+        medicalElapsedSec: 0,
+        returnSec: passType === 'doctor' ? 120 : 0,
+        hallwayAlerted: false,
+        returnAlerted: false,
+        clinicArrivedAt: null,
+        clinicDepartedAt: null,
+        clinicNote: ''
       };
       state.v4.activePasses.push(passObj);
       state.v4.exitHistory.unshift({
@@ -6517,10 +6644,23 @@
         status: 'out',
         date: getTodayISO()
       });
+      if (passType === 'doctor') {
+        ensureV3Data();
+        state.v3.supervisorFeed.unshift({
+          id: 'SUP-CL-' + Date.now(),
+          studentId: st.id,
+          type: 'info',
+          time: getNowTime(),
+          msg: `🏥 إشعار عيادة مزدوج: خرج الطالب (${st.nameAr} - ${st.className}) من حصة ${passObj.issuedBy} في طريقه للعيادة الطبية (مهلة الممر: دقيقتان).`,
+          replies: []
+        });
+      }
       state.v4.passesDrawerOpen = true;
       saveState();
       closeModal();
-      showToast(`✅ تم إصدار ${label} للطالب ${st.nameAr} (العداد: ${Math.round(passObj.remainingSec/60)} دقائق).`, 'success');
+      showToast(passType === 'doctor'
+        ? `🏥 تم إصدار إذن العيادة للطالب ${st.nameAr} وإرسال إشعار مزدوج لـ (مشرف الدور + طبيبة العيادة). مهلة الوصول: دقيقتان.`
+        : `✅ تم إصدار ${label} للطالب ${st.nameAr} (العداد: ${Math.round(passObj.remainingSec/60)} دقائق).`, 'success');
       renderAll();
     }
 
@@ -6585,10 +6725,24 @@
       ensureV4Data();
       const p = state.v4.activePasses.find(x => x.id === passId);
       if (!p) return;
-      p.remainingSec = 5;
-      showToast('⚡ تم تسريع العداد للمحاكاة — سينتهي الإذن خلال 5 ثوانٍ!', 'info');
+      if (p.type === 'doctor') {
+        if (p.clinicStage === 'transit_to_clinic') {
+          p.transitSec = 5;
+          p.hallwayAlerted = false;
+          showToast('⚡ محاكاة مهلة الممر للعيادة — سيعمل الإنذار خلال 5 ثوانٍ!', 'info');
+        } else if (p.clinicStage === 'returning_to_class') {
+          p.returnSec = 5;
+          p.returnAlerted = false;
+          showToast('⚡ محاكاة مهلة العودة من العيادة — سيعمل التنبيه خلال 5 ثوانٍ!', 'info');
+        }
+      } else {
+        p.remainingSec = 5;
+        showToast('⚡ تم تسريع العداد للمحاكاة — سينتهي الإذن خلال 5 ثوانٍ!', 'info');
+      }
       const el = document.getElementById(`pass-timer-${p.id}`);
       if (el) el.textContent = '00:05';
+      const cel = document.getElementById(`clinic-timer-${p.id}`);
+      if (cel) cel.textContent = '00:05';
     }
 
     function tickActiveExitPasses() {
@@ -6597,6 +6751,61 @@
       for (let i = state.v4.activePasses.length - 1; i >= 0; i--) {
         const p = state.v4.activePasses[i];
         if (p.status !== 'out') continue;
+
+        if (p.type === 'doctor') {
+          const st = getStudent(p.studentId);
+          if (p.clinicStage === 'in_clinic') {
+            p.medicalElapsedSec = (p.medicalElapsedSec || 0) + 1;
+            const mm = String(Math.floor(p.medicalElapsedSec / 60)).padStart(2, '0');
+            const ss = String(p.medicalElapsedSec % 60).padStart(2, '0');
+            const el = document.getElementById(`pass-timer-${p.id}`);
+            if (el) el.textContent = `${mm}:${ss}`;
+            const cel = document.getElementById(`clinic-timer-${p.id}`);
+            if (cel) cel.textContent = `${mm}:${ss}`;
+            continue;
+          } else if (p.clinicStage === 'returning_to_class') {
+            p.returnSec = Math.max(0, (p.returnSec || 0) - 1);
+            const mm = String(Math.floor(p.returnSec / 60)).padStart(2, '0');
+            const ss = String(p.returnSec % 60).padStart(2, '0');
+            const el = document.getElementById(`pass-timer-${p.id}`);
+            if (el) el.textContent = `${mm}:${ss}`;
+            const cel = document.getElementById(`clinic-timer-${p.id}`);
+            if (cel) cel.textContent = `${mm}:${ss}`;
+            if (p.returnSec === 0 && !p.returnAlerted) {
+              p.returnAlerted = true;
+              const msg = `🚨 إنذار تأخر في طريق العودة: الطالب (${st ? st.nameAr : p.studentId}) غادر العيادة ولم يصل للفصل خلال دقيقتين — يرجى المتابعة في الممر (مس إيفا / مشرف الدور / المعلم).`;
+              ensureV3Data();
+              state.v3.supervisorFeed.unshift({ id: 'SUP-CL-RET-' + Date.now(), studentId: p.studentId, type: 'ban', time: getNowTime(), msg, replies: [] });
+              if (st) pushTeacherNotification('timeout', `🚨 تأخر عودة ${st.nameAr} من العيادة`, msg);
+              playAttendanceChime();
+              showToast(msg, 'error');
+              changed = true;
+            }
+            continue;
+          } else {
+            // Stage 1: transit_to_clinic (2-minute hallway timer)
+            p.transitSec = Math.max(0, (p.transitSec || 0) - 1);
+            const mm = String(Math.floor(p.transitSec / 60)).padStart(2, '0');
+            const ss = String(p.transitSec % 60).padStart(2, '0');
+            const el = document.getElementById(`pass-timer-${p.id}`);
+            if (el) el.textContent = `${mm}:${ss}`;
+            const cel = document.getElementById(`clinic-timer-${p.id}`);
+            if (cel) cel.textContent = `${mm}:${ss}`;
+            if (p.transitSec === 0 && !p.hallwayAlerted) {
+              p.hallwayAlerted = true;
+              const msg = `🚨 إنذار تأخر في الممر: الطالب (${st ? st.nameAr : p.studentId}) خرج للعيادة ولم يؤكد وصوله خلال دقيقتين — تم تنبيه المعلم ومشرف الدور والإدارة (مس إيفا / مس مها).`;
+              ensureV3Data();
+              state.v3.supervisorFeed.unshift({ id: 'SUP-CL-HW-' + Date.now(), studentId: p.studentId, type: 'ban', time: getNowTime(), msg, replies: [] });
+              if (st) pushTeacherNotification('timeout', `🚨 تأخر ${st.nameAr} في الممر قبل العيادة`, msg);
+              playAttendanceChime();
+              showToast(msg, 'error');
+              changed = true;
+            }
+            continue;
+          }
+        }
+
+        // Non-clinic passes (bathroom, phone_box, custom)
         p.remainingSec = Math.max(0, (p.remainingSec || 0) - 1);
         const el = document.getElementById(`pass-timer-${p.id}`);
         if (el) {
@@ -6605,20 +6814,16 @@
           el.textContent = `${mm}:${ss}`;
         }
         if (p.remainingSec === 0) {
-          // Auto-execute all 4 timeout actions
           const st = getStudent(p.studentId);
           const mins = Math.round((state.v4.exitDurationSec || 600) / 60);
-          const destAr = p.type === 'doctor' ? 'الدكتور/العيادة' : p.type === 'bathroom' ? 'الحمام' : p.label;
-          // 1. Mark late & remove from active slot (4. Free slot automatically)
+          const destAr = p.type === 'bathroom' ? 'الحمام' : p.label;
           state.v4.activePasses.splice(i, 1);
           const hist = state.v4.exitHistory.find(h => h.studentId === p.studentId && h.status === 'out');
           if (hist) { hist.status = 'timed_out'; hist.endTime = getNowTime(); }
-          // 2. Send instant alert to Floor Supervisor
           const supMsg = `الطالب (${st ? st.nameAr : p.studentId}) خرج إلى ${destAr} ولم يَعُد بعد مرور ${mins} دقائق — يرجى إعادته للفصل`;
           state.v3.supervisorFeed.unshift({
             id: 'SUP-TO-' + Date.now(), studentId: p.studentId, type: 'ban', time: getNowTime(), msg: `🚨 ${supMsg}`, replies: []
           });
-          // 3. Auto-log Level 1 violation on 5-step Decree 150 ladder
           if (st) {
             const step = autoLogLevel1Violation(st, '1.11', `تأخير عن العودة من ${destAr} بعد مرور ${mins} دقائق (رصد آلي)`);
             pushTeacherNotification('timeout', `🚨 انتهاء مهلة إذن ${st.nameAr}`, `${supMsg}. تم تسجيل مخالفة [1.11] (خطوة ${step}/5) وتحرير الخانة تلقائياً.`);
@@ -7495,8 +7700,1407 @@
       el.scrollBy({ left: direction === 'right' ? step : -step, behavior: 'smooth' });
     }
 
+
+    // =========================================================================
+    // 25. STRICT ROLE-BASED ACCOUNTS, LIVE PERSONAL PROFILE & CLINIC MODULE (v4.2)
+    // =========================================================================
+    const ROLE_ALLOWED_TABS = {
+      teacher: ['teacher', 'profile'],
+      supervisor: ['supervisor', 'profile'],
+      clinic: ['clinic', 'profile'],
+      specialist: ['specialist', 'comms', 'profile'],
+      pr: ['pr', 'comms', 'profile'],
+      detention: ['detention', 'profile'],
+      mun: ['mun', 'profile'],
+      admin: ['home', 'supervisor', 'clinic', 'specialist', 'admin', 'pr', 'detention', 'mun', 'comms', 'analytics', 'profile'],
+      discipline: ['home', 'teacher', 'supervisor', 'clinic', 'specialist', 'admin', 'pr', 'detention', 'mun', 'comms', 'analytics', 'profile'],
+      superadmin: ['home', 'teacher', 'supervisor', 'clinic', 'specialist', 'admin', 'pr', 'detention', 'mun', 'comms', 'analytics', 'superadmin', 'developer', 'profile']
+    };
+
+    function inferRoleKey(acc) {
+      if (!acc) return 'teacher';
+      if (acc.roleKey && ROLE_ALLOWED_TABS[acc.roleKey]) return acc.roleKey;
+      const r = `${acc.roleAr || ''} ${acc.roleEn || ''}`.toLowerCase();
+      if (r.includes('سوبر') || r.includes('super') || r.includes('مطور') || r.includes('developer')) return 'superadmin';
+      if (r.includes('مسؤول الانضباط') || r.includes('discipline')) return 'discipline';
+      if (r.includes('مدير') || r.includes('admin') || r.includes('principal')) return 'admin';
+      if (r.includes('عيادة') || r.includes('طبيب') || r.includes('clinic') || r.includes('doctor')) return 'clinic';
+      if (r.includes('مشرف') || r.includes('supervisor')) return 'supervisor';
+      if (r.includes('أخصائي') || r.includes('counselor')) return 'specialist';
+      if (r.includes('pr') || r.includes('اتصال')) return 'pr';
+      if (r.includes('غرفة الانضباط') || r.includes('detention')) return 'detention';
+      if (r.includes('أنشطة') || r.includes('mun') || r.includes('activities')) return 'mun';
+      return 'teacher';
+    }
+
+    function ensurePilotAuthAndClinicData() {
+      if (!state || !state.v4) return;
+      if (typeof state.v4.clinicBusy !== 'boolean') state.v4.clinicBusy = false;
+      if (!Array.isArray(state.v4.clinicLogs)) state.v4.clinicLogs = [];
+      if (typeof state.v4.authAccountId === 'undefined') state.v4.authAccountId = null;
+
+      // Upgrade old demo accounts once to tomorrow's real pilot roster
+      const defAccounts = getDefaultState().accounts || [];
+      if (!state.v4.realPilotRosterApplied) {
+        state.accounts = JSON.parse(JSON.stringify(defAccounts));
+        state.v4.realPilotRosterApplied = true;
+        state.v4.authAccountId = null;
+      }
+      if (!Array.isArray(state.accounts)) state.accounts = [];
+      defAccounts.forEach(da => {
+        const existing = state.accounts.find(a => a.id === da.id || (a.email && da.email && a.email.toLowerCase() === da.email.toLowerCase()));
+        if (!existing) {
+          state.accounts.push(JSON.parse(JSON.stringify(da)));
+        } else {
+          if (!existing.roleKey) existing.roleKey = da.roleKey;
+          if (!existing.phone && da.phone) existing.phone = da.phone;
+          if (!existing.dept && da.dept) existing.dept = da.dept;
+          if (!existing.jobTitle && da.jobTitle) existing.jobTitle = da.jobTitle;
+          if (typeof existing.floor === 'undefined') existing.floor = da.floor || '';
+          if (typeof existing.assignedClasses === 'undefined') existing.assignedClasses = da.assignedClasses || '';
+          if (typeof existing.bio === 'undefined') existing.bio = da.bio || '';
+        }
+      });
+      if (!state.v4.roleSeparationV2Applied) {
+        const zayed = state.accounts.find(a => a.id === 'ACC-P08' || (a.email || '').toLowerCase() === 'mohamed.zayed@aels.edu.eg');
+        if (zayed) {
+          zayed.roleKey = 'discipline';
+          zayed.isCoAdmin = false;
+          zayed.roleAr = 'مسؤول الانضباط';
+          zayed.assignedClasses = 'متابعة جميع القنوات التشغيلية والانضباط';
+        }
+        const hossam = state.accounts.find(a => a.id === 'ACC-P00' || (a.email || '').toLowerCase() === 'hossam@aels.edu.eg');
+        if (hossam) {
+          hossam.roleKey = 'superadmin';
+          hossam.isCoAdmin = true;
+          hossam.roleAr = 'المطور / السوبر أدمن';
+          hossam.roleEn = 'Developer / Super Admin';
+          hossam.jobTitle = 'مطور المنظومة والسوبر أدمن';
+        }
+        state.v4.roleSeparationV2Applied = true;
+      }
+      state.accounts.forEach(a => {
+        a.roleKey = inferRoleKey(a);
+        if (!a.pass) a.pass = '123456';
+      });
+    }
+
+    // Hook ensurePilotAuthAndClinicData into ensureV4Data cleanly
+    const _origEnsureV4Data = ensureV4Data;
+    ensureV4Data = function() {
+      _origEnsureV4Data();
+      ensurePilotAuthAndClinicData();
+    };
+
+    function getCurrentAccount() {
+      ensureV4Data();
+      if (!state.v4.authAccountId) return null;
+      return state.accounts.find(a => a.id === state.v4.authAccountId) || null;
+    }
+
+    function getAllowedTabsForCurrentUser() {
+      const acc = getCurrentAccount();
+      if (!acc) return ROLE_ALLOWED_TABS.superadmin;
+      return ROLE_ALLOWED_TABS[acc.roleKey] || ['teacher', 'profile'];
+    }
+
+    function getAccountAvatar(acc) {
+      if (!acc) return '';
+      if (acc.photo) return acc.photo;
+      const palette = {
+        teacher: '#1d4ed8', supervisor: '#b45309', clinic: '#0f766e',
+        specialist: '#7c3aed', pr: '#0369a1', detention: '#be123c',
+        mun: '#4338ca', admin: '#12264A', discipline: '#b45309', superadmin: '#0f172a'
+      };
+      return getAvatarSvg(acc.nameAr || acc.nameEn || 'U', palette[acc.roleKey] || '#12264A');
+    }
+
+    function openAuthLoginGate() {
+      ensureV4Data();
+      state.v4.authAccountId = null;
+      saveState();
+      renderAuthLoginGate();
+      lucide.createIcons();
+    }
+
+    function logoutCurrentUser() {
+      ensureV4Data();
+      state.v4.authAccountId = null;
+      if (state.v3) state.v3.superAdminUnlocked = false;
+      saveState();
+      showToast(L('تم تسجيل الخروج — اختر حسابك للدخول بواجهتك المخصصة', 'Signed out — select your account to sign in'), 'info');
+      renderAll();
+    }
+
+    function loginAsAccountById(accId, silent) {
+      ensureV4Data();
+      const acc = state.accounts.find(a => a.id === accId);
+      if (!acc) return;
+      state.v4.authAccountId = acc.id;
+      if (acc.roleKey === 'superadmin') {
+        ensureV3Data();
+        state.v3.superAdminUnlocked = true;
+      } else if (state.v3) {
+        state.v3.superAdminUnlocked = false;
+      }
+      const allowed = ROLE_ALLOWED_TABS[acc.roleKey] || ['teacher', 'profile'];
+      state.activeTab = allowed[0];
+      saveState();
+      if (!silent) {
+        showToast(L(`مرحباً ${acc.nameAr} — تم فتح واجهة (${acc.roleAr}) المخصصة لك فقط`, `Welcome ${acc.nameEn} — ${acc.roleEn} workspace active`), 'success');
+      }
+      renderAll();
+    }
+
+    function handleAuthFormSubmit(ev) {
+      if (ev) ev.preventDefault();
+      ensureV4Data();
+      ensureV3Data();
+      const emailIn = (document.getElementById('auth-email-input')?.value || '').trim().toLowerCase();
+      const passIn = (document.getElementById('auth-pass-input')?.value || '').trim();
+      if (!emailIn || !passIn) {
+        showToast(L('يرجى إدخال البريد الإلكتروني (أو اسم المستخدم) وكلمة المرور', 'Please enter email and password'), 'error');
+        return;
+      }
+      // Support Super Admin master login directly
+      if (emailIn === String(state.v3.superAdminUser || 'superadmin').toLowerCase() && passIn === String(state.v3.superAdminPass || 'Akhnaton@2026')) {
+        const sa = state.accounts.find(a => a.roleKey === 'superadmin') || state.accounts[0];
+        state.v3.superAdminUnlocked = true;
+        if (sa) loginAsAccountById(sa.id, false);
+        return;
+      }
+      const found = state.accounts.find(a => (a.email || '').toLowerCase() === emailIn && String(a.pass || '123456') === passIn);
+      if (!found) {
+        showToast(L('بيانات الدخول غير صحيحة. يرجى مراجعة البريد الإلكتروني وكلمة المرور.', 'Invalid email or password.'), 'error');
+        return;
+      }
+      loginAsAccountById(found.id, false);
+    }
+
+    function toggleAuthPassVisibility() {
+      const inp = document.getElementById('auth-pass-input');
+      if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function renderAuthLoginGate() {
+      const gate = document.getElementById('auth-login-gate');
+      if (!gate) return;
+      ensureV4Data();
+      const curAcc = getCurrentAccount();
+      if (curAcc) {
+        gate.classList.add('hidden');
+        return;
+      }
+      gate.classList.remove('hidden');
+
+      gate.innerHTML = `
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-fade-up my-auto">
+          <div class="exec-header-bg text-white p-6 text-center space-y-3">
+            <div class="flex items-center justify-center gap-4">
+              <div class="w-12 h-12 shrink-0 flex items-center justify-center">${getSchoolLogoMarkup('light')}</div>
+              <div class="w-12 h-12 shrink-0 flex items-center justify-center">${getCogniaLogoMarkup()}</div>
+            </div>
+            <div>
+              <h2 class="text-lg font-black">منظومة الانضباط المدرسي</h2>
+              <p class="text-[11px] text-amber-300 font-bold mt-0.5">مدارس أخناتون المصرية للغات — القسم الأمريكي</p>
+            </div>
+          </div>
+
+          <form onsubmit="handleAuthFormSubmit(event)" class="p-6 space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">البريد الإلكتروني أو اسم المستخدم</label>
+              <input id="auth-email-input" type="text" dir="ltr" autocomplete="username" placeholder="name@aels.edu.eg" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">كلمة المرور</label>
+              <div class="relative">
+                <input id="auth-pass-input" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••••" class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white px-3.5 py-2.5 pl-10 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+                <button type="button" onclick="toggleAuthPassVisibility()" title="إظهار / إخفاء كلمة المرور" class="absolute inset-y-0 left-0 px-3 flex items-center text-slate-400 hover:text-slate-700 cursor-pointer">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-[#12264A] hover:bg-indigo-900 text-white text-sm font-black shadow-md transition cursor-pointer">
+              🔐 تسجيل الدخول
+            </button>
+            <p class="text-[11px] text-center text-slate-500 font-semibold pt-1">
+              أدخل البريد الإلكتروني وكلمة المرور الخاصة بحسابك للدخول إلى واجهتك المخصصة.
+            </p>
+          </form>
+        </div>
+      `;
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // LIVE PERSONAL PROFILE («ملفي الشخصي») — Editable by Every Staff Member
+    // -------------------------------------------------------------------------
+    function calcProfileCompletion(acc) {
+      if (!acc) return 0;
+      const checks = [
+        !!(acc.photo && !acc.photo.startsWith('data:image/svg+xml')),
+        !!(acc.nameAr && acc.nameAr.trim()),
+        !!(acc.nameEn && acc.nameEn.trim()),
+        !!(acc.jobTitle && acc.jobTitle.trim()),
+        !!(acc.dept && acc.dept.trim()),
+        !!(acc.phone && acc.phone.trim()),
+        !!(acc.floor && acc.floor.trim()),
+        !!(acc.assignedClasses && acc.assignedClasses.trim()),
+        !!(acc.bio && acc.bio.trim())
+      ];
+      const done = checks.filter(Boolean).length;
+      return Math.round((done / checks.length) * 100);
+    }
+
+    function handleMyProfilePhotoUpload(inp) {
+      const file = inp.files && inp.files[0];
+      if (!file) return;
+      const acc = getCurrentAccount();
+      if (!acc) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          // Compress & square-crop to 240x240 JPEG so localStorage stays super fast
+          const size = 240;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          acc.photo = canvas.toDataURL('image/jpeg', 0.84);
+          saveState();
+          showToast(L('✅ تم تحديث صورتك الشخصية وحفظها في ملفك الحي!', '✅ Profile photo updated and saved!'), 'success');
+          renderAll();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeMyProfilePhoto() {
+      const acc = getCurrentAccount();
+      if (!acc) return;
+      acc.photo = '';
+      saveState();
+      showToast(L('تمت إزالة الصورة الشخصية والعودة للأيقونة الافتراضية', 'Profile photo removed'), 'info');
+      renderAll();
+    }
+
+    function saveMyLiveProfile(ev) {
+      if (ev) ev.preventDefault();
+      const acc = getCurrentAccount();
+      if (!acc) return;
+      const nameAr = document.getElementById('mp-name-ar')?.value.trim();
+      const nameEn = document.getElementById('mp-name-en')?.value.trim();
+      const jobTitle = document.getElementById('mp-job')?.value.trim();
+      const dept = document.getElementById('mp-dept')?.value.trim();
+      const phone = document.getElementById('mp-phone')?.value.trim();
+      const email = document.getElementById('mp-email')?.value.trim();
+      const floor = document.getElementById('mp-floor')?.value.trim();
+      const assignedClasses = document.getElementById('mp-classes')?.value.trim();
+      const bio = document.getElementById('mp-bio')?.value.trim();
+      const newPass = document.getElementById('mp-new-pass')?.value.trim();
+
+      if (!nameAr || !email) {
+        showToast(L('الاسم بالعربية والبريد الإلكتروني حقول أساسية لا يمكن تركها فارغة', 'Arabic name and email are required'), 'error');
+        return;
+      }
+      acc.nameAr = nameAr;
+      acc.nameEn = nameEn || nameAr;
+      acc.jobTitle = jobTitle || acc.roleAr;
+      acc.dept = dept || '';
+      acc.phone = phone || '';
+      acc.email = email;
+      acc.floor = floor || '';
+      acc.assignedClasses = assignedClasses || '';
+      acc.bio = bio || '';
+      if (newPass) {
+        if (newPass.length < 4) {
+          showToast(L('كلمة المرور يجب أن تكون 4 أحرف/أرقام على الأقل', 'Password must be at least 4 characters'), 'error');
+          return;
+        }
+        acc.pass = newPass;
+      }
+      acc.profileUpdatedAt = getNowTime() + ' • ' + getTodayISO();
+      saveState();
+      showToast(L('✅ تم حفظ بيانات ملفك الشخصي الحي بنجاح وتحديثها في كل المنظومة!', '✅ Live profile saved successfully!'), 'success');
+      renderAll();
+    }
+
+    function renderMyProfileView() {
+      const acc = getCurrentAccount();
+      if (!acc) return `<div class="p-8 text-center text-sm font-bold text-slate-500">يرجى تسجيل الدخول أولاً.</div>`;
+      const pct = calcProfileCompletion(acc);
+      const avatar = getAccountAvatar(acc);
+      const allowedCount = (ROLE_ALLOWED_TABS[acc.roleKey] || []).length;
+
+      return `
+        <div class="max-w-5xl mx-auto space-y-5 animate-fade-up">
+          <!-- Hero Profile Header -->
+          <div class="exec-header-bg text-white rounded-3xl p-6 shadow-xl flex flex-wrap items-center justify-between gap-5">
+            <div class="flex items-center gap-4">
+              <div class="relative">
+                <img src="${avatar}" alt="${acc.nameAr}" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-4 border-amber-400 shadow-lg bg-white" />
+                <label title="رفع / تغيير صورتك الشخصية" class="absolute -bottom-2 -left-2 w-8 h-8 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-md flex items-center justify-center border-2 border-[#12264A] cursor-pointer transition">
+                  <i data-lucide="camera" class="w-4 h-4"></i>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleMyProfilePhotoUpload(this)" />
+                </label>
+              </div>
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black mb-1">${acc.roleAr} • ${acc.roleEn}</span>
+                <h2 class="text-xl sm:text-2xl font-black">${acc.nameAr}</h2>
+                <p class="text-xs text-slate-300 font-semibold">${acc.jobTitle || acc.roleAr} ${acc.dept ? '• ' + acc.dept : ''}</p>
+                ${acc.profileUpdatedAt ? `<p class="text-[10px] text-emerald-300 font-bold mt-1">آخر تحديث للملف: ${acc.profileUpdatedAt}</p>` : ''}
+              </div>
+            </div>
+
+            <div class="w-full sm:w-64 bg-white/10 border border-white/15 rounded-2xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between text-xs font-extrabold">
+                <span>اكتمال ملفك الشخصي الحي</span>
+                <span class="text-amber-300">${pct}%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                <div style="width:${pct}%" class="h-full ${pct >= 80 ? 'bg-emerald-400' : 'bg-amber-400'} transition-all duration-500"></div>
+              </div>
+              <div class="flex items-center justify-between text-[10px] text-slate-300 font-bold">
+                <span>القنوات المصرّح بها: ${allowedCount}</span>
+                ${acc.photo && !acc.photo.startsWith('data:image/svg+xml') ? `<button type="button" onclick="removeMyProfilePhoto()" class="text-rose-300 hover:underline">حذف الصورة</button>` : '<span>ارفع صورتك الشخصية 📷</span>'}
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <!-- Editable Live Profile Form -->
+            <form onsubmit="saveMyLiveProfile(event)" class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-sm font-black text-[#12264A] flex items-center gap-2">
+                  <i data-lucide="user-cog" class="w-4 h-4 text-indigo-600"></i>
+                  <span>تعديل بياناتي الشخصية والوظيفية</span>
+                </h3>
+                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-extrabold border border-indigo-200 transition">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                  <span>رفع / تغيير الصورة</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleMyProfilePhotoUpload(this)" />
+                </label>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">الاسم الكامل (بالعربية) *</label>
+                  <input id="mp-name-ar" type="text" value="${(acc.nameAr || '').replace(/"/g, '&quot;')}" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">الاسم الكامل (بالإنجليزية)</label>
+                  <input id="mp-name-en" type="text" dir="ltr" value="${(acc.nameEn || '').replace(/"/g, '&quot;')}" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">المسمى الوظيفي</label>
+                  <input id="mp-job" type="text" value="${(acc.jobTitle || '').replace(/"/g, '&quot;')}" placeholder="مثال: معلم رياضيات / مشرف الدور الثاني" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">القسم / التخصص</label>
+                  <input id="mp-dept" type="text" value="${(acc.dept || '').replace(/"/g, '&quot;')}" placeholder="مثال: اللغة العربية / العيادة الطبية" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">رقم الهاتف / الواتساب</label>
+                  <input id="mp-phone" type="tel" dir="ltr" value="${(acc.phone || '').replace(/"/g, '&quot;')}" placeholder="010xxxxxxxx" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">البريد الإلكتروني *</label>
+                  <input id="mp-email" type="email" dir="ltr" value="${(acc.email || '').replace(/"/g, '&quot;')}" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">الدور / رقم المكتب أو الغرفة</label>
+                  <input id="mp-floor" type="text" value="${(acc.floor || '').replace(/"/g, '&quot;')}" placeholder="مثال: الدور الثاني — غرفة 204" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">الفصول أو المهام المسندة</label>
+                  <input id="mp-classes" type="text" value="${(acc.assignedClasses || '').replace(/"/g, '&quot;')}" placeholder="مثال: G9A / G9B / G10A" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block font-bold text-slate-700 mb-1">نبذة تعريفية / ملاحظات التواصل</label>
+                  <textarea id="mp-bio" rows="2" placeholder="اكتب نبذة مختصرة عنك أو أوقات التواجد المتاحة..." class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">${acc.bio || ''}</textarea>
+                </div>
+                <div class="sm:col-span-2 pt-2 border-t border-slate-100">
+                  <label class="block font-bold text-slate-700 mb-1">🔒 تغيير كلمة المرور الخاصة بحسابي (اختياري — اتركه فارغاً للإبقاء على الحالية)</label>
+                  <input id="mp-new-pass" type="password" dir="ltr" placeholder="أدخل كلمة المرور الجديدة (4 أحرف على الأقل)" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-2 pt-2">
+                <button type="submit" class="flex-1 bg-[#12264A] hover:bg-indigo-900 text-white font-black py-2.5 px-4 rounded-xl text-xs shadow transition cursor-pointer">
+                  💾 حفظ وتحديث ملفي الشخصي الحي
+                </button>
+                <button type="button" onclick="logoutCurrentUser()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs cursor-pointer">
+                  🔄 تبديل الحساب
+                </button>
+              </div>
+            </form>
+
+            <!-- Live Digital Staff ID Card Preview -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+              <h3 class="text-sm font-black text-[#12264A] flex items-center gap-2">
+                <i data-lucide="id-card" class="w-4 h-4 text-emerald-600"></i>
+                <span>بطاقة التعريف الوظيفية الحية</span>
+              </h3>
+              <div class="rounded-2xl overflow-hidden border-2 border-[#12264A] shadow-md">
+                <div class="exec-header-bg text-white p-3.5 flex items-center justify-between">
+                  <div class="text-[10px] font-black leading-tight">
+                    <div>مدارس أخناتون المصرية للغات</div>
+                    <div class="text-amber-300">القسم الأمريكي • بطاقة موظف</div>
+                  </div>
+                  <div class="w-9 h-9">${getSchoolLogoMarkup('light')}</div>
+                </div>
+                <div class="p-4 bg-gradient-to-b from-slate-50 to-white text-center space-y-2">
+                  <img src="${avatar}" alt="${acc.nameAr}" class="w-20 h-20 mx-auto rounded-full object-cover border-4 border-[#12264A] shadow" />
+                  <div>
+                    <div class="text-sm font-black text-slate-900">${acc.nameAr}</div>
+                    <div class="text-[11px] font-bold text-indigo-700">${acc.jobTitle || acc.roleAr}</div>
+                  </div>
+                  <div class="text-right text-[11px] space-y-1.5 pt-2 border-t border-slate-200 text-slate-700 font-bold">
+                    <div class="flex justify-between"><span class="text-slate-400">القسم:</span><span>${acc.dept || '—'}</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">الدور/المكتب:</span><span>${acc.floor || '—'}</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">الفصول/المهام:</span><span>${acc.assignedClasses || '—'}</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">الهاتف:</span><span dir="ltr">${acc.phone || '—'}</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">البريد:</span><span dir="ltr" class="truncate max-w-[140px]">${acc.email}</span></div>
+                  </div>
+                  ${acc.bio ? `<p class="text-[10px] text-slate-500 bg-slate-100 rounded-xl p-2 text-right font-semibold">${acc.bio}</p>` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // DEDICATED SCHOOL CLINIC TAB («العيادة الطبية») — 3-Stage Flow + 2-Min Alert
+    // -------------------------------------------------------------------------
+    function toggleClinicBusy() {
+      ensureV4Data();
+      state.v4.clinicBusy = !state.v4.clinicBusy;
+      saveState();
+      showToast(state.v4.clinicBusy
+        ? '🔴 تم تفعيل تنبيه «العيادة مشغولة» — سيظهر تحذير فوري لجميع المعلمين قبل إرسال طلاب جدد.'
+        : '🟢 تم تحويل حالة العيادة إلى «متاحة لاستقبال الطلاب».', state.v4.clinicBusy ? 'warning' : 'success');
+      renderAll();
+    }
+
+    function clinicMarkArrived(passId) {
+      ensureV4Data();
+      const p = state.v4.activePasses.find(x => x.id === passId && x.type === 'doctor');
+      if (!p) return;
+      const st = getStudent(p.studentId);
+      p.clinicStage = 'in_clinic';
+      p.clinicArrivedAt = getNowTime();
+      p.medicalElapsedSec = 0;
+      p.hallwayAlerted = false;
+      saveState();
+      if (st) {
+        pushTeacherNotification('clinic', `🏥 وصل ${st.nameAr} للعيادة بسلام`, `أكدت طبيبة العيادة وصول الطالب الساعة ${p.clinicArrivedAt}. تم إيقاف عداد الممر وبدء وقت الكشف الطبي (معفى 100% من مخالفة [1.11]).`);
+      }
+      showToast(`✅ تم تسجيل وصول ${st ? st.nameAr : ''} للعيادة — وقت الكشف الطبي معفى بالكامل من المخالفات.`, 'success');
+      renderAll();
+    }
+
+    function clinicMarkDeparted(passId) {
+      ensureV4Data();
+      const p = state.v4.activePasses.find(x => x.id === passId && x.type === 'doctor');
+      if (!p) return;
+      const st = getStudent(p.studentId);
+      const noteEl = document.getElementById(`clinic-note-${p.id}`);
+      const medNote = noteEl ? noteEl.value.trim() : '';
+      p.clinicNote = medNote || 'كشف ومتابعة طبية اعتيادية';
+      p.clinicStage = 'returning_to_class';
+      p.clinicDepartedAt = getNowTime();
+      p.returnSec = 120;
+      p.returnAlerted = false;
+
+      const medMins = Math.max(1, Math.round((p.medicalElapsedSec || 0) / 60));
+      state.v4.clinicLogs.unshift({
+        id: 'CLOG-' + Date.now(),
+        studentId: p.studentId,
+        studentName: st ? st.nameAr : p.studentId,
+        className: st ? st.className : '',
+        issuedBy: p.issuedBy || 'المعلم',
+        arrivedAt: p.clinicArrivedAt || p.startTime,
+        departedAt: p.clinicDepartedAt,
+        medicalMins: medMins,
+        note: p.clinicNote,
+        date: getTodayISO()
+      });
+
+      if (st) {
+        pushTeacherNotification('clinic', `🔙 غادر ${st.nameAr} العيادة في طريقه للفصل`, `انتهى الكشف الطبي (${medMins} د) — ملاحظة العيادة: ${p.clinicNote}. يُرجى تأكيد عودته للفصل خلال دقيقتين.`);
+        ensureV3Data();
+        state.v3.supervisorFeed.unshift({
+          id: 'SUP-CL-DEP-' + Date.now(),
+          studentId: p.studentId,
+          type: 'info',
+          time: getNowTime(),
+          msg: `🔙 غادر الطالب (${st.nameAr} - ${st.className}) العيادة الطبية في طريقه للفصل (مهلة العودة: دقيقتان).`,
+          replies: []
+        });
+      }
+      saveState();
+      showToast(`🚪 تم تسجيل مغادرة ${st ? st.nameAr : ''} للفصل وإشعار المعلم ومشرف الدور (مهلة العودة: دقيقتان).`, 'info');
+      renderAll();
+    }
+
+    function renderClinicView() {
+      ensureV4Data();
+      const docPasses = state.v4.activePasses.filter(p => p.type === 'doctor' && p.status === 'out');
+      const inTransit = docPasses.filter(p => !p.clinicStage || p.clinicStage === 'transit_to_clinic');
+      const inClinic = docPasses.filter(p => p.clinicStage === 'in_clinic');
+      const returning = docPasses.filter(p => p.clinicStage === 'returning_to_class');
+      const todayLogs = state.v4.clinicLogs || [];
+
+      const fmtSec = s => `${String(Math.floor((s || 0) / 60)).padStart(2, '0')}:${String((s || 0) % 60).padStart(2, '0')}`;
+
+      return `
+        <div class="max-w-6xl mx-auto space-y-5 animate-fade-up">
+          <!-- Clinic Hero & Busy Toggle -->
+          <div class="rounded-3xl p-6 text-white shadow-xl ${state.v4.clinicBusy ? 'bg-gradient-to-l from-rose-900 via-rose-800 to-slate-900' : 'bg-gradient-to-l from-teal-900 via-[#12264A] to-slate-900'} flex flex-wrap items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/15 text-[11px] font-black text-amber-300">
+                <i data-lucide="stethoscope" class="w-3.5 h-3.5"></i>
+                <span>بوابة العيادة الطبية المستقلة • فصل وقت الممر عن وقت الكشف الطبي</span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-black">العيادة الطبية المدرسية (نظام التتبع ثلاثي المراحل)</h2>
+              <p class="text-xs text-slate-200 font-semibold">وقت الكشف داخل العيادة <strong>معفى 100% من مخالفة [1.11]</strong> — التنبيه التلقائي يعمل فقط عند التأخر في الممر لأكثر من دقيقتين.</p>
+            </div>
+            <button onclick="toggleClinicBusy()" class="px-5 py-3 rounded-2xl font-black text-xs shadow-lg flex items-center gap-2 transition cursor-pointer ${state.v4.clinicBusy ? 'bg-emerald-400 hover:bg-emerald-300 text-slate-950' : 'bg-rose-600 hover:bg-rose-500 text-white'}">
+              <span>${state.v4.clinicBusy ? '🟢 تحويل العيادة إلى «متاحة الآن»' : '🔴 تفعيل: العيادة مشغولة — انتظر لحين خروج طالب'}</span>
+            </button>
+          </div>
+
+          <!-- 4 Live KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-white rounded-2xl border border-amber-200 p-4 shadow-sm">
+              <div class="text-[11px] font-bold text-slate-500">🚶 في الطريق للعيادة (مهلة 2د)</div>
+              <div class="text-2xl font-black text-amber-600 mt-1">${inTransit.length}</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm">
+              <div class="text-[11px] font-bold text-slate-500">🏥 داخل العيادة الآن (معفى)</div>
+              <div class="text-2xl font-black text-emerald-600 mt-1">${inClinic.length}</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-sky-200 p-4 shadow-sm">
+              <div class="text-[11px] font-bold text-slate-500">🔙 في طريق العودة للفصل</div>
+              <div class="text-2xl font-black text-sky-700 mt-1">${returning.length}</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div class="text-[11px] font-bold text-slate-500">📋 حالات تم فحصها اليوم</div>
+              <div class="text-2xl font-black text-[#12264A] mt-1">${todayLogs.length}</div>
+            </div>
+          </div>
+
+          <!-- 3-Stage Live Columns -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- Stage 1: In Transit to Clinic -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+              <h3 class="text-sm font-black text-amber-900 flex items-center justify-between border-b border-slate-100 pb-2">
+                <span>1️⃣ في الطريق للعيادة (${inTransit.length})</span>
+                <span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">مهلة الممر: 2 د</span>
+              </h3>
+              ${inTransit.length === 0 ? `<p class="text-xs text-slate-400 font-bold text-center py-6 bg-slate-50 rounded-xl">لا يوجد طلاب في الطريق حالياً.</p>` : inTransit.map(p => {
+                const st = getStudent(p.studentId);
+                return `
+                  <div class="p-3.5 rounded-xl border-2 ${p.hallwayAlerted ? 'border-rose-500 bg-rose-50' : 'border-amber-300 bg-amber-50/50'} space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2">
+                        <img src="${st ? st.photo : ''}" class="w-9 h-9 rounded-full object-cover border border-slate-300" />
+                        <div>
+                          <div class="text-xs font-black text-slate-900">${st ? st.nameAr : p.studentId} (${st ? st.className : ''})</div>
+                          <div class="text-[10px] font-bold text-slate-500">من حصة: ${p.issuedBy || 'المعلم'} • خرج ${p.startTime}</div>
+                        </div>
+                      </div>
+                      <span id="clinic-timer-${p.id}" class="font-mono text-sm font-black px-2 py-0.5 rounded-lg ${p.hallwayAlerted ? 'bg-rose-600 text-white animate-pulse' : 'bg-[#12264A] text-amber-300'}">${fmtSec(p.transitSec)}</span>
+                    </div>
+                    ${p.hallwayAlerted ? `<div class="text-[11px] font-black text-rose-700 bg-rose-100 rounded-lg px-2.5 py-1">🚨 تجاوز دقيقتين في الممر — تم تنبيه المعلم ومشرف الدور والإدارة!</div>` : ''}
+                    <div class="flex gap-1.5">
+                      <button onclick="clinicMarkArrived('${p.id}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-xl text-xs font-black cursor-pointer">✅ وصل الطالب للعيادة</button>
+                      <button onclick="fastForwardPassTimeout('${p.id}')" class="px-2.5 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-950 text-[10px] font-black cursor-pointer" title="محاكاة تأخر الممر في 5 ثوانٍ">⚡ 5ث</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Stage 2: Inside Clinic -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+              <h3 class="text-sm font-black text-emerald-900 flex items-center justify-between border-b border-slate-100 pb-2">
+                <span>2️⃣ داخل العيادة الآن (${inClinic.length})</span>
+                <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">معفى من [1.11]</span>
+              </h3>
+              ${inClinic.length === 0 ? `<p class="text-xs text-slate-400 font-bold text-center py-6 bg-slate-50 rounded-xl">العيادة فارغة حالياً.</p>` : inClinic.map(p => {
+                const st = getStudent(p.studentId);
+                return `
+                  <div class="p-3.5 rounded-xl border-2 border-emerald-400 bg-emerald-50/60 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2">
+                        <img src="${st ? st.photo : ''}" class="w-9 h-9 rounded-full object-cover border border-emerald-400" />
+                        <div>
+                          <div class="text-xs font-black text-slate-900">${st ? st.nameAr : p.studentId} (${st ? st.className : ''})</div>
+                          <div class="text-[10px] font-bold text-emerald-700">وصل العيادة الساعة ${p.clinicArrivedAt || p.startTime}</div>
+                        </div>
+                      </div>
+                      <span id="clinic-timer-${p.id}" class="font-mono text-sm font-black px-2 py-0.5 rounded-lg bg-emerald-600 text-white">${fmtSec(p.medicalElapsedSec)}</span>
+                    </div>
+                    <input id="clinic-note-${p.id}" type="text" placeholder="ملاحظة طبية سريعة (صداع / إسعاف أولي / راحة...)" class="w-full rounded-xl border border-emerald-300 bg-white px-3 py-1.5 text-xs font-bold" />
+                    <button onclick="clinicMarkDeparted('${p.id}')" class="w-full bg-[#12264A] hover:bg-indigo-900 text-white py-2 rounded-xl text-xs font-black cursor-pointer">🚪 انتهى الكشف / غادر للفصل</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Stage 3: Returning to Class -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+              <h3 class="text-sm font-black text-sky-900 flex items-center justify-between border-b border-slate-100 pb-2">
+                <span>3️⃣ في طريق العودة للفصل (${returning.length})</span>
+                <span class="text-[10px] bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full">مهلة العودة: 2 د</span>
+              </h3>
+              ${returning.length === 0 ? `<p class="text-xs text-slate-400 font-bold text-center py-6 bg-slate-50 rounded-xl">لا يوجد طلاب في طريق العودة حالياً.</p>` : returning.map(p => {
+                const st = getStudent(p.studentId);
+                return `
+                  <div class="p-3.5 rounded-xl border-2 ${p.returnAlerted ? 'border-rose-500 bg-rose-50' : 'border-sky-300 bg-sky-50/50'} space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2">
+                        <img src="${st ? st.photo : ''}" class="w-9 h-9 rounded-full object-cover border border-sky-300" />
+                        <div>
+                          <div class="text-xs font-black text-slate-900">${st ? st.nameAr : p.studentId} (${st ? st.className : ''})</div>
+                          <div class="text-[10px] font-bold text-slate-500">غادر العيادة ${p.clinicDepartedAt || ''} • بانتظار تأكيد المعلم</div>
+                        </div>
+                      </div>
+                      <span id="clinic-timer-${p.id}" class="font-mono text-sm font-black px-2 py-0.5 rounded-lg ${p.returnAlerted ? 'bg-rose-600 text-white animate-pulse' : 'bg-sky-700 text-white'}">${fmtSec(p.returnSec)}</span>
+                    </div>
+                    ${p.clinicNote ? `<div class="text-[10px] font-bold text-slate-600 bg-white rounded-lg px-2.5 py-1 border border-slate-200">📝 ${p.clinicNote}</div>` : ''}
+                    <div class="flex gap-1.5">
+                      <button onclick="confirmStudentReturn('${p.id}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 rounded-xl text-[11px] font-black cursor-pointer">✅ تأكيد وصوله للفصل</button>
+                      <button onclick="fastForwardPassTimeout('${p.id}')" class="px-2.5 py-1.5 rounded-xl bg-amber-200 text-amber-950 text-[10px] font-black cursor-pointer">⚡ 5ث</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Today's Clinic Log -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <h3 class="text-sm font-black text-[#12264A] mb-3">📋 سجل زيارات العيادة الطبية اليوم (${todayLogs.length})</h3>
+            ${todayLogs.length === 0 ? `<p class="text-xs text-slate-400 font-bold text-center py-4 bg-slate-50 rounded-xl">لم تُسجّل زيارات مكتملة للعيادة اليوم بعد.</p>` : `
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-right">
+                  <thead>
+                    <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                      <th class="py-2 px-3">الطالب</th>
+                      <th class="py-2 px-3">الفصل</th>
+                      <th class="py-2 px-3">المعلم المُرسِل</th>
+                      <th class="py-2 px-3">وقت الوصول</th>
+                      <th class="py-2 px-3">وقت المغادرة</th>
+                      <th class="py-2 px-3">مدة الكشف</th>
+                      <th class="py-2 px-3">الملاحظة الطبية</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 font-bold">
+                    ${todayLogs.map(lg => `
+                      <tr>
+                        <td class="py-2 px-3 text-slate-900">${lg.studentName}</td>
+                        <td class="py-2 px-3 text-indigo-700">${lg.className}</td>
+                        <td class="py-2 px-3 text-slate-600">${lg.issuedBy}</td>
+                        <td class="py-2 px-3">${lg.arrivedAt}</td>
+                        <td class="py-2 px-3">${lg.departedAt}</td>
+                        <td class="py-2 px-3 text-emerald-700">${lg.medicalMins} د (معفى)</td>
+                        <td class="py-2 px-3 text-slate-600">${lg.note}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // LIVE FIREBASE REALTIME DATABASE SYNC (CROSS-DEVICE PILOT ENGINE)
+    // =========================================================================
+    const FIREBASE_RTDB_CANDIDATES = [
+      'https://akhnaton-discipline-default-rtdb.firebaseio.com',
+      'https://akhnaton-discipline-default-rtdb.europe-west1.firebasedatabase.app',
+      'https://akhnaton-discipline-default-rtdb.asia-southeast1.firebasedatabase.app'
+    ];
+    let activeFirebaseBaseUrl = FIREBASE_RTDB_CANDIDATES[0];
+    const CLOUD_NODE = 'akhnaton_v4_live';
+    const CLIENT_DEVICE_ID = 'DEV-' + Math.random().toString(36).slice(2, 10);
+    let lastCloudTimestamp = 0;
+    let isApplyingRemoteSync = false;
+    let cloudPushTimer = null;
+    let cloudSyncStatus = 'connecting'; // connecting | connected | permission_denied | offline
+    let pendingRemoteRender = false;
+
+    const LOCAL_ONLY_TOP_KEYS = new Set([
+      'lang', 'activeTab', 'deviceMode', 'selectedClass', 'policyStudentId',
+      'policySimCode', 'reportStudentId', 'signatureMode', 'selectedCaseId',
+      'expandedCaseLogs', 'teacherSearch', 'teacherFilter', 'homeSearch',
+      'guideSearch', 'guideLevelFilter', 'alarmMuted', 'smartboard', 'settings'
+    ]);
+
+    function buildSharedCloudPayload() {
+      const shared = {};
+      Object.keys(state).forEach(k => {
+        if (LOCAL_ONLY_TOP_KEYS.has(k)) return;
+        if (k === 'v3' && state.v3) {
+          const v3Copy = Object.assign({}, state.v3);
+          delete v3Copy.superAdminUnlocked;
+          delete v3Copy.prSearch;
+          shared.v3 = v3Copy;
+        } else if (k === 'v4' && state.v4) {
+          const v4Copy = Object.assign({}, state.v4);
+          delete v4Copy.authAccountId;
+          delete v4Copy.currentAccountId;
+          delete v4Copy.passesDrawerOpen;
+          delete v4Copy.devImpersonateOriginId;
+          shared.v4 = v4Copy;
+        } else {
+          shared[k] = state[k];
+        }
+      });
+      return shared;
+    }
+
+    function playLiveSyncChime(isUrgent) {
+      if (state.alarmMuted) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = isUrgent ? 'sawtooth' : 'sine';
+        osc.frequency.setValueAtTime(isUrgent ? 880 : 660, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(isUrgent ? 1180 : 880, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.36);
+      } catch (e) {}
+    }
+
+    function updateCloudSyncBadge() {
+      let badge = document.getElementById('cloud-sync-pill');
+      if (!badge) {
+        badge = document.createElement('button');
+        badge.id = 'cloud-sync-pill';
+        badge.type = 'button';
+        badge.onclick = handleCloudBadgeClick;
+        badge.className = 'fixed bottom-3 left-4 z-[95] px-3 py-1.5 rounded-full text-[11px] font-black shadow-lg border flex items-center gap-1.5 transition cursor-pointer';
+        document.body.appendChild(badge);
+      }
+      if (cloudSyncStatus === 'connected') {
+        badge.className = 'fixed bottom-3 left-4 z-[95] px-3 py-1.5 rounded-full text-[11px] font-black shadow-lg border flex items-center gap-1.5 transition cursor-pointer bg-emerald-600 text-white border-emerald-400';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-white animate-pulse"></span><span>متصل لحظياً</span>';
+      } else if (cloudSyncStatus === 'permission_denied') {
+        badge.className = 'fixed bottom-3 left-4 z-[95] px-3 py-1.5 rounded-full text-[11px] font-black shadow-lg border flex items-center gap-1.5 transition cursor-pointer bg-rose-600 text-white border-rose-300 animate-bounce';
+        badge.innerHTML = '<span>🔴 فعّل قواعد Rules (اضغط هنا)</span>';
+      } else if (cloudSyncStatus === 'offline') {
+        badge.className = 'fixed bottom-3 left-4 z-[95] px-3 py-1.5 rounded-full text-[11px] font-black shadow-lg border flex items-center gap-1.5 transition cursor-pointer bg-slate-700 text-amber-300 border-slate-500';
+        badge.innerHTML = '<span>🟡 وضع محلي (جاري إعادة الاتصال)</span>';
+      } else {
+        badge.className = 'fixed bottom-3 left-4 z-[95] px-3 py-1.5 rounded-full text-[11px] font-black shadow-lg border flex items-center gap-1.5 transition cursor-pointer bg-amber-500 text-slate-950 border-amber-300';
+        badge.innerHTML = '<span>⏳ جاري الربط اللحظي...</span>';
+      }
+    }
+
+    function handleCloudBadgeClick() {
+      if (cloudSyncStatus === 'permission_denied') {
+        alert(
+          'قاعدة البيانات في وضع القفل (Locked Mode).\n\n' +
+          'لتفعيل المزامنة اللحظية بين الموبايلات:\n' +
+          '1) افتح Firebase Console ← Realtime Database ← تبويب Rules\n' +
+          '2) غيّر ".read": false و ".write": false إلى true:\n' +
+          '{ "rules": { ".read": true, ".write": true } }\n' +
+          '3) اضغط Publish — وسيتحول المؤشر للأخضر تلقائياً خلال ثانيتين!'
+        );
+      } else {
+        pollCloudSync(true);
+        showToast(cloudSyncStatus === 'connected' ? '🟢 الاتصال اللحظي يعمل بنجاح — تم التحقق من آخر التحديثات' : '⏳ جاري محاولة الاتصال بقاعدة البيانات...', 'info');
+      }
+    }
+
+    function scheduleCloudPush() {
+      if (isApplyingRemoteSync) return;
+      if (cloudPushTimer) clearTimeout(cloudPushTimer);
+      cloudPushTimer = setTimeout(() => { pushStateToCloud(); }, 200);
+    }
+
+    async function pushStateToCloud() {
+      if (isApplyingRemoteSync) return;
+      try {
+        const ts = Date.now();
+        const curAcc = (typeof getCurrentAccount === 'function') ? getCurrentAccount() : null;
+        const payload = buildSharedCloudPayload();
+        const meta = {
+          updatedAt: ts,
+          updatedBy: CLIENT_DEVICE_ID,
+          actorName: curAcc ? curAcc.nameAr : 'النظام'
+        };
+        const res = await fetch(`${activeFirebaseBaseUrl}/${CLOUD_NODE}/payload.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.status === 401 || res.status === 403) {
+          cloudSyncStatus = 'permission_denied';
+          updateCloudSyncBadge();
+          return;
+        }
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        await fetch(`${activeFirebaseBaseUrl}/${CLOUD_NODE}/meta.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(meta)
+        });
+        lastCloudTimestamp = ts;
+        cloudSyncStatus = 'connected';
+        updateCloudSyncBadge();
+      } catch (e) {
+        if (cloudSyncStatus !== 'permission_denied') {
+          cloudSyncStatus = 'offline';
+          updateCloudSyncBadge();
+        }
+      }
+    }
+
+    function applyRemoteCloudPayload(remoteData, actorName) {
+      if (!remoteData || typeof remoteData !== 'object') return;
+      const hadEmergency = !!(state.activeEmergency && state.activeEmergency.id);
+      const prevEmergencyId = state.activeEmergency ? state.activeEmergency.id : null;
+      const prevPassCount = (state.v4 && Array.isArray(state.v4.activePasses)) ? state.v4.activePasses.length : 0;
+      const prevPrCount = (state.v3 && Array.isArray(state.v3.prQueue)) ? state.v3.prQueue.length : 0;
+
+      // Preserve local session & UI keys
+      const savedAuthAccId = state.v4 ? state.v4.authAccountId : null;
+      const savedImpersonateId = state.v4 ? state.v4.devImpersonateOriginId : null;
+      const savedPassesDrawer = state.v4 ? state.v4.passesDrawerOpen : false;
+      const savedSuperUnlocked = state.v3 ? state.v3.superAdminUnlocked : false;
+      const savedPrSearch = state.v3 ? state.v3.prSearch : '';
+
+      isApplyingRemoteSync = true;
+      try {
+        Object.keys(remoteData).forEach(k => {
+          if (LOCAL_ONLY_TOP_KEYS.has(k)) return;
+          if (k === 'v3' && remoteData.v3) {
+            state.v3 = Object.assign({}, state.v3 || {}, remoteData.v3, {
+              superAdminUnlocked: savedSuperUnlocked,
+              prSearch: savedPrSearch
+            });
+          } else if (k === 'v4' && remoteData.v4) {
+            state.v4 = Object.assign({}, state.v4 || {}, remoteData.v4, {
+              authAccountId: savedAuthAccId,
+              devImpersonateOriginId: savedImpersonateId,
+              passesDrawerOpen: savedPassesDrawer
+            });
+          } else {
+            state[k] = remoteData[k];
+          }
+        });
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      } finally {
+        isApplyingRemoteSync = false;
+      }
+
+      const newEmergencyId = state.activeEmergency ? state.activeEmergency.id : null;
+      const isNewSOS = !!(newEmergencyId && newEmergencyId !== prevEmergencyId);
+      const newPassCount = (state.v4 && Array.isArray(state.v4.activePasses)) ? state.v4.activePasses.length : 0;
+      const newPrCount = (state.v3 && Array.isArray(state.v3.prQueue)) ? state.v3.prQueue.length : 0;
+
+      if (isNewSOS) {
+        playLiveSyncChime(true);
+        showToast(`🚨 نداء طوارئ SOS جديد من ${state.activeEmergency.teacherAr || actorName || 'معلم'}!`, 'error');
+      } else if (newPassCount > prevPassCount || newPrCount > prevPrCount) {
+        playLiveSyncChime(false);
+        showToast(`🔔 تحديث لحظي جديد وصل من ${actorName || 'أحد الزملاء'}`, 'info');
+      } else if (!hadEmergency || actorName) {
+        playLiveSyncChime(false);
+      }
+
+      // Avoid interrupting active typing in inputs/textareas
+      const activeEl = document.activeElement;
+      const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT');
+      if (isTyping && !isNewSOS) {
+        pendingRemoteRender = true;
+      } else {
+        pendingRemoteRender = false;
+        if (typeof renderAll === 'function') renderAll();
+      }
+    }
+
+    async function discoverAndConnectFirebase() {
+      updateCloudSyncBadge();
+      for (const candidate of FIREBASE_RTDB_CANDIDATES) {
+        try {
+          const res = await fetch(`${candidate}/${CLOUD_NODE}/meta.json`);
+          if (res.status === 401 || res.status === 403) {
+            activeFirebaseBaseUrl = candidate;
+            cloudSyncStatus = 'permission_denied';
+            updateCloudSyncBadge();
+            return;
+          }
+          if (res.ok) {
+            activeFirebaseBaseUrl = candidate;
+            cloudSyncStatus = 'connected';
+            updateCloudSyncBadge();
+            const meta = await res.json();
+            if (!meta) {
+              // Empty DB — seed it once with our real 12+1 roster & initial state
+              await pushStateToCloud();
+            } else if (meta.updatedAt && meta.updatedAt > lastCloudTimestamp) {
+              const pRes = await fetch(`${activeFirebaseBaseUrl}/${CLOUD_NODE}/payload.json`);
+              if (pRes.ok) {
+                const payload = await pRes.json();
+                lastCloudTimestamp = meta.updatedAt;
+                applyRemoteCloudPayload(payload, meta.actorName);
+              }
+            }
+            return;
+          }
+        } catch (e) {}
+      }
+      cloudSyncStatus = 'offline';
+      updateCloudSyncBadge();
+    }
+
+    async function pollCloudSync(forceFetch) {
+      try {
+        const res = await fetch(`${activeFirebaseBaseUrl}/${CLOUD_NODE}/meta.json`);
+        if (res.status === 401 || res.status === 403) {
+          cloudSyncStatus = 'permission_denied';
+          updateCloudSyncBadge();
+          return;
+        }
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        cloudSyncStatus = 'connected';
+        updateCloudSyncBadge();
+        const meta = await res.json();
+        if (!meta) {
+          await pushStateToCloud();
+          return;
+        }
+        const shouldPull = forceFetch || (meta.updatedAt && meta.updatedAt > lastCloudTimestamp && meta.updatedBy !== CLIENT_DEVICE_ID);
+        if (shouldPull) {
+          const pRes = await fetch(`${activeFirebaseBaseUrl}/${CLOUD_NODE}/payload.json`);
+          if (pRes.ok) {
+            const payload = await pRes.json();
+            lastCloudTimestamp = meta.updatedAt || Date.now();
+            if (payload) applyRemoteCloudPayload(payload, meta.actorName);
+          }
+        }
+      } catch (e) {
+        if (cloudSyncStatus !== 'permission_denied') {
+          cloudSyncStatus = 'offline';
+          updateCloudSyncBadge();
+        }
+      }
+    }
+
+    document.addEventListener('focusout', () => {
+      if (pendingRemoteRender) {
+        pendingRemoteRender = false;
+        setTimeout(() => { if (typeof renderAll === 'function') renderAll(); }, 150);
+      }
+    });
+
+    // =========================================================================
+    // 26. EXCLUSIVE DEVELOPER CONSOLE («قناة المطور») — SUPERADMIN ONLY
+    // =========================================================================
+    const DEV_EVENT_LOG = [];
+    function logDevEvent(kind, msg) {
+      DEV_EVENT_LOG.unshift({
+        time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        kind,
+        msg
+      });
+      if (DEV_EVENT_LOG.length > 25) DEV_EVENT_LOG.pop();
+    }
+
+    function devImpersonateAccount(targetAccId) {
+      const cur = getCurrentAccount();
+      if (!cur || cur.roleKey !== 'superadmin') return;
+      state.v4.devImpersonateOriginId = cur.id;
+      loginAsAccountById(targetAccId, false);
+      renderDevImpersonationBanner();
+      logDevEvent('معاينة', `تقمّص واجهة الحساب (${targetAccId})`);
+    }
+
+    function devReturnToDeveloperAccount() {
+      const originId = (state.v4 && state.v4.devImpersonateOriginId) || 'ACC-P00';
+      state.v4.devImpersonateOriginId = null;
+      loginAsAccountById(originId, true);
+      state.activeTab = 'developer';
+      renderDevImpersonationBanner();
+      renderAll();
+      showToast('🛠️ تم الرجوع فوراً إلى حساب المطور (السوبر أدمن)', 'success');
+    }
+
+    function renderDevImpersonationBanner() {
+      let bar = document.getElementById('dev-impersonate-bar');
+      const originId = state.v4 && state.v4.devImpersonateOriginId;
+      const cur = getCurrentAccount();
+      if (!originId || !cur || cur.id === originId) {
+        if (bar) bar.remove();
+        return;
+      }
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'dev-impersonate-bar';
+        bar.className = 'fixed top-2 left-1/2 -translate-x-1/2 z-[120] bg-amber-400 text-slate-950 px-4 py-2 rounded-full shadow-2xl border-2 border-[#12264A] flex items-center gap-3 text-xs font-black no-print';
+        document.body.appendChild(bar);
+      }
+      bar.innerHTML = `
+        <span>👁️ وضع معاينة المطور: أنت تشاهد واجهة (${cur.nameAr} — ${cur.roleAr})</span>
+        <button type="button" onclick="devReturnToDeveloperAccount()" class="px-3 py-1 rounded-full bg-[#12264A] text-white hover:bg-indigo-900 transition cursor-pointer">↩️ العودة لقناة المطور</button>
+      `;
+    }
+
+    function devQuickChangePassword(accId) {
+      const cur = getCurrentAccount();
+      if (!cur || cur.roleKey !== 'superadmin') return;
+      const target = state.accounts.find(a => a.id === accId);
+      if (!target) return;
+      const np = prompt(`أدخل كلمة المرور الجديدة لحساب ${target.nameAr} (${target.email}):`, target.pass || '');
+      if (!np || np.trim().length < 4) {
+        if (np !== null) showToast('كلمة المرور يجب أن تكون 4 أحرف/أرقام على الأقل', 'error');
+        return;
+      }
+      target.pass = np.trim();
+      saveState();
+      logDevEvent('حسابات', `تغيير كلمة مرور ${target.nameAr}`);
+      showToast(`✅ تم تحديث كلمة مرور ${target.nameAr} ومزامنتها لحظياً`, 'success');
+      renderAll();
+    }
+
+    function devUpdateFirebaseUrl() {
+      const inp = document.getElementById('dev-fb-url-input');
+      if (!inp) return;
+      const raw = inp.value.trim().replace(/\/+$/, '');
+      if (!raw.startsWith('https://')) {
+        showToast('يرجى إدخال رابط Firebase صحيح يبدأ بـ https://', 'error');
+        return;
+      }
+      activeFirebaseBaseUrl = raw;
+      logDevEvent('Firebase', `تحديث الرابط إلى ${raw}`);
+      pollCloudSync(true);
+      showToast('🔄 تم تحديث رابط Firebase وجاري الاختبار...', 'info');
+    }
+
+    function devExportBackupJson() {
+      const backupObj = Object.assign({ _backupType: 'akhnaton_data_json', _exportedAt: new Date().toISOString() }, buildSharedCloudPayload());
+      const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `akhnaton_data_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      logDevEvent('نسخ احتياطي', 'تصدير نسخة البيانات فقط (JSON)');
+      showToast('✅ تم تحميل نسخة البيانات (JSON) بنجاح', 'success');
+    }
+
+    async function devExportFullSiteHtmlBackup() {
+      try {
+        let sourceHtml = '';
+        try {
+          if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+            const resp = await fetch(window.location.href, { cache: 'no-store' });
+            if (resp.ok) sourceHtml = await resp.text();
+          }
+        } catch (e) {}
+        if (!sourceHtml || !sourceHtml.includes('</html>')) {
+          sourceHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        }
+        // Remove any previous embedded backup tag
+        sourceHtml = sourceHtml.replace(/<script id="akhnaton-embedded-backup"[^>]*>[\s\S]*?<\/script>\s*/gi, '');
+        const safeJson = JSON.stringify(buildSharedCloudPayload()).replace(/<\/script/gi, '<\\/script');
+        const embedTag = `<script id="akhnaton-embedded-backup" type="application/json">${safeJson}</` + `script>\n`;
+        if (sourceHtml.includes('</body>')) {
+          sourceHtml = sourceHtml.replace('</body>', embedTag + '</body>');
+        } else {
+          sourceHtml += embedTag;
+        }
+        const stamp = new Date().toISOString().slice(0, 16).replace('T', '_').replace(':', '-');
+        const blob = new Blob([sourceHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `akhnaton_full_site_backup_${stamp}.html`;
+        a.click();
+        URL.revokeObjectURL(url);
+        logDevEvent('نسخة كاملة', 'حفظ نسخة احتياطية كاملة للموقع + البيانات (HTML)');
+        showToast('✅ تم حفظ النسخة الاحتياطية الكاملة للموقع والبيانات في ملف HTML واحد!', 'success');
+        renderAll();
+      } catch (e) {
+        showToast('❌ تعذّر إنشاء نسخة الموقع الكاملة', 'error');
+      }
+    }
+
+    async function devSaveCloudSnapshot() {
+      try {
+        const cur = getCurrentAccount();
+        const snap = {
+          savedAt: new Date().toISOString(),
+          savedBy: cur ? cur.nameAr : 'المطور',
+          payload: buildSharedCloudPayload()
+        };
+        const tsKey = 'snap_' + Date.now();
+        const res = await fetch(`${activeFirebaseBaseUrl}/${CLOUD_NODE}/backups/latest.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(snap)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        await fetch(`${activeFirebaseBaseUrl}/${CLOUD_NODE}/backups/${tsKey}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(snap)
+        });
+        logDevEvent('نسخة سحابية', 'حفظ لقطة احتياطية داخل Firebase');
+        showToast('☁️ تم حفظ نسخة احتياطية سحابية في Firebase بنجاح!', 'success');
+        renderAll();
+      } catch (e) {
+        showToast('❌ تعذّر حفظ النسخة السحابية — تأكد من الاتصال بـ Firebase', 'error');
+      }
+    }
+
+    async function devRestoreCloudSnapshot() {
+      if (!confirm('هل تريد استرجاع آخر نسخة احتياطية سحابية محفوظة في Firebase وتطبيقها على كل الأجهزة؟')) return;
+      try {
+        const res = await fetch(`${activeFirebaseBaseUrl}/${CLOUD_NODE}/backups/latest.json`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const snap = await res.json();
+        if (!snap || !snap.payload) {
+          showToast('لا توجد نسخة احتياطية سحابية محفوظة حتى الآن', 'error');
+          return;
+        }
+        applyRemoteCloudPayload(snap.payload, 'استعادة نسخة سحابية');
+        await pushStateToCloud();
+        logDevEvent('استعادة سحابية', `استرجاع نسخة محفوظة بتاريخ ${snap.savedAt || ''}`);
+        showToast('✅ تم استرجاع النسخة الاحتياطية السحابية ومزامنتها على كل الموبايلات!', 'success');
+        renderAll();
+      } catch (e) {
+        showToast('❌ تعذّر استرجاع النسخة السحابية', 'error');
+      }
+    }
+
+    function devImportBackupJson(inp) {
+      const file = inp.files && inp.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || !Array.isArray(parsed.accounts)) throw new Error('ملف غير صالح');
+          const myId = state.v4.authAccountId;
+          Object.assign(state, parsed);
+          if (state.v4) state.v4.authAccountId = myId;
+          saveState();
+          pushStateToCloud();
+          logDevEvent('استعادة', 'استيراد نسخة احتياطية JSON ورفعها للسحابة');
+          showToast('✅ تم استعادة النسخة الاحتياطية ومزامنتها على كل الأجهزة', 'success');
+          renderAll();
+        } catch (e) {
+          showToast('❌ ملف النسخة الاحتياطية غير صالح', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function devResetPilotDataKeepAccounts() {
+      if (!confirm('هل تريد تصفير بيانات التجربة (البلاغات، الطوارئ، أذونات الخروج، العيادة، طوابير PR وغرفة الانضباط) مع الإبقاء على حسابات الموظفين وصورهم؟')) return;
+      const savedAccounts = JSON.parse(JSON.stringify(state.accounts || []));
+      const myId = state.v4.authAccountId;
+      const def = getDefaultState();
+      state.activeEmergency = null;
+      state.emergencyHistory = [];
+      state.students = JSON.parse(JSON.stringify(def.students));
+      if (state.v3) {
+        state.v3.prQueue = [];
+        state.v3.detentionQueue = [];
+      }
+      if (state.v4) {
+        state.v4.activePasses = [];
+        state.v4.exitHistory = [];
+        state.v4.clinicLogs = [];
+        state.v4.attendanceRecords = {};
+        state.v4.absenteeDispatches = [];
+        state.v4.authAccountId = myId;
+      }
+      state.accounts = savedAccounts;
+      saveState();
+      pushStateToCloud();
+      logDevEvent('تصفير', 'تم تصفير بيانات التجربة مع الحفاظ على الحسابات');
+      showToast('🧹 تم تصفير بيانات التجربة بنجاح مع حفظ كل الحسابات والصور!', 'success');
+      renderAll();
+    }
+
+    function renderDeveloperView() {
+      const cur = getCurrentAccount();
+      if (!cur || cur.roleKey !== 'superadmin') {
+        return `<div class="max-w-xl mx-auto my-12 p-8 bg-white rounded-3xl border border-rose-200 text-center shadow-lg">
+          <div class="text-4xl mb-2">🔒</div>
+          <h3 class="text-lg font-black text-rose-800">قناة حصرية للمطور والسوبر أدمن فقط</h3>
+          <p class="text-xs text-slate-600 mt-1">لا تملك صلاحية الدخول إلى لوحة التحكم التقنية.</p>
+        </div>`;
+      }
+
+      const statusBadge = cloudSyncStatus === 'connected'
+        ? '<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">🟢 متصل لحظياً بـ Firebase</span>'
+        : cloudSyncStatus === 'permission_denied'
+        ? '<span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-black">🔴 صلاحيات Rules مقفولة</span>'
+        : '<span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-black">🟡 وضع محلي / جاري الربط</span>';
+
+      const lastSyncStr = lastCloudTimestamp ? new Date(lastCloudTimestamp).toLocaleTimeString('ar-EG') : 'لم تتم مزامنة بعد';
+
+      return `
+        <div class="max-w-6xl mx-auto space-y-5 animate-fade-up">
+          <!-- Developer Hero -->
+          <div class="bg-slate-950 text-white rounded-3xl p-6 shadow-xl border border-slate-800 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="inline-block bg-amber-400 text-slate-950 text-[10px] font-black px-2.5 py-0.5 rounded-full mb-1.5">🛠️ DEVELOPER CONSOLE — حصري للمطور فقط</span>
+              <h2 class="text-xl font-black">قناة المطور وإدارة البث اللحظي</h2>
+              <p class="text-xs text-slate-300 mt-1">تحكم كامل في Firebase، كلمات المرور، معاينة واجهات الموظفين، والنسخ الاحتياطي — مخفية تماماً عن باقي الأدوار.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${statusBadge}
+              <span class="px-3 py-1 rounded-full bg-slate-800 text-slate-200 text-[11px] font-mono">Device: ${CLIENT_DEVICE_ID}</span>
+            </div>
+          </div>
+
+          <!-- Grid: Firebase Sync + Backup/Reset -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Firebase Live Control -->
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-black text-[#12264A] flex items-center gap-2">🔥 إدارة المزامنة اللحظية (Firebase RTDB)</h3>
+                <span class="text-[11px] font-bold text-slate-500">آخر مزامنة: ${lastSyncStr}</span>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">رابط قاعدة البيانات النشط</label>
+                <div class="flex gap-2">
+                  <input id="dev-fb-url-input" type="text" dir="ltr" value="${activeFirebaseBaseUrl}" class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-mono font-bold" />
+                  <button type="button" onclick="devUpdateFirebaseUrl()" class="px-3.5 py-2 rounded-xl bg-[#12264A] hover:bg-indigo-900 text-white text-xs font-black cursor-pointer">تحديث</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="pollCloudSync(true); logDevEvent('مزامنة', 'سحب يدوي من السحابة'); renderAll();" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow cursor-pointer">🔄 سحب آخر تحديث من السحابة</button>
+                <button type="button" onclick="pushStateToCloud(); logDevEvent('مزامنة', 'رفع يدوي إلى السحابة'); showToast('☁️ تم رفع الحالة الحالية إلى Firebase', 'success');" class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow cursor-pointer">☁️ دفع حالتي الحالية للسحابة</button>
+              </div>
+            </div>
+
+            <!-- Backup & Pilot Reset -->
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3">
+              <h3 class="text-sm font-black text-[#12264A]">💾 النسخ الاحتياطي الشامل (الموقع + البيانات)</h3>
+              <button type="button" onclick="devExportFullSiteHtmlBackup()" class="w-full py-2.5 px-4 rounded-xl bg-[#12264A] hover:bg-indigo-900 text-white text-xs font-black shadow-md border border-amber-400 cursor-pointer flex items-center justify-center gap-2">
+                <span>📦 حفظ نسخة احتياطية كاملة للموقع + البيانات معاً (ملف HTML جاهز للتشغيل)</span>
+              </button>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="devExportBackupJson()" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-black shadow cursor-pointer">⬇️ حفظ البيانات فقط (JSON)</button>
+                <label class="py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-black shadow text-center cursor-pointer">
+                  ⬆️ استعادة بيانات (JSON)
+                  <input type="file" accept=".json" onchange="devImportBackupJson(this)" class="hidden" />
+                </label>
+                <button type="button" onclick="devSaveCloudSnapshot()" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black shadow cursor-pointer">☁️ حفظ نسخة سحابية (Firebase)</button>
+                <button type="button" onclick="devRestoreCloudSnapshot()" class="py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-[11px] font-black shadow cursor-pointer">⏪ استرجاع آخر نسخة سحابية</button>
+              </div>
+              <button type="button" onclick="devResetPilotDataKeepAccounts()" class="w-full py-2 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 text-[11px] font-black transition cursor-pointer">
+                🧹 تصفير بيانات التجربة الوهمية (مع حفظ الحسابات والصور)
+              </button>
+            </div>
+          </div>
+
+          <!-- Accounts & Instant Role Preview Table -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-black text-[#12264A]">👥 التحكم في الحسابات ومعاينة واجهات المشاركين (${state.accounts.length} حساب)</h3>
+              <span class="text-[11px] font-bold text-slate-500">اضغط «معاينة الواجهة» لتجربة شاشة أي مشارك بضغطة زر</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-right border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                    <th class="py-2.5 px-3">الموظف</th>
+                    <th class="py-2.5 px-3">الدور الصلاحي</th>
+                    <th class="py-2.5 px-3">البريد الإلكتروني</th>
+                    <th class="py-2.5 px-3">كلمة المرور</th>
+                    <th class="py-2.5 px-3 text-center">إجراءات المطور</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${state.accounts.map(a => `
+                    <tr class="hover:bg-slate-50">
+                      <td class="py-2.5 px-3 font-black text-slate-900 flex items-center gap-2">
+                        <img src="${getAccountAvatar(a)}" class="w-7 h-7 rounded-full object-cover border border-slate-200" />
+                        <span>${a.nameAr}</span>
+                      </td>
+                      <td class="py-2.5 px-3">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${a.roleKey === 'superadmin' ? 'bg-amber-400 text-slate-950' : a.roleKey === 'discipline' ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700'}">${a.roleAr} (${a.roleKey})</span>
+                      </td>
+                      <td class="py-2.5 px-3 font-mono text-[11px] text-slate-600" dir="ltr">${a.email}</td>
+                      <td class="py-2.5 px-3 font-mono font-black text-indigo-700" dir="ltr">${a.pass || '—'}</td>
+                      <td class="py-2.5 px-3">
+                        <div class="flex items-center justify-center gap-1.5">
+                          <button type="button" onclick="devQuickChangePassword('${a.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold cursor-pointer">🔑 كلمة المرور</button>
+                          ${a.id !== cur.id ? `<button type="button" onclick="devImpersonateAccount('${a.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold cursor-pointer">👁️ معاينة الواجهة</button>` : '<span class="text-[10px] font-bold text-emerald-700 px-2">حسابك الحالي</span>'}
+                        </div>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Live Event Log -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-2">
+            <h3 class="text-sm font-black text-[#12264A]">📜 سجل أحداث المطور والبث اللحظي</h3>
+            ${DEV_EVENT_LOG.length === 0 ? `<p class="text-xs text-slate-400 font-bold py-2">لا توجد أحداث مسجّلة بعد في هذه الجلسة.</p>` : `
+              <div class="space-y-1.5 max-h-48 overflow-y-auto">
+                ${DEV_EVENT_LOG.map(ev => `
+                  <div class="flex items-center justify-between text-xs bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-100">
+                    <div class="flex items-center gap-2">
+                      <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-black">${ev.kind}</span>
+                      <span class="font-bold text-slate-800">${ev.msg}</span>
+                    </div>
+                    <span class="text-[10px] font-mono text-slate-500">${ev.time}</span>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // Hook impersonation banner into renderAll
+    const _origRenderAllForDev = renderAll;
+    renderAll = function() {
+      _origRenderAllForDev();
+      renderDevImpersonationBanner();
+    };
+
     // Initialize v4 data immediately on startup
     ensureV4Data();
+    renderAuthLoginGate();
+    discoverAndConnectFirebase();
+    setInterval(() => { pollCloudSync(false); }, 2500);
 
 </script>
 
