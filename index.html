@@ -1592,7 +1592,7 @@
     function getDefaultAuthDeviceMode() {
       const forced = getForcedUrlDeviceMode();
       if (forced) return forced;
-      return getDefaultAuthDeviceMode();
+      return isLikelyMobileDevice() ? 'mobile' : 'smartboard';
     }
 
     function isLikelyMobileDevice() {
@@ -4849,6 +4849,10 @@
     // 17. SOS EMERGENCY SYSTEM & OVERLAYS
     // =========================================================================
     function openSosModal() {
+      if (typeof isAfterHoursReadOnlyActive === 'function' && isAfterHoursReadOnlyActive()) {
+        showReadOnlyBlockedToast();
+        return;
+      }
       openModal(`
         <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 animate-fade-up border-t-4 border-rose-600 space-y-3">
           <div class="flex justify-between items-center"><h3 class="text-base font-extrabold text-rose-600 flex items-center gap-2"><i data-lucide="siren" class="w-5 h-5"></i> ${t('sosModalTitle')}</h3><button onclick="closeModal()" class="p-1"><i data-lucide="x" class="w-5 h-5"></i></button></div>
@@ -4875,6 +4879,10 @@
     }
 
     function launchSos() {
+      if (typeof isAfterHoursReadOnlyActive === 'function' && isAfterHoursReadOnlyActive()) {
+        showReadOnlyBlockedToast();
+        return;
+      }
       const flr = FLOORS.find(f => f.id === document.getElementById('sos-flr').value) || FLOORS[1];
       const rsn = SOS_REASONS.find(r => r.id === document.getElementById('sos-rsn').value) || SOS_REASONS[0];
       const activeTeacher = getAccount(state.smartboard.loggedInTeacherId);
@@ -5097,6 +5105,7 @@
       else if (state.activeTab === 'accounts') main.innerHTML = renderAccountsView();
       else if (state.activeTab === 'profile') main.innerHTML = renderMyProfileView();
       else if (state.activeTab === 'guide') main.innerHTML = renderGuideView();
+      if (typeof applyAfterHoursReadOnlyBannerAndState === 'function') applyAfterHoursReadOnlyBannerAndState();
       renderOverlays();
       renderAuthLoginGate();
       lucide.createIcons();
@@ -6723,6 +6732,23 @@
       if (!state.v4.customViolations) state.v4.customViolations = [];
       if (!state.v4.teacherNotifications) state.v4.teacherNotifications = [];
       if (!state.v4.munRequests) state.v4.munRequests = [];
+      if (!state.v4.schoolHours || typeof state.v4.schoolHours !== 'object') {
+        state.v4.schoolHours = {
+          enabled: true,
+          startTime: '08:00',
+          endTime: '15:15',
+          workDays: [0, 1, 2, 3, 4],
+          mode: 'readonly',
+          manualOverrideOpen: false
+        };
+      } else {
+        if (typeof state.v4.schoolHours.enabled !== 'boolean') state.v4.schoolHours.enabled = true;
+        if (!state.v4.schoolHours.startTime) state.v4.schoolHours.startTime = '08:00';
+        if (!state.v4.schoolHours.endTime) state.v4.schoolHours.endTime = '15:15';
+        if (!Array.isArray(state.v4.schoolHours.workDays)) state.v4.schoolHours.workDays = [0, 1, 2, 3, 4];
+        if (!state.v4.schoolHours.mode) state.v4.schoolHours.mode = 'readonly';
+        if (typeof state.v4.schoolHours.manualOverrideOpen !== 'boolean') state.v4.schoolHours.manualOverrideOpen = false;
+      }
       if (!state.v4.supervisorHandovers) state.v4.supervisorHandovers = [];
       if (!state.v4.activePasses) state.v4.activePasses = [];
       if (!state.v4.exitHistory) state.v4.exitHistory = [];
@@ -9120,11 +9146,26 @@
       if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
     }
 
+    let langPickedInMemory = false;
+
+    function markLanguagePicked() {
+      langPickedInMemory = true;
+      try { sessionStorage.setItem(LANG_PICKED_SESSION_KEY, '1'); } catch (e) {}
+      try { localStorage.setItem(LANG_PICKED_SESSION_KEY, '1'); } catch (e) {}
+    }
+
+    function isLanguagePicked() {
+      if (langPickedInMemory) return true;
+      try { if (sessionStorage.getItem(LANG_PICKED_SESSION_KEY) === '1') return true; } catch (e) {}
+      try { if (localStorage.getItem(LANG_PICKED_SESSION_KEY) === '1') return true; } catch (e) {}
+      return false;
+    }
+
     function selectInitialLanguage(langCode) {
       state.lang = langCode === 'en' ? 'en' : 'ar';
       document.documentElement.lang = state.lang;
       document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
-      try { sessionStorage.setItem(LANG_PICKED_SESSION_KEY, '1'); localStorage.setItem(LANG_PICKED_SESSION_KEY, '1'); } catch (e) {}
+      markLanguagePicked();
       saveState();
       renderAuthLoginGate();
     }
@@ -9133,7 +9174,7 @@
       state.lang = state.lang === 'ar' ? 'en' : 'ar';
       document.documentElement.lang = state.lang;
       document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
-      try { sessionStorage.setItem(LANG_PICKED_SESSION_KEY, '1'); localStorage.setItem(LANG_PICKED_SESSION_KEY, '1'); } catch (e) {}
+      markLanguagePicked();
       saveState();
       renderAuthLoginGate();
     }
@@ -9538,8 +9579,7 @@
       }
       gate.classList.remove('hidden');
 
-      let langPicked = false;
-      try { langPicked = sessionStorage.getItem(LANG_PICKED_SESSION_KEY) === '1' || localStorage.getItem(LANG_PICKED_SESSION_KEY) === '1'; } catch (e) {}
+      const langPicked = isLanguagePicked();
 
       // Step 1: First-Launch Display Language Selection Prompt
       if (!langPicked) {
@@ -11212,6 +11252,9 @@
             </div>
           </div>
 
+          <!-- School Operating Hours & After-Hours Auto Read-Only Control -->
+          ${renderSchoolHoursControlCard()}
+
           <!-- Accounts & Instant Role Preview Table -->
           <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -11284,6 +11327,350 @@
       _origRenderAllForDev();
       renderDevImpersonationBanner();
     };
+
+    // =========================================================================
+    // SCHOOL OPERATING HOURS & AFTER-HOURS AUTOMATIC READ-ONLY ENGINE
+    // Official Hours: 08:00 AM – 03:15 PM, Sunday–Thursday (Exempt: Admin & SuperAdmin)
+    // =========================================================================
+    const SCHOOL_HOURS_SAFE_ONCLICK_ALLOWLIST = new Set([
+      'switchTab', 'scrollNavTabs', 'selectClassManually', 'selectHodClassFilter',
+      'selectHodTeacher', 'setSupervisorAttClassFilter', 'setSupervisorSubTab',
+      'setSuperAdminSubTab', 'clearGuideSearch', 'clearHomeSearch', 'clearPrSearch',
+      'clearTeacherSearch', 'togglePassesDrawer', 'toggleSmartboardStarsPodium',
+      'setSmartboardStarsCount', 'closeModal', 'closeMobileQrScannerModal',
+      'openStudentNoticeDetailModal', 'openEndOfDayDigestModal',
+      'openMobileSpecialCasesModal', 'openTeacherNotificationsModal',
+      'openLoginGateUserGuideModal', 'openAlertSoundSettingsModal',
+      'copyEndOfDayDigest', 'downloadStandaloneOfficialHTML', 'executeOfficialPrint',
+      'exportDisciplineCSV', 'exportParentPhonesList', 'exportStateJSON',
+      'printCurrentPage', 'window.print', 'window.open',
+      'logoutCurrentUser', 'requestLockOrLogoutConfirm', 'performActualLogout',
+      'lockSmartboardNow', 'openAuthLoginGate', 'toggleLanguage',
+      'selectInitialLanguage', 'switchAuthGateLanguage', 'selectAuthGateDeviceMode',
+      'toggleAuthPassVisibility', 'toggleAuthGateQr', 'refreshAuthGateQrToken',
+      'sendFirebasePasswordReset', 'openMobileQrScannerModal', 'startRealCamera',
+      'submitManualQrPairCode', 'confirmPendingSbPair', 'approveManualPairing',
+      'testNormalAlertNow', 'testUrgentSosAlertNow', 'testBrowserNotificationNow',
+      'requestBrowserNotificationPermission', 'devReturnToDeveloperAccount',
+      'toggleSchoolHoursManualOverride', 'saveSchoolHoursSettings', 'toggleSchoolHoursEnabled'
+    ]);
+
+    function parseHHMMToMinutes(hhmm, fallbackMins) {
+      const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || '').trim());
+      if (!m) return fallbackMins;
+      const h = parseInt(m[1], 10), min = parseInt(m[2], 10);
+      if (isNaN(h) || isNaN(min) || h < 0 || h > 23 || min < 0 || min > 59) return fallbackMins;
+      return h * 60 + min;
+    }
+
+    function formatHHMMAr(hhmm) {
+      const mins = parseHHMMToMinutes(hhmm, 480);
+      const h24 = Math.floor(mins / 60);
+      const m = String(mins % 60).padStart(2, '0');
+      const suffix = h24 >= 12 ? 'م' : 'ص';
+      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      return `${String(h12).padStart(2, '0')}:${m} ${suffix}`;
+    }
+
+    function formatHHMMEn(hhmm) {
+      const mins = parseHHMMToMinutes(hhmm, 480);
+      const h24 = Math.floor(mins / 60);
+      const m = String(mins % 60).padStart(2, '0');
+      const suffix = h24 >= 12 ? 'PM' : 'AM';
+      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      return `${h12}:${m} ${suffix}`;
+    }
+
+    function getSchoolHoursConfig() {
+      ensureV4Data();
+      return state.v4.schoolHours;
+    }
+
+    function getSchoolHoursStatus(accOverride, nowOverride) {
+      const cfg = getSchoolHoursConfig();
+      const now = nowOverride instanceof Date ? nowOverride : new Date();
+      const acc = accOverride !== undefined ? accOverride : (typeof getCurrentAccount === 'function' ? getCurrentAccount() : null);
+      const day = now.getDay(); // 0=Sun .. 6=Sat
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const startMins = parseHHMMToMinutes(cfg.startTime, 480); // 08:00
+      const endMins = parseHHMMToMinutes(cfg.endTime, 915);     // 15:15
+      const workDays = Array.isArray(cfg.workDays) && cfg.workDays.length ? cfg.workDays : [0, 1, 2, 3, 4];
+
+      const isWorkDay = workDays.includes(day);
+      const isWithinTime = nowMins >= startMins && nowMins <= endMins;
+      const isWithinHours = isWorkDay && isWithinTime;
+      const isAfterHours = !isWithinHours;
+      const isExemptRole = !!(acc && (acc.roleKey === 'superadmin' || acc.roleKey === 'admin'));
+      const isReadOnlyNow = !!(cfg.enabled && !cfg.manualOverrideOpen && isAfterHours && !isExemptRole);
+
+      const dayNamesAr = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+      const dayNamesEn = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      let nextOpenAr = formatHHMMAr(cfg.startTime);
+      let nextOpenEn = formatHHMMEn(cfg.startTime);
+      if (isWorkDay && nowMins < startMins) {
+        nextOpenAr = `اليوم الساعة ${formatHHMMAr(cfg.startTime)}`;
+        nextOpenEn = `Today at ${formatHHMMEn(cfg.startTime)}`;
+      } else {
+        for (let offset = 1; offset <= 7; offset++) {
+          const candDay = (day + offset) % 7;
+          if (workDays.includes(candDay)) {
+            const prefixAr = offset === 1 ? `غداً (${dayNamesAr[candDay]})` : `يوم ${dayNamesAr[candDay]}`;
+            const prefixEn = offset === 1 ? `Tomorrow (${dayNamesEn[candDay]})` : dayNamesEn[candDay];
+            nextOpenAr = `${prefixAr} الساعة ${formatHHMMAr(cfg.startTime)}`;
+            nextOpenEn = `${prefixEn} at ${formatHHMMEn(cfg.startTime)}`;
+            break;
+          }
+        }
+      }
+
+      return {
+        cfg, isWorkDay, isWithinTime, isWithinHours, isAfterHours,
+        isExemptRole, isReadOnlyNow, nextOpenAr, nextOpenEn,
+        startLabelAr: formatHHMMAr(cfg.startTime),
+        endLabelAr: formatHHMMAr(cfg.endTime),
+        startLabelEn: formatHHMMEn(cfg.startTime),
+        endLabelEn: formatHHMMEn(cfg.endTime)
+      };
+    }
+
+    function isAfterHoursReadOnlyActive() {
+      const cur = typeof getCurrentAccount === 'function' ? getCurrentAccount() : null;
+      if (!cur) return false;
+      return getSchoolHoursStatus(cur).isReadOnlyNow;
+    }
+
+    function showReadOnlyBlockedToast() {
+      const st = getSchoolHoursStatus();
+      showToast(
+        L(
+          `🔒 انتهى اليوم الدراسي (${st.startLabelAr} – ${st.endLabelAr}) — القناة حالياً في وضع «القراءة فقط». تُفتح ${st.nextOpenAr}.`,
+          `🔒 School day ended (${st.startLabelEn} – ${st.endLabelEn}) — Channel is Read-Only. Reopens ${st.nextOpenEn}.`
+        ),
+        'warning'
+      );
+    }
+
+    function applyAfterHoursReadOnlyBannerAndState() {
+      const cur = typeof getCurrentAccount === 'function' ? getCurrentAccount() : null;
+      const main = document.getElementById('app-main');
+      if (!main || !cur) {
+        if (document.body && document.body.classList) document.body.classList.remove('afterhours-readonly-mode');
+        return;
+      }
+      const st = getSchoolHoursStatus(cur);
+      if (document.body && document.body.classList) {
+        document.body.classList.toggle('afterhours-readonly-mode', st.isReadOnlyNow);
+      }
+
+      let bannerHtml = '';
+      if (st.isReadOnlyNow) {
+        bannerHtml = `
+          <div id="school-hours-readonly-banner" class="max-w-7xl mx-auto mb-4 rounded-2xl bg-gradient-to-l from-[#12264A] via-slate-900 to-[#12264A] text-white border-2 border-amber-400/80 px-4 py-3.5 shadow-lg flex flex-wrap items-center justify-between gap-3 animate-fade-up">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-xl shrink-0">🔒</div>
+              <div>
+                <div class="text-xs sm:text-sm font-black text-amber-300">
+                  ${L('انتهى اليوم الدراسي — القناة في وضع «القراءة فقط»', 'School Day Ended — Channel is in Read-Only Mode')}
+                </div>
+                <p class="text-[11px] font-bold text-slate-200 mt-0.5 leading-relaxed">
+                  ${L(
+                    `مواعيد العمل الرسمية: الأحد – الخميس (${st.startLabelAr} إلى ${st.endLabelAr}). يمكنك استعراض السجلات والتقارير فقط، بينما تم إيقاف التسجيل والتحويلات ونداءات الطوارئ (SOS) حتى ${st.nextOpenAr}.`,
+                    `Official Hours: Sun – Thu (${st.startLabelEn} to ${st.endLabelEn}). Viewing records & reports is available; logging, referrals, and SOS alerts are paused until ${st.nextOpenEn}.`
+                  )}
+                </p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black shrink-0">
+              👁️ ${L('للقراءة فقط', 'Read-Only')}
+            </span>
+          </div>
+        `;
+      } else if (st.isExemptRole && st.cfg.enabled && st.isAfterHours) {
+        bannerHtml = `
+          <div id="school-hours-admin-banner" class="max-w-7xl mx-auto mb-4 rounded-2xl ${st.cfg.manualOverrideOpen ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-amber-50 border-amber-300 text-amber-950'} border px-4 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-extrabold flex items-center gap-2">
+              <span>${st.cfg.manualOverrideOpen ? '🔓' : '🌙'}</span>
+              <span>
+                ${st.cfg.manualOverrideOpen
+                  ? L('الفتح الاستثنائي مُفعّل حالياً لجميع القنوات (خارج ساعات العمل الرسمية).', 'Manual After-Hours Override is ON — All staff channels are currently open.')
+                  : L(`خارج ساعات العمل الرسمية (${st.startLabelAr} – ${st.endLabelAr}): قنوات المعلمين والأخصائيين في وضع «القراءة فقط» حالياً (صلاحية الإدارة مفتوحة).`, `After School Hours (${st.startLabelEn} – ${st.endLabelEn}): Staff channels are in Read-Only mode (Admin access open).`)}
+              </span>
+            </div>
+            <button type="button" onclick="toggleSchoolHoursManualOverride()" class="px-3 py-1.5 rounded-xl text-[11px] font-black shadow-sm cursor-pointer transition ${st.cfg.manualOverrideOpen ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-[#12264A] hover:bg-indigo-900 text-amber-300'}">
+              ${st.cfg.manualOverrideOpen ? L('🔒 العودة للغلق التلقائي', '🔒 Return to Auto Read-Only') : L('🔓 فتح استثنائي للجميع الآن', '🔓 Temporary Override Open')}
+            </button>
+          </div>
+        `;
+      }
+
+      if (bannerHtml) {
+        main.innerHTML = bannerHtml + main.innerHTML;
+      }
+    }
+
+    function toggleSchoolHoursManualOverride() {
+      const cur = getCurrentAccount();
+      if (!cur || (cur.roleKey !== 'superadmin' && cur.roleKey !== 'admin')) return;
+      const cfg = getSchoolHoursConfig();
+      cfg.manualOverrideOpen = !cfg.manualOverrideOpen;
+      saveState();
+      if (typeof pushStateToCloud === 'function') pushStateToCloud();
+      if (typeof logDevEvent === 'function') {
+        logDevEvent('ساعات العمل', cfg.manualOverrideOpen ? 'تفعيل الفتح الاستثنائي بعد الدوام' : 'إيقاف الفتح الاستثنائي والعودة للغلق التلقائي');
+      }
+      showToast(
+        cfg.manualOverrideOpen
+          ? L('🔓 تم فتح جميع القنوات استثنائياً لجميع الموظفين', '🔓 All staff channels temporarily opened')
+          : L('🔒 تم تفعيل وضع القراءة فقط التلقائي خارج ساعات العمل', '🔒 Returned to automatic after-hours Read-Only mode'),
+        'success'
+      );
+      renderAll();
+    }
+
+    function toggleSchoolHoursEnabled() {
+      const cur = getCurrentAccount();
+      if (!cur || (cur.roleKey !== 'superadmin' && cur.roleKey !== 'admin')) return;
+      const cfg = getSchoolHoursConfig();
+      cfg.enabled = !cfg.enabled;
+      saveState();
+      if (typeof pushStateToCloud === 'function') pushStateToCloud();
+      showToast(
+        cfg.enabled
+          ? L('✅ تم تفعيل الغلق التلقائي للقنوات بعد اليوم الدراسي', '✅ Automatic after-hours Read-Only enabled')
+          : L('⚠️ تم إيقاف الغلق التلقائي (القنوات مفتوحة 24 ساعة)', '⚠️ Automatic after-hours Read-Only disabled'),
+        'info'
+      );
+      renderAll();
+    }
+
+    function saveSchoolHoursSettings() {
+      const cur = getCurrentAccount();
+      if (!cur || (cur.roleKey !== 'superadmin' && cur.roleKey !== 'admin')) return;
+      const cfg = getSchoolHoursConfig();
+      const startEl = document.getElementById('dev-sh-start');
+      const endEl = document.getElementById('dev-sh-end');
+      const dayBoxes = document.querySelectorAll('input[name="dev-sh-day"]:checked');
+      if (startEl && startEl.value) cfg.startTime = startEl.value;
+      if (endEl && endEl.value) cfg.endTime = endEl.value;
+      const pickedDays = Array.from(dayBoxes).map(b => parseInt(b.value, 10)).filter(n => !isNaN(n));
+      if (pickedDays.length > 0) cfg.workDays = pickedDays;
+      saveState();
+      if (typeof pushStateToCloud === 'function') pushStateToCloud();
+      if (typeof logDevEvent === 'function') {
+        logDevEvent('ساعات العمل', `تحديث المواعيد: ${cfg.startTime} – ${cfg.endTime}`);
+      }
+      showToast(L('✅ تم حفظ ساعات العمل الرسمية ومزامنتها لجميع الأجهزة!', '✅ Official school hours saved & synced to all devices!'), 'success');
+      renderAll();
+    }
+
+    function renderSchoolHoursControlCard() {
+      const st = getSchoolHoursStatus();
+      const cfg = st.cfg;
+      const daysMeta = [
+        { d: 0, ar: 'الأحد' }, { d: 1, ar: 'الإثنين' }, { d: 2, ar: 'الثلاثاء' },
+        { d: 3, ar: 'الأربعاء' }, { d: 4, ar: 'الخميس' }, { d: 5, ar: 'الجمعة' }, { d: 6, ar: 'السبت' }
+      ];
+      return `
+        <div class="bg-white rounded-3xl border-2 border-[#12264A]/20 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-black text-[#12264A] flex items-center gap-2">⏰ ساعات العمل الرسمية والغلق التلقائي للقنوات (للقراءة فقط)</h3>
+              <p class="text-[11px] font-bold text-slate-500 mt-0.5">بعد انتهاء الدوام تتحول قنوات المعلمين والأخصائيين والفرق تلقائياً إلى وضع «القراءة فقط» (مع استثناء الإدارة والمطور).</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-black ${!cfg.enabled ? 'bg-slate-100 text-slate-600' : st.isWithinHours ? 'bg-emerald-100 text-emerald-800' : cfg.manualOverrideOpen ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-900'}">
+                ${!cfg.enabled ? '⚪ معطّل (24 ساعة)' : st.isWithinHours ? '🟢 داخل ساعات الدوام' : cfg.manualOverrideOpen ? '🔓 فتح استثنائي نشط' : '🔒 وضع القراءة فقط نشط'}
+              </span>
+              <button type="button" onclick="toggleSchoolHoursEnabled()" class="px-3 py-1.5 rounded-xl text-[11px] font-black cursor-pointer ${cfg.enabled ? 'bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">
+                ${cfg.enabled ? 'إيقاف الغلق التلقائي' : 'تفعيل الغلق التلقائي'}
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">وقت فتح القنوات صباحاً</label>
+              <input id="dev-sh-start" type="time" value="${cfg.startTime}" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-mono font-black" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">وقت الغلق (التحول للقراءة فقط)</label>
+              <input id="dev-sh-end" type="time" value="${cfg.endTime}" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-mono font-black" />
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="saveSchoolHoursSettings()" class="flex-1 py-2.5 px-3 rounded-xl bg-[#12264A] hover:bg-indigo-900 text-white text-xs font-black shadow cursor-pointer">💾 حفظ ومزامنة</button>
+              <button type="button" onclick="toggleSchoolHoursManualOverride()" class="py-2.5 px-3 rounded-xl text-xs font-black cursor-pointer ${cfg.manualOverrideOpen ? 'bg-rose-600 text-white' : 'bg-amber-400 text-slate-950'}">
+                ${cfg.manualOverrideOpen ? '🔒 إنهاء الفتح' : '🔓 فتح استثنائي'}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1.5">أيام العمل الرسمية:</label>
+            <div class="flex flex-wrap gap-2">
+              ${daysMeta.map(item => `
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-extrabold cursor-pointer ${cfg.workDays.includes(item.d) ? 'bg-indigo-50 border-indigo-300 text-[#12264A]' : 'bg-slate-50 border-slate-200 text-slate-500'}">
+                  <input type="checkbox" name="dev-sh-day" value="${item.d}" ${cfg.workDays.includes(item.d) ? 'checked' : ''} class="accent-[#12264A]" />
+                  <span>${item.ar}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Global Capture-Phase Interceptor for After-Hours Read-Only Mode
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+      document.addEventListener('click', function(e) {
+        if (!isAfterHoursReadOnlyActive()) return;
+        const target = e.target && e.target.closest ? e.target.closest('button, [onclick]') : null;
+        if (!target) return;
+        // Never block auth gate, header navigation, or modal close buttons
+        if (target.closest('#auth-login-gate') || target.closest('header') || target.closest('nav')) return;
+        const inMainOrModal = !!(target.closest('#app-main') || target.closest('#modal-root') || target.closest('#floating-actions-stack'));
+        if (!inMainOrModal) return;
+
+        const oc = (target.getAttribute('onclick') || '').trim();
+        if (oc) {
+          const m = /^(?:event\.stopPropagation\(\);\s*)?([A-Za-z0-9_$.]+)\s*\(/.exec(oc);
+          const fnName = m ? m[1] : '';
+          if (fnName && SCHOOL_HOURS_SAFE_ONCLICK_ALLOWLIST.has(fnName)) return;
+          // Block any operational write/action handler
+          e.preventDefault();
+          e.stopPropagation();
+          showReadOnlyBlockedToast();
+          return;
+        }
+        // Block form submit buttons inside #app-main / #modal-root
+        if (target.tagName === 'BUTTON' && (target.type === 'submit' || target.closest('form'))) {
+          e.preventDefault();
+          e.stopPropagation();
+          showReadOnlyBlockedToast();
+        }
+      }, true);
+
+      document.addEventListener('submit', function(e) {
+        if (!isAfterHoursReadOnlyActive()) return;
+        const form = e.target;
+        if (!form || (form.closest && form.closest('#auth-login-gate'))) return;
+        e.preventDefault();
+        e.stopPropagation();
+        showReadOnlyBlockedToast();
+      }, true);
+    }
+
+    let _lastAfterHoursReadOnlyFlag = null;
+    setInterval(() => {
+      try {
+        const curFlag = isAfterHoursReadOnlyActive();
+        if (_lastAfterHoursReadOnlyFlag !== null && curFlag !== _lastAfterHoursReadOnlyFlag) {
+          _lastAfterHoursReadOnlyFlag = curFlag;
+          if (typeof renderAll === 'function') renderAll();
+        } else {
+          _lastAfterHoursReadOnlyFlag = curFlag;
+        }
+      } catch (e) {}
+    }, 30000);
 
     // Initialize v4 data & incoming QR pairing param immediately on startup
     ensureV4Data();
