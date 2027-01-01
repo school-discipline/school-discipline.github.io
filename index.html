@@ -17,6 +17,7 @@
   <!-- Firebase App & Authentication SDK (Production Security v5.0) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -168,27 +169,8 @@
 
   <!-- ==================== 2. COMPACT CONTROL TOOLBAR ==================== -->
   <div id="control-toolbar" class="bg-slate-900/95 text-white border-b border-slate-800 no-print">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
-      <!-- Server Time Simulator -->
-      <div class="flex flex-wrap items-center gap-1.5">
-        <span class="text-[11px] text-slate-400 font-bold flex items-center gap-1">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="clock" aria-hidden="true" class="lucide lucide-clock w-3.5 h-3.5 text-amber-400"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
-          <span id="tb-time-label">توقيت الخادم:</span>
-        </span>
-        <div id="time-sim-pills" class="flex flex-wrap gap-1">
-        <button onclick="setServerTime('10:15')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition bg-amber-400 text-slate-950 shadow">
-          10:15 ص (الكل مفتوح)
-        </button>
-      
-        <button onclick="setServerTime('14:55')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition bg-slate-800 text-slate-300 hover:bg-slate-700">
-          2:55 م (قفل المعلم)
-        </button>
-      
-        <button onclick="setServerTime('16:00')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition bg-slate-800 text-slate-300 hover:bg-slate-700">
-          4:00 م (الإدارة فقط)
-        </button>
-      </div>
-      </div>
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-1.5 flex flex-wrap items-center justify-end gap-2">
+
 
       <!-- Language Toggle + Print Page -->
       <div class="flex items-center gap-2">
@@ -1534,12 +1516,16 @@
       appId: "1:556075591476:web:6f68a6d18fff8bc7fa6761"
     };
     let firebaseAuthInstance = null;
+    let firebaseDbInstance = null;
     try {
       if (typeof firebase !== 'undefined') {
         if (!firebase.apps || !firebase.apps.length) {
           firebase.initializeApp(FIREBASE_WEB_CONFIG);
         }
         firebaseAuthInstance = firebase.auth();
+        if (typeof firebase.database === 'function') {
+          firebaseDbInstance = firebase.database();
+        }
       }
     } catch (e) {
       console.warn('Firebase init error:', e);
@@ -2312,9 +2298,7 @@
     function getTotalReps(s) { return (s.behaviors || []).reduce((sum, b) => sum + b.logs.length, 0); }
     function getCompletedSubjects(s) { return OFFICIAL_SUBJECTS.filter(sub => s.subjectReports && s.subjectReports[sub] && s.subjectReports[sub].comment).length; }
     function isTabLocked(tabId) {
-      if (tabId === 'guide' || tabId === 'home' || tabId === 'admin' || tabId === 'reports' || tabId === 'accounts') return false;
-      const slot = TIME_SLOTS.find(x => x.id === state.serverTime);
-      return slot ? slot.lockedTabs.includes(tabId) : false;
+      return false;
     }
 
     function computePolicy(student, simCode = '') {
@@ -2499,24 +2483,14 @@
       }
       document.getElementById('hdr-main-title').textContent = t('hdrTitle');
       document.getElementById('hdr-sub-title').textContent = t('hdrSub');
-      document.getElementById('tb-time-label').textContent = t('serverTime');
-      document.getElementById('tb-lang-btn').textContent = t('langBtn');
-      document.getElementById('tb-print-btn').textContent = t('printPage');
+      const tbLangBtn = document.getElementById('tb-lang-btn');
+      if (tbLangBtn) tbLangBtn.textContent = t('langBtn');
+      const tbPrintBtn = document.getElementById('tb-print-btn');
+      if (tbPrintBtn) tbPrintBtn.textContent = t('printPage');
 
       ensureV4Data();
-      const curPer = getCurrentPeriodInfo();
-      document.getElementById('time-sim-pills').innerHTML = TIME_SLOTS.map(slot => `
-        <button onclick="setServerTime('${slot.id}')" class="px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold transition ${state.serverTime === slot.id ? 'bg-amber-400 text-slate-950 shadow' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">
-          ${state.lang === 'ar' ? slot.ar : slot.en}
-        </button>
-      `).join('') + `
-        <button onclick="toggleScheduleMode()" class="px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold transition ${state.v4.scheduleMode === 'ramadan' ? 'bg-emerald-500 text-white shadow' : 'bg-indigo-900 text-indigo-100 hover:bg-indigo-800'}">
-          ${state.v4.scheduleMode === 'ramadan' ? '🌙 جدول رمضان' : '📅 الجدول العادي'}
-        </button>
-        <span class="px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold bg-sky-500/20 text-sky-200 border border-sky-400/30">
-          ⏱️ ${curPer.labelAr} (${curPer.start}–${curPer.end})
-        </span>
-      `;
+    ensureV5EscalationData();
+    ensureV5PrivacyData();
 
       const allNavTabs = [
         { id: 'home', label: t('tabHome'), icon: 'layout-dashboard' },
@@ -3094,10 +3068,18 @@
         return renderSmartboardLockScreen();
       }
       const activeTeacher = getAccount(state.smartboard.loggedInTeacherId);
+      const isPrivacyLocked = (typeof isTeacherPrivacyRestricted === 'function') && isTeacherPrivacyRestricted();
+      if (isPrivacyLocked && typeof isTeacherAfterHoursBlindMode === 'function' && isTeacherAfterHoursBlindMode()) {
+        return renderTeacherAfterHoursBlindPortal(activeTeacher);
+      }
+      if (isPrivacyLocked && typeof enforceTeacherCurrentPeriodClassLock === 'function') {
+        enforceTeacherCurrentPeriodClassLock();
+      }
       const rem = getSmartboardRemainingSec();
       const remStr = `${Math.floor(rem / 60)}:${String(rem % 60).padStart(2, '0')}`;
       const unreadNotifs = (state.v4.teacherNotifications || []).filter(n => !n.read).length;
       const autoDet = getAutoClassStatus();
+      const curPerInfo = getCurrentPeriodInfo();
 
       return `
         ${sharedAlertsHtml}
@@ -3107,6 +3089,7 @@
         ${renderTeacherPeriodAttendanceBar()}
 
         ${renderTeacherPendingMunBanner()}
+        ${typeof renderQuickOutOfClassIncidentBanner === "function" ? renderQuickOutOfClassIncidentBanner() : ""}
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-5 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-3">
@@ -3160,14 +3143,22 @@
             ` : ''}
           </div>
           <div class="flex flex-col items-end gap-1.5">
-            <div class="flex flex-wrap bg-slate-100 p-1 rounded-xl border border-slate-200 gap-1">
-              ${[['ALL', L('الكل', 'All')], ['GRADE_9', 'Grade 9'], ['GRADE_10', 'Grade 10'], ['G9A', 'G9A'], ['G9B', 'G9B'], ['G10A', 'G10A']].map(([cid, clbl]) => `<button onclick="selectClassManually('${cid}')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold ${state.selectedClass === cid ? 'bg-[#12264A] text-white shadow' : 'text-slate-600'}">${clbl}</button>`).join('')}
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
-              <span class="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 font-extrabold">${autoDet.badge}</span>
-              <button onclick="openRoomBindingModal()" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold border border-slate-300">🖥️ ربط القاعة بالسبورة</button>
-              <button onclick="applyAutoClassDetection(true)" class="px-2 py-0.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold border border-emerald-200">🔄 تحديد تلقائي الآن</button>
-            </div>
+            ${isPrivacyLocked ? `
+              <div class="px-3.5 py-2 rounded-xl bg-indigo-50 border-2 border-indigo-300 text-indigo-950 text-xs font-black flex items-center gap-2">
+                <span>🔒</span>
+                <span>فصل الحصة الحالية فقط: <u class="text-[#12264A]">${state.selectedClass}</u> (${curPerInfo.labelAr})</span>
+              </div>
+              <div class="text-[10px] font-bold text-slate-500">🛡️ يُغلق هذا الفصل تلقائياً بانتهاء الحصة وينتقل للفصل التالي — بدون اطلاع على السجل السابق.</div>
+            ` : `
+              <div class="flex flex-wrap bg-slate-100 p-1 rounded-xl border border-slate-200 gap-1">
+                ${[['ALL', L('الكل', 'All')], ['GRADE_9', 'Grade 9'], ['GRADE_10', 'Grade 10'], ['G9A', 'G9A'], ['G9B', 'G9B'], ['G10A', 'G10A']].map(([cid, clbl]) => `<button onclick="selectClassManually('${cid}')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold ${state.selectedClass === cid ? 'bg-[#12264A] text-white shadow' : 'text-slate-600'}">${clbl}</button>`).join('')}
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                <span class="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 font-extrabold">${autoDet.badge}</span>
+                <button onclick="openRoomBindingModal()" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold border border-slate-300">🖥️ ربط القاعة بالسبورة</button>
+                <button onclick="applyAutoClassDetection(true)" class="px-2 py-0.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold border border-emerald-200">🔄 تحديد تلقائي الآن</button>
+              </div>
+            `}
           </div>
         </div>
 
@@ -3184,7 +3175,7 @@
             <button id="teacher-search-clear" type="button" onclick="clearTeacherSearch()" class="${state.teacherSearch ? '' : 'hidden'} absolute left-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-600 font-black text-sm px-1" title="مسح البحث">×</button>
           </div>
           <div class="flex flex-wrap gap-1">
-            ${[['ALL', t('filterAll')], ['ACTIVE', t('filterActive')], ['REFERRED', t('filterReferred')], ['HONOR', t('filterHonor')]].map(([fid, flbl]) => `
+            ${(isPrivacyLocked ? [['ALL', t('filterAll')], ['HONOR', t('filterHonor')]] : [['ALL', t('filterAll')], ['ACTIVE', t('filterActive')], ['REFERRED', t('filterReferred')], ['HONOR', t('filterHonor')]]).map(([fid, flbl]) => `
               <button onclick="state.teacherFilter='${fid}'; renderAll();" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${state.teacherFilter === fid ? 'bg-[#12264A] text-white shadow' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${flbl}</button>
             `).join('')}
           </div>
@@ -3215,7 +3206,7 @@
           </div>
         `}
 
-        ${state.deviceMode === 'mobile' ? renderTeacherChatWidget(activeTeacher) : ''}
+        ${state.deviceMode === 'mobile' ? (typeof renderRoomWhatsAppChatCard === 'function' ? renderRoomWhatsAppChatCard(activeTeacher) : '') + renderTeacherChatWidget(activeTeacher) : ''}
 
         ${state.deviceMode === 'mobile' ? `
           <!-- Pending Teacher Comment Requests (Mobile Only) -->
@@ -3237,8 +3228,14 @@
                         ${OFFICIAL_SUBJECTS.map(sub => `<option value="${sub}" ${(!st.subjectReports[sub] && sub === '2nd Language') ? 'selected' : ''}>${getSubLabel(sub)} ${st.subjectReports[sub] ? '(✓)' : ''}</option>`).join('')}
                       </select>
                       <input id="inb-tch-${req.id}" type="text" value="${activeTeacher.nameEn}" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-white" />
-                      <input id="inb-txt-${req.id}" type="text" placeholder="${t('writeCommentPh')}" class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white" />
+                      <select id="inb-occur-${req.id}" class="rounded-xl border border-amber-300 bg-amber-50 px-2.5 py-2 text-[11px] font-extrabold text-amber-950">
+                        <option value="occurs">🔴 السلوك يتكرر في حصتي</option>
+                        <option value="sometimes">🟡 يحدث أحياناً / جزئياً</option>
+                        <option value="none">🟢 لا يحدث في حصتي إطلاقاً</option>
+                      </select>
+                      <input id="inb-txt-${req.id}" type="text" placeholder="${req.focusBehavior ? ('تعليقك تحديداً حول: ' + req.focusBehavior) : t('writeCommentPh')}" class="rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white" />
                     </div>
+                    ${req.focusBehavior ? `<div class="text-[11px] font-extrabold text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-lg px-2.5 py-1.5">🎯 استمارة 390 المركّزة — السلوك محل الخلاف فقط: <u>${req.focusBehavior}</u></div>` : ''}
                     <button onclick="submitTeacherReport('${req.id}', '${st.id}')" class="bg-[#12264A] text-white font-bold text-xs px-4 py-2 rounded-xl">${t('signSaveReport')}</button>
                   </div>
                 `;
@@ -3273,30 +3270,51 @@
       const sub = document.getElementById(`inb-sub-${reqId}`).value;
       const teacher = document.getElementById(`inb-tch-${reqId}`).value.trim() || 'Subject Teacher';
       const comment = document.getElementById(`inb-txt-${reqId}`).value.trim();
+      const occurs = document.getElementById(`inb-occur-${reqId}`)?.value || 'occurs';
       if (!comment) { showToast(L('يرجى كتابة التعليق أولاً', 'Please write a comment first'), 'warning'); return; }
       const st = getStudent(stId);
-      st.subjectReports[sub] = { comment, teacher, date: getTodayISO() };
+      const req = (state.reportRequests || []).find(r => r.id === reqId);
+      const occurLabel = occurs === 'occurs' ? '🔴 يتكرر في الحصة' : (occurs === 'none' ? '🟢 لا يحدث في الحصة' : '🟡 يحدث أحياناً');
+      st.subjectReports[sub] = { comment: `[${occurLabel}] ${comment}`, rawComment: comment, occurs, focusBehavior: req?.focusBehavior || '', teacher, date: getTodayISO() };
       saveState();
-      showToast(L(`✅ تم حفظ وتوقيع مادة ${getSubLabel(sub)} في التقرير الرسمي!`, `✅ Saved & signed ${sub} in the official report!`), 'success');
+      if (typeof pushStateToCloud === 'function') pushStateToCloud();
+      showToast(L(`✅ تم حفظ وتوقيع استمارة 390 لمادة ${getSubLabel(sub)}!`, `✅ Saved & signed Form 390 for ${sub}!`), 'success');
       renderAll();
     }
+
+    const VIDEO_IN_CLASS_STEPS = [
+      { step: 1, ar: '1) تنبيه شفوي', en: '1) Verbal Warning' },
+      { step: 2, ar: '2) تنبيه كتابي', en: '2) Written Warning' },
+      { step: 3, ar: '3) إعطاء الطالب أعمال إضافية تربوية', en: '3) Educational Extra Tasks' },
+      { step: 4, ar: '4) خصم نصف درجة (0.5) من السلوك — بإخطار واعتماد ميس إيفا', en: '4) 0.5 Behavior Grade Deduction (Ms. Eva Approval)' },
+      { step: 5, ar: '5) خصم درجة كاملة (1) من السلوك (اعتماد ميس إيفا) + 6) تحويل تلقائي للأخصائي الاجتماعي', en: '5) 1.0 Behavior Grade Deduction (Ms. Eva) + 6) Auto-Referral to Social Specialist' }
+    ];
+
+    const EXTRA_TASK_PRESETS = [
+      'عمل برنامج أو عرض مصغّر',
+      'تنظيم نشاط مدرسي أو فصلي',
+      'إعداد رسمة أو عمل فني هادف',
+      'تنفيذ عمل اجتماعي أو خدمة للمدرسة',
+      'حل مهمة أو اختبار إضافي في غرفة الانضباط (Detention)',
+      'مهمة تربوية إضافية أخرى'
+    ];
 
     function openViolationModal(stId) {
       const st = getStudent(stId);
       openModal(`
-        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 animate-fade-up">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 animate-fade-up max-h-[90vh] overflow-y-auto">
           <div class="flex justify-between items-center mb-3">
             <div><h3 class="text-sm font-extrabold">${t('logViolation')}</h3><p class="text-xs text-slate-500">${getStudentName(st)} (${st.className})</p></div>
             <button onclick="closeModal()" class="p-1 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
           </div>
           <div class="mb-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-950 leading-relaxed">
-            ⚖️ ${L('صلاحية المعلم: يتعامل المعلم مع <b>الإجراءات الخمسة الأولى فقط (#1 إلى #5)</b> لمخالفات الدرجة البسيطة (تكرار 5 مرات)، وبعدها يُحال الطالب تلقائياً إلى الأخصائي. أما الدرجات الأعلى فتُحوَّل فوراً دون عقوبة من المعلم.', 'Teacher Scope: Teachers apply only the first 5 procedures (#1–#5) for Level 1 minor offenses; after 5/5 or for higher levels, the case transfers automatically to the Specialist/Discipline Office.')}
+            ⚖️ ${L('مسار المعلم داخل الفصل (البسيطة): 1️⃣ تنبيه شفوي ← 2️⃣ تنبيه كتابي ← 3️⃣ أعمال إضافية تربوية ← 4️⃣ خصم 0.5 درجة (باعتماد ميس إيفا) ← 5️⃣ خصم 1 درجة (باعتماد ميس إيفا) + 6️⃣ تحويل تلقائي للأخصائي الاجتماعي.', 'In-Class Minor Ladder: 1) Verbal → 2) Written → 3) Extra Task → 4) -0.5 Grade (Ms. Eva) → 5) -1.0 Grade (Ms. Eva) + 6) Auto-Transfer to Social Specialist.')}
           </div>
           <div class="space-y-3">
             <select id="vm-code" onchange="updateVmPreview('${st.id}')" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold">
               <optgroup label="${t('lvl1')}">
                 ${getAllViolations().filter(v => v.level === 1).map(v => `<option value="${v.code}">[${v.code}] ${state.lang === 'ar' ? v.ar : v.en}</option>`).join('')}
-                <option value="1.OTHER">✏️ أخرى (مخالفة إضافية غير مسجلة — سُلّم الـ 5 إجراءات)</option>
+                <option value="1.OTHER">✏️ أخرى (مخالفة إضافية غير مسجلة — سُلّم البسيطة داخل الفصل)</option>
               </optgroup>
               <optgroup label="${t('lvl2')}">${getAllViolations().filter(v => v.level === 2).map(v => `<option value="${v.code}">[${v.code}] ${state.lang === 'ar' ? v.ar : v.en}</option>`).join('')}</optgroup>
               <optgroup label="${t('lvl3')}">${getAllViolations().filter(v => v.level === 3).map(v => `<option value="${v.code}">[${v.code}] ${state.lang === 'ar' ? v.ar : v.en}</option>`).join('')}</optgroup>
@@ -3305,6 +3323,12 @@
             <div id="vm-other-wrap" class="hidden">
               <label class="block text-[11px] font-extrabold text-indigo-800 mb-1">اكتب وصف المخالفة الإضافية (تُحسب ضمن سُلّم المستوى الأول 1–5):</label>
               <input id="vm-other-text" type="text" placeholder="مثال: مقاطعة زميله أثناء العرض / عدم إحضار الدفتر..." class="w-full rounded-xl border-2 border-indigo-300 px-3 py-2 text-xs font-bold bg-indigo-50/40 focus:outline-none focus:border-indigo-600" />
+            </div>
+            <div id="vm-extra-task-wrap" class="hidden p-3 rounded-xl bg-sky-50 border border-sky-200 space-y-2">
+              <label class="block text-[11px] font-extrabold text-sky-900">🎨 اختر نوع العمل الإضافي التربوي (الخطوة #3):</label>
+              <select id="vm-extra-task-select" class="w-full rounded-lg border border-sky-300 px-2.5 py-1.5 text-xs font-bold bg-white">
+                ${EXTRA_TASK_PRESETS.map(p => `<option value="${p}">${p}</option>`).join('')}
+              </select>
             </div>
             <div id="vm-prev" class="p-3 rounded-xl border text-xs font-bold"></div>
             <textarea id="vm-note" rows="2" placeholder="${L('ملاحظة المعلم...', 'Teacher note...')}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"></textarea>
@@ -3322,6 +3346,7 @@
     function updateVmPreview(stId) {
       const st = getStudent(stId), rawCode = document.getElementById('vm-code').value;
       const otherWrap = document.getElementById('vm-other-wrap');
+      const taskWrap = document.getElementById('vm-extra-task-wrap');
       if (otherWrap) otherWrap.classList.toggle('hidden', rawCode !== '1.OTHER');
       const code = rawCode === '1.OTHER' ? '1.OTHER:مخالفة إضافية' : rawCode;
       const v = rawCode === '1.OTHER' ? { code: '1.أخرى', level: 1, ar: 'مخالفة إضافية غير مسجلة', en: 'Other Minor Violation' } : getViolationObj(code);
@@ -3329,22 +3354,34 @@
       const ex = st.behaviors.find(b => b.code === code);
       const saveBtn = document.getElementById('vm-save-btn');
       if (saveBtn) { saveBtn.disabled = false; saveBtn.classList.remove('opacity-50', 'cursor-not-allowed'); saveBtn.textContent = t('save'); }
+      const blindTeacherMode = (typeof isTeacherPrivacyRestricted === 'function') && isTeacherPrivacyRestricted();
       if (v.level === 1) {
+        if (blindTeacherMode) {
+          const next = ex ? Math.min(5, ex.step + 1) : 1;
+          if (taskWrap) taskWrap.classList.toggle('hidden', next !== 3);
+          box.className = 'p-3 rounded-xl border border-teal-200 bg-teal-50 text-xs font-bold text-teal-950';
+          box.textContent = L('🛡️ وضع الإضافة السري (Add-Only): سجل السوابق مخفي لحماية خصوصية الطالب — يقوم النظام باحتساب التدرج تلقائياً في الخلفية وإبلاغ الأخصائي/الإدارة عند اللزوم.', '🛡️ Blind Add-Only Mode: Prior records are hidden for student privacy; escalation is tracked automatically in the background.');
+          return;
+        }
         if (ex && ex.step >= 5) {
+          if (taskWrap) taskWrap.classList.add('hidden');
           box.className = 'p-3 rounded-xl border-2 border-amber-500 bg-amber-50 text-xs font-extrabold text-amber-950';
-          box.textContent = L(`🔒 استُنفدت الإجراءات الخمسة الأولى للمعلم (5/5) على [${code}] — تم تحويل الطالب بالفعل إلى الأخصائي الاجتماعي، وأي إجراء إضافي من اختصاص الأخصائي ومسؤول الانضباط.`, `🔒 All 5 teacher procedures (5/5) completed on [${code}] — already transferred to the Social Specialist.`);
-          if (saveBtn) { saveBtn.disabled = true; saveBtn.classList.add('opacity-50', 'cursor-not-allowed'); saveBtn.textContent = L('تم التحويل للأخصائي (5/5)', 'Transferred to Specialist (5/5)'); }
+          box.textContent = L(`🔒 استُنفدت الإجراءات الخمسة الأولى للمعلم (5/5) على [${code}] — تم تحويل الطالب بالفعل إلى الأخصائي الاجتماعي (الخطوة #6).`, `🔒 All 5 teacher procedures completed on [${code}] — already transferred to Social Specialist.`);
+          if (saveBtn) { saveBtn.disabled = true; saveBtn.classList.add('opacity-50', 'cursor-not-allowed'); saveBtn.textContent = L('تم التحويل للأخصائي (6/6)', 'Transferred to Specialist'); }
           return;
         }
         const next = ex ? Math.min(5, ex.step + 1) : 1;
-        box.className = next === 5 ? 'p-3 rounded-xl border-2 border-rose-500 bg-rose-50 text-xs font-extrabold text-rose-800' : 'p-3 rounded-xl border border-indigo-200 bg-indigo-50 text-xs font-bold text-indigo-900';
-        box.textContent = next === 5
-          ? L(`🚨 التكرار الخامس والأخير للمعلم (5/5) على [${code}]: ${getPenaltyLabel(5)} + تحويل تلقائي فوري للأخصائي الاجتماعي.`, `🚨 5th & Final Teacher Step (5/5) on [${code}]: ${getPenaltyLabel(5)} + Auto-Transfer to Social Specialist.`)
-          : L(`إجراء المعلم (${next}/5): ${getPenaltyLabel(next)}`, `Teacher Procedure (${next}/5): ${getPenaltyLabel(next)}`);
+        if (taskWrap) taskWrap.classList.toggle('hidden', next !== 3);
+        const stepObj = VIDEO_IN_CLASS_STEPS.find(x => x.step === next) || VIDEO_IN_CLASS_STEPS[0];
+        box.className = next >= 4 ? 'p-3 rounded-xl border-2 border-rose-500 bg-rose-50 text-xs font-extrabold text-rose-800' : 'p-3 rounded-xl border border-indigo-200 bg-indigo-50 text-xs font-bold text-indigo-900';
+        box.textContent = state.lang === 'ar'
+          ? `إجراء المعلم (${next}/5): ${stepObj.ar}`
+          : `Teacher Procedure (${next}/5): ${stepObj.en}`;
       } else {
+        if (taskWrap) taskWrap.classList.add('hidden');
         box.className = 'p-3 rounded-xl border-2 border-rose-500 bg-rose-50 text-xs font-extrabold text-rose-900';
-        box.textContent = L(`⚠️ مخالفة درجة ${v.level} (خارج نطاق العقوبات الخمس الأولى للمعلم) — يتم رصد الواقعة وتحويلها فوراً للأخصائي ومسؤول الانضباط بدون توقيع عقوبة من المعلم.`, `⚠️ Level ${v.level} Offense (beyond the 5 teacher procedures) — logged and escalated immediately to Specialist & Discipline Office.`);
-        if (saveBtn) saveBtn.textContent = L('📤 رصد وتحويل فوري للأخصائي والانضباط', '📤 Log & Escalate Immediately');
+        box.textContent = L(`⚠️ مخالفة درجة ${v.level} (خارج نطاق التدرج البسيط للمعلم) — يتم رصدها وتحويلها فوراً للأخصائي الاجتماعي وفق مسار الدرجة ${v.level}.`, `⚠️ Level ${v.level} Offense — escalated immediately to Social Specialist.`);
+        if (saveBtn) saveBtn.textContent = L('📤 رصد وتحويل فوري للأخصائي', '📤 Log & Escalate Immediately');
       }
     }
 
@@ -3360,7 +3397,8 @@
         }
         code = '1.OTHER:' + customTxt;
       }
-      const note = document.getElementById('vm-note').value.trim() || L('تم الرصد', 'Documented'), v = getViolationObj(code);
+      const noteRaw = document.getElementById('vm-note').value.trim() || L('تم الرصد', 'Documented');
+      const v = getViolationObj(code);
       const activeTeacher = getAccount(state.smartboard.loggedInTeacherId);
       const curPerCode = getCurrentPeriodInfo().code || 'P2';
       let b = st.behaviors.find(x => x.code === code);
@@ -3371,24 +3409,74 @@
         }
         if (!b) { b = { id: 'B-' + Date.now(), code, step: 1, referred: false, logs: [] }; st.behaviors.push(b); }
         else b.step = Math.min(5, b.step + 1);
-        b.logs.push({ step: b.step, date: getTodayISO(), period: curPerCode, teacherAr: activeTeacher.nameAr, teacherEn: activeTeacher.nameEn, noteAr: note, noteEn: note });
+        let note = noteRaw;
+        if (b.step === 3) {
+          const chosenTask = document.getElementById('vm-extra-task-select')?.value || '';
+          if (chosenTask) note = `[عمل إضافي: ${chosenTask}] ${noteRaw}`;
+        } else if (b.step === 4) {
+          note = `[خصم 0.5 درجة سلوك — بانتظار توقيع ميس إيفا] ${noteRaw}`;
+          if (typeof requestBehaviorDeductionApproval === 'function') {
+            requestBehaviorDeductionApproval(st.id, 0.5, `خصم نصف درجة (إجراء #4 داخل الفصل على [${code}]): ${v.ar}`, activeTeacher ? activeTeacher.nameAr : 'المعلم', '');
+          }
+        } else if (b.step === 5) {
+          note = `[خصم 1 درجة سلوك — بانتظار توقيع ميس إيفا + تحويل للأخصائي #6] ${noteRaw}`;
+          if (typeof requestBehaviorDeductionApproval === 'function') {
+            requestBehaviorDeductionApproval(st.id, 1.0, `خصم درجة كاملة (إجراء #5 داخل الفصل على [${code}]): ${v.ar}`, activeTeacher ? activeTeacher.nameAr : 'المعلم', '');
+          }
+        }
+        b.logs.push({ step: b.step, date: getTodayISO(), period: curPerCode, teacherAr: activeTeacher ? activeTeacher.nameAr : 'المعلم', teacherEn: activeTeacher ? activeTeacher.nameEn : 'Teacher', noteAr: note, noteEn: note });
         if (b.step === 5) {
-          b.referred = true; st.formalPenaltyStep = Math.max(st.formalPenaltyStep || 0, 5);
-          st.incidentNote = `[${code}] ${v.en} (5/5 — Teacher 5 procedures completed, transferred to Social Specialist).`;
-          state.referredCases.unshift({ id: 'CASE-' + Date.now().toString().slice(-5), studentId: st.id, behaviorCode: code, specialistTrack: 'social', typeAr: `إحالة تلقائية بعد استنفاد 5/5 (إجراءات المعلم الخمسة) على [${code}]`, typeEn: `Auto-Referral after 5/5 on [${code}]`, referredAt: getTodayISO() + ' ' + getNowTime(), status: 'in_progress', sessions: [] });
-          showToast(L(`🚨 تم تنفيذ الإجراء #5 (5/5) لـ ${st.nameAr} وتحويله تلقائياً للأخصائي الاجتماعي!`, `🚨 Completed step 5/5 for ${st.nameEn} and transferred to Social Specialist!`), 'warning');
+          b.referred = true; st.formalPenaltyStep = Math.max(st.formalPenaltyStep || 0, 6);
+          st.incidentNote = `[${code}] ${v.en} (5/5 — Teacher procedures completed, transferred to Social Specialist for Case Study #1).`;
+          state.referredCases.unshift({
+            id: 'CASE-' + Date.now().toString().slice(-5),
+            studentId: st.id,
+            behaviorCode: code,
+            severityLevel: 1,
+            sourceScope: 'in_class',
+            specialistTrack: 'social',
+            jointSocialPsych: false,
+            ladderStep: 5,
+            focusBehavior: v.ar,
+            referredToOfficer: false,
+            typeAr: `إحالة تلقائية (#6) بعد استنفاد 5/5 داخل الفصل على [${code}] — مطلوب دراسة حالة اجتماعية (1)`,
+            typeEn: `Auto-Referral (#6) after 5/5 in-class on [${code}]`,
+            referredAt: getTodayISO() + ' ' + getNowTime(),
+            status: 'in_progress',
+            sessions: []
+          });
+          showToast(L(`🚨 تم تسجيل خصم 1 درجة (لاعتماد ميس إيفا) وتحويل ${st.nameAr} تلقائياً للأخصائي الاجتماعي (#6)!`, `🚨 Logged -1.0 deduction (Ms. Eva) & auto-transferred ${st.nameEn} to Social Specialist!`), 'warning');
         } else {
           st.formalPenaltyStep = Math.max(st.formalPenaltyStep || 0, b.step);
-          showToast(L(`تم تسجيل إجراء المعلم ${b.step}/5 على [${code}]`, `Logged Teacher Procedure ${b.step}/5 on [${code}]`), 'success');
+          showToast(L(`تم تسجيل إجراء المعلم (${b.step}/5) على [${code}]`, `Logged Teacher Procedure (${b.step}/5) on [${code}]`), 'success');
         }
       } else {
         if (!b) { b = { id: 'B-' + Date.now(), code, step: 1, referred: true, logs: [] }; st.behaviors.push(b); }
         else { b.step++; b.referred = true; }
-        b.logs.push({ step: b.step, date: getTodayISO(), period: curPerCode, teacherAr: activeTeacher.nameAr, teacherEn: activeTeacher.nameEn, noteAr: `[رصد وتحويل مباشر من المعلم — درجة ${v.level}] ${note}`, noteEn: `[Teacher Escalation — L${v.level}] ${note}` });
-        st.incidentNote = `[${code}] ${v.en} (Level ${v.level} Direct Escalation to Specialist & Discipline).`;
-        const targetTrack = (code === '2.4' || code === '3.1') ? 'psych' : 'social';
-        state.referredCases.unshift({ id: 'CASE-' + Date.now().toString().slice(-5), studentId: st.id, behaviorCode: code, specialistTrack: targetTrack, typeAr: `تحويل فوري من المعلم — درجة ${v.level} [${code}] (خارج الإجراءات الخمس الأولى)`, typeEn: `Direct Escalation — Level ${v.level} [${code}]`, referredAt: getTodayISO() + ' ' + getNowTime(), status: 'summoned', sessions: [] });
-        showToast(L(`⚠️ تم رصد مخالفة الدرجة ${v.level} وتحويلها فوراً للأخصائي ومسؤول الانضباط!`, `⚠️ Level ${v.level} offense escalated immediately!`), 'error');
+        b.logs.push({ step: b.step, date: getTodayISO(), period: curPerCode, teacherAr: activeTeacher ? activeTeacher.nameAr : 'المعلم', teacherEn: activeTeacher ? activeTeacher.nameEn : 'Teacher', noteAr: `[تحويل مباشر من المعلم — درجة ${v.level}] ${noteRaw}`, noteEn: `[Teacher Escalation — L${v.level}] ${noteRaw}` });
+        st.incidentNote = `[${code}] ${v.en} (Level ${v.level} Direct Escalation).`;
+        const sevNames = { 2: 'متوسطة', 3: 'خطيرة', 4: 'شديدة الخطورة' };
+        state.referredCases.unshift({
+          id: 'CASE-' + Date.now().toString().slice(-5),
+          studentId: st.id,
+          behaviorCode: code,
+          severityLevel: v.level,
+          sourceScope: 'in_class',
+          specialistTrack: 'social',
+          jointSocialPsych: false,
+          ladderStep: 0,
+          focusBehavior: v.ar,
+          referredToOfficer: false,
+          typeAr: `تحويل فوري من المعلم — ${sevNames[v.level] || ('درجة ' + v.level)} [${code}]`,
+          typeEn: `Direct Escalation — Level ${v.level} [${code}]`,
+          referredAt: getTodayISO() + ' ' + getNowTime(),
+          status: v.level >= 3 ? 'summoned' : 'in_progress',
+          sessions: []
+        });
+        if (v.level >= 2 && typeof autoQueuePrParentNotice === 'function') {
+          autoQueuePrParentNotice(st.id, v.level >= 3 ? 'summons' : 'notice', `مخالفة ${sevNames[v.level]} داخل الفصل: ${v.ar}`, v.level);
+        }
+        showToast(L(`⚠️ تم رصد مخالفة (${sevNames[v.level]}) وتحويلها فوراً للأخصائي الاجتماعي مع إخطار ولي الأمر!`, `⚠️ Level ${v.level} offense escalated immediately!`), 'error');
       }
       saveState();
       if (typeof pushStateToCloud === 'function') pushStateToCloud();
@@ -3416,6 +3504,7 @@
 
       return `
         ${hasSos ? renderActiveEmergencyCard('supervisor') : ''}
+        ${typeof renderQuickOutOfClassIncidentBanner === "function" ? renderQuickOutOfClassIncidentBanner() : ""}
         <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm flex flex-wrap items-center justify-between gap-2 mb-5 no-print">
           <div class="flex flex-wrap gap-1.5">
             <button type="button" onclick="setSupervisorSubTab('attendance')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 ${supSub === 'attendance' ? 'bg-[#12264A] text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
@@ -3641,7 +3730,7 @@
 
     function renderSpecialistView(track = 'social') {
       const isPsych = track === 'psych';
-      const trackCases = (state.referredCases || []).filter(c => (c.specialistTrack || 'social') === track);
+      const trackCases = (state.referredCases || []).filter(c => c.jointSocialPsych || (c.specialistTrack || 'social') === track);
       const sel = trackCases.find(c => c.id === state.selectedCaseId) || trackCases[0] || null;
       const st = sel ? getStudent(sel.studentId) : null;
       const b = (sel && st) ? st.behaviors.find(x => x.code === sel.behaviorCode) : null;
@@ -3669,6 +3758,7 @@
           </div>
         </div>
 
+        ${!isPsych && typeof renderSocialUnclassifiedIncidentsInbox === 'function' ? renderSocialUnclassifiedIncidentsInbox() : ''}
         ${renderEarlyPatternDetectorCard()}
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
@@ -3697,6 +3787,9 @@
                   <p class="text-xs font-bold text-rose-700 mt-0.5">${state.lang === 'ar' ? sel.typeAr : sel.typeEn}</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 no-print">
+                  <button type="button" onclick="toggleJointSocialPsychCase('${sel.id}')" class="px-3 py-1.5 rounded-xl ${sel.jointSocialPsych ? 'bg-violet-600 text-white' : 'bg-violet-50 hover:bg-violet-100 text-violet-900 border border-violet-300'} text-[11px] font-extrabold cursor-pointer">
+                    🤝🧠 ${sel.jointSocialPsych ? 'حالة مشتركة (اجتماعي + نفسي) ✓' : 'تفعيل دراسة مشتركة (اجتماعي + نفسي)'}
+                  </button>
                   <button type="button" onclick="transferSpecialistCase('${sel.id}', '${otherTrack}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-[11px] font-extrabold cursor-pointer">
                     🔄 تحويل إلى ${otherLabel}
                   </button>
@@ -3707,6 +3800,7 @@
                   </select>
                 </div>
               </div>
+              ${typeof renderSpecialistVideoWorkflowCard === 'function' ? renderSpecialistVideoWorkflowCard(sel, st, isPsych) : ''}
               ${b ? `
                 <div class="mb-4 border border-slate-200 rounded-xl overflow-hidden">
                   <button onclick="state.expandedCaseLogs['${sel.id}']=!state.expandedCaseLogs['${sel.id}']; renderAll();" class="w-full flex justify-between items-center px-3.5 py-2 bg-slate-50 text-xs font-extrabold">
@@ -3847,6 +3941,9 @@
         </div>
         ` : ''}
 
+        ${typeof renderAdminAbsenceSubstituteCard === 'function' ? renderAdminAbsenceSubstituteCard() : ''}
+        ${typeof renderAdminVideoAuthorityHub === 'function' ? renderAdminVideoAuthorityHub() : ''}
+
         <!-- Smart Policy Engine -->
         <div class="bg-white rounded-2xl border-2 border-indigo-200 shadow-sm p-5 mb-5">
           <h2 class="text-base font-extrabold text-[#12264A] mb-3 flex items-center gap-2"><i data-lucide="cpu" class="w-5 h-5 text-indigo-600"></i> ${t('policyTitle')}</h2>
@@ -3854,7 +3951,7 @@
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">${t('policySelectSt')}</label>
               <select onchange="state.policyStudentId=this.value; state.policySimCode=''; renderAll();" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-extrabold bg-slate-50">
-                ${state.students.map(s => `<option value="${s.id}" ${s.id === st.id ? 'selected' : ''}>${getStudentName(s)} (${s.className}) — #${s.formalPenaltyStep}</option>`).join('')}
+                ${state.students.map(s => `<option value="${s.id}" ${st && s.id === st.id ? 'selected' : ''}>${getStudentName(s)} (${s.className}) — #${s.formalPenaltyStep}</option>`).join('')}
               </select>
             </div>
             <div>
@@ -4158,7 +4255,7 @@
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">${t('repSelectSt')}</label>
               <select onchange="state.reportStudentId=this.value; renderAll();" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-extrabold bg-slate-50">
-                ${state.students.map(s => `<option value="${s.id}" ${s.id === st.id ? 'selected' : ''}>${getStudentName(s)} (${s.className}) — ${getCompletedSubjects(s)}/8</option>`).join('')}
+                ${state.students.map(s => `<option value="${s.id}" ${st && s.id === st.id ? 'selected' : ''}>${getStudentName(s)} (${s.className}) — ${getCompletedSubjects(s)}/8</option>`).join('')}
               </select>
             </div>
             <div>
@@ -4187,10 +4284,27 @@
       `;
     }
 
-    function send8SubjectRequest(stId) {
+    function send8SubjectRequest(stId, focusBehavior = '', caseId = '') {
       const st = getStudent(stId);
-      state.reportRequests.unshift({ id: 'REQ-' + Date.now(), studentId: st.id, createdAt: getTodayISO() + ' ' + getNowTime(), promptAr: `يرجى كتابة تعليقكم في تقرير الطالب ${st.nameAr} (8 مواد).`, promptEn: `Please submit your comment for ${st.nameEn} (8 Subjects).` });
-      saveState(); showToast(L(`📩 تم إرسال طلب التقييم لجميع معلمي فصل ${st.className}!`, `📩 Feedback request sent to all ${st.className} teachers!`), 'success'); renderAll();
+      if (!st) return;
+      const focusTxt = (focusBehavior || '').trim();
+      state.reportRequests.unshift({
+        id: 'REQ-' + Date.now(),
+        studentId: st.id,
+        caseId: caseId || '',
+        focusBehavior: focusTxt,
+        createdAt: getTodayISO() + ' ' + getNowTime(),
+        promptAr: focusTxt
+          ? `استمارة 390 المركّزة للطالب ${st.nameAr}: يرجى الإفادة تحديداً حول السلوك محل الخلاف فقط («${focusTxt}») — هل يتكرر في حصتك أم لا؟`
+          : `يرجى كتابة تعليقكم في استمارة 390 للطالب ${st.nameAr} (8 مواد).`,
+        promptEn: focusTxt
+          ? `Focused Form 390 for ${st.nameEn}: Please report strictly on "${focusTxt}" — does it occur in your class?`
+          : `Please submit your Form 390 comment for ${st.nameEn} (8 Subjects).`
+      });
+      saveState();
+      if (typeof pushStateToCloud === 'function') pushStateToCloud();
+      showToast(L(`📩 تم إرسال استمارة 390${focusTxt ? ' المركّزة' : ''} لجميع معلمي فصل ${st.className}!`, `📩 Form 390 sent to all ${st.className} teachers!`), 'success');
+      renderAll();
     }
     function updateRepField(stId, field, val) {
       const st = getStudent(stId); st[field] = val; saveState();
@@ -4896,6 +5010,7 @@
       };
       closeModal();
       saveState();
+      if (typeof writeV5SosActive === 'function') writeV5SosActive(state.activeEmergency);
       if (typeof pushStateToCloud === 'function') pushStateToCloud();
       startAlarmSound();
       showToast(L('🚨 تم إطلاق إنذار الطوارئ لجميع العناصر!', '🚨 SOS Emergency Alarm Broadcast to All Staff!'), 'error');
@@ -4922,6 +5037,7 @@
       if (status === 'on_way') stopAlarmSound();
       if (!state.activeEmergency.dismissed.includes(state.activeTab)) state.activeEmergency.dismissed.push(state.activeTab);
       saveState();
+      if (typeof writeV5SosResponse === 'function') writeV5SosResponse(entry, status);
       if (typeof pushStateToCloud === 'function') pushStateToCloud();
       renderAll();
     }
@@ -4936,7 +5052,7 @@
         responderAr: 'فريق التدخل السريع', responderEn: 'Rapid Response Team',
         responseSec: Math.max(4, 45 - e.countdown)
       });
-      state.activeEmergency = null; stopAlarmSound(); saveState();
+      state.activeEmergency = null; stopAlarmSound(); if (typeof clearV5SosActive === 'function') clearV5SosActive(); saveState();
       showToast(L('✅ تم احتواء البلاغ وإغلاقه', '✅ Emergency contained and logged'), 'success');
       renderAll();
     }
@@ -5281,12 +5397,14 @@
         { id: 'ACC-MAHA', nameAr: 'أ. مها (إدارة مساعدة)', nameEn: 'Ms. Maha', email: 'maha@aels.edu.eg', pass: '', roleAr: 'إداري (بدون صلاحية حذف)', roleEn: 'Admin Staff (Restricted)', phone: '01005551108', dept: 'شؤون إدارية', jobTitle: 'مسؤول إداري (صلاحية محدودة)', active: true },
         { id: 'ACC-EVA', nameAr: 'أ. إيفا (إدارة مساعدة)', nameEn: 'Ms. Eva', email: 'eva@aels.edu.eg', pass: '', roleAr: 'إداري (بدون صلاحية حذف)', roleEn: 'Admin Staff (Restricted)', phone: '01005551109', dept: 'شؤون إدارية', jobTitle: 'مسؤول إداري (صلاحية محدودة)', active: true }
       ];
-      extraStaff.forEach(es => {
-        if (!state.accounts.some(a => a.id === es.id)) {
-          es.photo = getAvatarSvg(es.nameAr, '#4338ca');
-          state.accounts.push(es);
-        }
-      });
+      if (!state.v4 || (!state.v4.realPilotRosterApplied && !state.v4.accountsClearedByDev)) {
+        extraStaff.forEach(es => {
+          if (!state.accounts.some(a => a.id === es.id)) {
+            es.photo = getAvatarSvg(es.nameAr, '#4338ca');
+            state.accounts.push(es);
+          }
+        });
+      }
     }
 
     function getGuardianBadge(st) {
@@ -5924,7 +6042,7 @@
         `;
       }
 
-      const selSt = getStudent(state.v3.selectedAdminStudentId || state.students[0].id) || state.students[0];
+      const selSt = getStudent(state.v3.selectedAdminStudentId || (state.students[0] && state.students[0].id)) || state.students[0];
       return `
         <div class="space-y-5">
           ${saTabsBar}
@@ -5941,7 +6059,7 @@
               <div class="flex flex-wrap justify-between items-center gap-2">
                 <h3 class="text-sm font-extrabold text-[#12264A]">ملف الطالب، الصورة، الولاية التعليمية، والحالات الخاصة السرية</h3>
                 <select onchange="state.v3.selectedAdminStudentId=this.value; renderAll();" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-extrabold">
-                  ${state.students.map(s => `<option value="${s.id}" ${s.id === selSt.id ? 'selected' : ''}>${s.nameAr} (${s.className})</option>`).join('')}
+                  ${state.students.map(s => `<option value="${s.id}" ${selSt && s.id === selSt.id ? 'selected' : ''}>${s.nameAr} (${s.className})</option>`).join('')}
                 </select>
               </div>
 
@@ -6057,7 +6175,7 @@
     function renderAnalyticsFormsView() {
       ensureV3Data();
       const sub = state.v3.analyticsSubTab || 'incident_en';
-      const st = getStudent(state.v3.analyticsStudentId || state.students[0].id) || state.students[0];
+      const st = getStudent(state.v3.analyticsStudentId || (state.students[0] && state.students[0].id)) || state.students[0];
       const blacklist = [...state.students].filter(s => (s.formalPenaltyStep || 0) >= 6 || (s.behaviors || []).some(b => b.step >= 4)).sort((a, b) => (b.formalPenaltyStep || 0) - (a.formalPenaltyStep || 0));
       const improvedList = state.students.filter(s => s.improved);
       const topBehavior = (st.behaviors && st.behaviors[0]) ? `[${st.behaviors[0].code}] (${st.behaviors[0].step}/5)` : 'لا توجد مخالفات متكررة';
@@ -6074,7 +6192,7 @@
             </div>
             <div class="flex items-center gap-2">
               <select onchange="state.v3.analyticsStudentId=this.value; renderAll();" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-extrabold">
-                ${state.students.map(s => `<option value="${s.id}" ${s.id===st.id?'selected':''}>${s.nameAr} (${s.className})</option>`).join('')}
+                ${state.students.map(s => `<option value="${s.id}" ${st && s.id===st.id?'selected':''}>${s.nameAr} (${s.className})</option>`).join('')}
               </select>
               <button onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-extrabold">🖨️ طباعة A4</button>
             </div>
@@ -6736,7 +6854,7 @@
         state.v4.schoolHours = {
           enabled: true,
           startTime: '08:00',
-          endTime: '15:15',
+          endTime: '15:00',
           workDays: [0, 1, 2, 3, 4],
           mode: 'readonly',
           manualOverrideOpen: false
@@ -7052,8 +7170,9 @@
           `;
         }
 
+        const hideHistoryForTeacher = (typeof isTeacherPrivacyRestricted === 'function') && isTeacherPrivacyRestricted();
         return `
-          <div class="bg-white rounded-2xl border ${(!isSmartboard && st.formalPenaltyStep >= 6) ? 'border-rose-300 bg-rose-50/20' : 'border-slate-200'} shadow-sm p-4 flex flex-col justify-between gap-3">
+          <div class="bg-white rounded-2xl border ${(!isSmartboard && !hideHistoryForTeacher && st.formalPenaltyStep >= 6) ? 'border-rose-300 bg-rose-50/20' : 'border-slate-200'} shadow-sm p-4 flex flex-col justify-between gap-3">
             <div class="flex flex-wrap justify-between items-start gap-2">
               <div class="flex items-center gap-2.5">
                 <img src="${st.photo}" class="w-11 h-11 rounded-full object-cover border-2 border-[#12264A] shrink-0 bg-white">
@@ -7081,7 +7200,14 @@
               <button onclick="addPositive('${st.id}','homework')" class="bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-xl py-1.5 px-2 text-xs font-bold">+ ${L('أكمل واجباته', 'Homework Done')}</button>
               <button onclick="addPositive('${st.id}','part')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 rounded-xl py-1.5 px-2 text-xs font-bold">${t('btnPart')}</button>
             </div>
-            ${!isSmartboard ? `
+            ${!isSmartboard ? (hideHistoryForTeacher ? `
+              <div class="pt-2 border-t border-slate-100">
+                <div class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-bold text-slate-600 flex items-center justify-between gap-2">
+                  <span>🛡️ وضع الخصوصية: إضافة فقط (سجل السوابق مخفي عن المعلم)</span>
+                  <span class="text-[10px] font-black text-teal-700">Add-Only</span>
+                </div>
+              </div>
+            ` : `
               <div class="pt-2 border-t border-slate-100 space-y-1.5">
                 ${st.behaviors.length === 0 ? `<p class="text-xs text-emerald-700 font-semibold">${t('cleanRecord')}</p>` : st.behaviors.map(b => {
                   const v = getViolationObj(b.code);
@@ -7099,7 +7225,7 @@
                   `;
                 }).join('')}
               </div>
-            ` : ''}
+            `) : ''}
           </div>
         `;
       }).join('');
@@ -7755,6 +7881,7 @@
         });
       }
       state.v4.passesDrawerOpen = true;
+      if (typeof writeV5PassRecord === 'function') writeV5PassRecord(passObj, 'active');
       saveState();
       closeModal();
       showToast(passType === 'doctor'
@@ -7801,6 +7928,7 @@
       state.v4.activePasses.push(p);
       state.v4.exitHistory.unshift({ id: 'EX-PH-' + Date.now(), studentId: st.id, type: 'phone_box', label: '📱 صندوق الهواتف', period: 'P8', startTime: p.startTime, endTime: null, status: 'out', date: getTodayISO() });
       state.v4.passesDrawerOpen = true;
+      if (typeof writeV5PassRecord === 'function') writeV5PassRecord(p, 'active');
       saveState(); closeModal();
       showToast(`📱 تم إصدار إذن جلب صندوق الهواتف للطالب ${st.nameAr}.`, 'success');
       renderAll();
@@ -7815,6 +7943,7 @@
       state.v4.activePasses.splice(idx, 1);
       const hist = state.v4.exitHistory.find(h => h.studentId === p.studentId && h.status === 'out');
       if (hist) { hist.status = 'returned'; hist.endTime = getNowTime(); }
+      if (typeof writeV5PassRecord === 'function') writeV5PassRecord(Object.assign({}, p, { status: 'returned', endTime: getNowTime() }), 'history');
       saveState();
       showToast(`✅ تم تأكيد عودة ${st ? st.nameAr : ''} للفصل وتحرير الخانة فوراً.`, 'success');
       renderAll();
@@ -8055,6 +8184,7 @@
       if (!req) return;
       req.status = 'released';
       req.releasedAt = getNowTime();
+      if (typeof writeV5PassRecord === 'function') writeV5PassRecord(req, 'mun');
       const per = getCurrentPeriodInfo();
       req.studentIds.forEach(stId => {
         state.v4.exitHistory.unshift({
@@ -8096,6 +8226,7 @@
         confirmedAt: null
       };
       state.v4.munRequests.unshift(req);
+      if (typeof writeV5PassRecord === 'function') writeV5PassRecord(req, 'mun');
       const names = checked.map(id => getStudent(id)?.nameAr || id).join('، ');
       pushTeacherNotification(
         'mun',
@@ -8113,6 +8244,7 @@
       if (!req) return;
       req.status = 'confirmed';
       req.confirmedAt = getNowTime();
+      if (typeof writeV5PassRecord === 'function') writeV5PassRecord(req, 'mun');
       const names = req.studentIds.map(id => getStudent(id)?.nameAr || id).join('، ');
       pushTeacherNotification('mun', `✅ أ. علاء أكّد استلام طلاب M.U.N`, `تم استلام (${names}) في نشاط M.U.N الساعة ${req.confirmedAt} (معفون من الغياب والتأخير).`);
       saveState();
@@ -8852,6 +8984,7 @@
         state.v4.authAccountId = null;
       }
       if (!Array.isArray(state.accounts)) state.accounts = [];
+      if (!state.v4.accountsClearedByDev) {
       defAccounts.forEach(da => {
         const existing = state.accounts.find(a => a.id === da.id || (a.email && da.email && a.email.toLowerCase() === da.email.toLowerCase()));
         if (!existing) {
@@ -8866,6 +8999,7 @@
           if (typeof existing.bio === 'undefined') existing.bio = da.bio || '';
         }
       });
+      }
       if (!state.v4.roleSeparationV2Applied) {
         const zayed = state.accounts.find(a => a.id === 'ACC-P08' || (a.email || '').toLowerCase() === 'mohamed.zayed@aels.edu.eg');
         if (zayed) {
@@ -9011,6 +9145,7 @@
         sessionStorage.removeItem(SB_SESSION_AUTH_KEY);
         localStorage.removeItem(PHONE_PERSIST_AUTH_KEY);
         localStorage.removeItem(PHONE_SAVED_CREDS_KEY);
+        if (typeof stopV5RealtimePhase2Listeners === 'function') stopV5RealtimePhase2Listeners();
         if (firebaseAuthInstance) firebaseAuthInstance.signOut().catch(() => {});
       } catch (e) {}
       saveState();
@@ -9132,7 +9267,9 @@
             loginAsAccountById(matched.id, true, modeToUse);
           }
           if (typeof discoverAndConnectFirebase === 'function') discoverAndConnectFirebase();
+          if (typeof startV5RealtimePhase2Listeners === 'function') startV5RealtimePhase2Listeners();
         } else {
+          if (typeof stopV5RealtimePhase2Listeners === 'function') stopV5RealtimePhase2Listeners();
           if (state.v4 && state.v4.authAccountId) {
             state.v4.authAccountId = null;
             if (typeof renderAll === 'function') renderAll();
@@ -10010,6 +10147,7 @@
       p.clinicArrivedAt = getNowTime();
       p.medicalElapsedSec = 0;
       p.hallwayAlerted = false;
+      if (typeof writeV5PassRecord === 'function') writeV5PassRecord(p, 'active');
       saveState();
       if (st) {
         pushTeacherNotification('clinic', `🏥 وصل ${st.nameAr} للعيادة بسلام`, `أكدت طبيبة العيادة وصول الطالب الساعة ${p.clinicArrivedAt}. تم إيقاف عداد الممر وبدء وقت الكشف الطبي (معفى 100% من مخالفة [1.11]).`);
@@ -10030,6 +10168,7 @@
       p.clinicDepartedAt = getNowTime();
       p.returnSec = 120;
       p.returnAlerted = false;
+      if (typeof writeV5PassRecord === 'function') writeV5PassRecord(p, 'active');
 
       const medMins = Math.max(1, Math.round((p.medicalElapsedSec || 0) / 60));
       state.v4.clinicLogs.unshift({
@@ -10879,6 +11018,7 @@
       state.students = JSON.parse(JSON.stringify(def.students));
       if (state.v3) {
         state.v3.prQueue = [];
+        if (state.v5Escalation) { state.v5Escalation.unclassifiedIncidents = []; state.v5Escalation.deductionApprovals = []; state.v5Escalation.suspensions = []; state.v5Escalation.officerQueue = []; }
         state.v3.detentionQueue = [];
       }
       if (state.v4) {
@@ -11252,14 +11392,26 @@
             </div>
           </div>
 
+          <!-- Phase 1: Modular v5 Data Architecture & Safe Migration -->
+          ${renderV5MigrationCard()}
+
           <!-- School Operating Hours & After-Hours Auto Read-Only Control -->
           ${renderSchoolHoursControlCard()}
+
+          <!-- Granular Safe Reset Center -->
+          ${renderDevGranularResetCard()}
 
           <!-- Accounts & Instant Role Preview Table -->
           <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-sm font-black text-[#12264A]">👥 التحكم في الحسابات ومعاينة واجهات المشاركين (${state.accounts.length} حساب)</h3>
-              <span class="text-[11px] font-bold text-slate-500">اضغط «معاينة الواجهة» لتجربة شاشة أي مشارك بضغطة زر</span>
+              <div>
+                <h3 class="text-sm font-black text-[#12264A]">👥 إدارة وتعديل حسابات المعلمين والموظفين (${state.accounts.length} حساب)</h3>
+                <span class="text-[11px] font-bold text-slate-500">تعديل جميع بيانات أي معلم أو موظف أو معاينة واجهته بضغطة زر</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="openDevEditAccountModal('')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow cursor-pointer">➕ إضافة معلم / موظف جديد</button>
+                <button type="button" onclick="requestDevGranularReset('accounts')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 text-xs font-black cursor-pointer">🧹 تصفير الحسابات</button>
+              </div>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-xs text-right border-collapse">
@@ -11289,8 +11441,8 @@
                           <button type="button" onclick="devSendWhatsAppCreds('${a.id}')" title="إرسال بيانات الدخول عبر واتساب" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer">💬 واتساب</button>
                           <button type="button" onclick="devCopyCredsMessage('${a.id}')" title="نسخ رسالة بيانات الدخول" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-bold cursor-pointer">📋 نسخ</button>
                           <button type="button" onclick="devSendEmailCreds('${a.id}')" title="إرسال بيانات الدخول بالبريد الإلكتروني" class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 text-[11px] font-bold cursor-pointer">✉️ إيميل</button>
-                          <button type="button" onclick="devQuickChangePassword('${a.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold cursor-pointer">🔑 كلمة المرور</button>
-                          ${a.id !== cur.id ? `<button type="button" onclick="devImpersonateAccount('${a.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold cursor-pointer">👁️ معاينة</button>` : '<span class="text-[10px] font-bold text-emerald-700 px-2">حسابك الحالي</span>'}
+                          <button type="button" onclick="openDevEditAccountModal('${a.id}')" class="px-2.5 py-1 rounded-lg bg-[#12264A] hover:bg-indigo-900 text-white text-[11px] font-bold cursor-pointer">✏️ تعديل البيانات</button>
+                          ${a.id !== cur.id ? `<button type="button" onclick="devImpersonateAccount('${a.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold cursor-pointer">👁️ معاينة</button><button type="button" onclick="requestDevDeleteSingleAccount('${a.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold cursor-pointer">🗑️</button>` : '<span class="text-[10px] font-bold text-emerald-700 px-2">حسابك الحالي</span>'}
                         </div>
                       </td>
                     </tr>
@@ -11299,6 +11451,9 @@
               </table>
             </div>
           </div>
+
+          <!-- Developer Students Manager Card -->
+          ${renderDevStudentsManagerCard()}
 
           <!-- Live Event Log -->
           <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-2">
@@ -11329,6 +11484,1199 @@
     };
 
     // =========================================================================
+    // =========================================================================
+    // PHASE 1: MODULAR FIREBASE RTDB v5 ARCHITECTURE (akhnaton_v5) & MIGRATION
+    // =========================================================================
+    const V5_CLOUD_ROOT = 'akhnaton_v5';
+    let v5MigrationLastResult = null;
+    let v5TreeInspectResult = null;
+    let isV5MigrationBusy = false;
+
+    function getV5TodayKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function sanitizeRtdbKey(raw, fallbackPrefix = 'ITEM') {
+      const cleaned = String(raw || '').trim().replace(/[.#$\[\]\/\s]+/g, '_');
+      return cleaned || `${fallbackPrefix}_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+    }
+
+    function getV5Path(node, dateStr) {
+      const dt = dateStr || getV5TodayKey();
+      const map = {
+        root: V5_CLOUD_ROOT,
+        meta: `${V5_CLOUD_ROOT}/meta`,
+        sos: `${V5_CLOUD_ROOT}/sos/active`,
+        passes: `${V5_CLOUD_ROOT}/passes/${dt}`,
+        incidents: `${V5_CLOUD_ROOT}/incidents/${dt}`,
+        attendance: `${V5_CLOUD_ROOT}/attendance/${dt}`,
+        casesSocial: `${V5_CLOUD_ROOT}/cases/social`,
+        casesPsych: `${V5_CLOUD_ROOT}/cases/psych`,
+        students: `${V5_CLOUD_ROOT}/students`,
+        settings: `${V5_CLOUD_ROOT}/settings`,
+        backups: `${V5_CLOUD_ROOT}/backups`
+      };
+      return map[node] || `${V5_CLOUD_ROOT}/${sanitizeRtdbKey(node, 'node')}`;
+    }
+
+    function getFirebaseDbRef(path) {
+      if (!firebaseDbInstance && typeof firebase !== 'undefined' && typeof firebase.database === 'function') {
+        try { firebaseDbInstance = firebase.database(); } catch (e) {}
+      }
+      if (!firebaseDbInstance) return null;
+      return firebaseDbInstance.ref(path);
+    }
+
+    function buildV5MigrationPayload() {
+      ensureV4Data();
+      const todayKey = getV5TodayKey();
+      const curAcc = typeof getCurrentAccount === 'function' ? getCurrentAccount() : null;
+
+      // 1. Students map
+      const studentsMap = {};
+      (state.students || []).forEach((st, idx) => {
+        const key = sanitizeRtdbKey(st && st.id, `ST_${idx}`);
+        studentsMap[key] = Object.assign({}, st, { id: key });
+      });
+
+      // 2. Passes map (activePasses + exitHistory + munRequests under today's date)
+      const passesMap = {};
+      (state.v4.activePasses || []).forEach((p, idx) => {
+        const key = sanitizeRtdbKey(p && p.id, `PASS_ACT_${idx}`);
+        passesMap[key] = Object.assign({ bucket: 'active', date: todayKey }, p, { id: key });
+      });
+      (state.v4.exitHistory || []).forEach((p, idx) => {
+        const key = sanitizeRtdbKey(p && p.id, `PASS_HIST_${idx}`);
+        if (!passesMap[key]) {
+          passesMap[key] = Object.assign({ bucket: 'history', date: p.date || todayKey }, p, { id: key });
+        }
+      });
+      (state.v4.munRequests || []).forEach((m, idx) => {
+        const key = sanitizeRtdbKey(m && m.id, `MUN_${idx}`);
+        passesMap[key] = Object.assign({ bucket: 'mun', date: todayKey }, m, { id: key });
+      });
+
+      // 3. Incidents map (student behaviors + out-of-class incidents)
+      const incidentsMap = {};
+      (state.students || []).forEach((st) => {
+        (st.behaviors || []).forEach((b, bIdx) => {
+          (b.logs || []).forEach((lg, lIdx) => {
+            const key = sanitizeRtdbKey(`INC_${st.id}_${b.code}_${bIdx}_${lIdx}`, 'INC');
+            incidentsMap[key] = Object.assign({
+              id: key,
+              studentId: st.id,
+              studentNameAr: st.nameAr || '',
+              className: st.className || '',
+              code: b.code || '',
+              date: (lg && lg.date) || todayKey
+            }, lg || {});
+          });
+        });
+      });
+
+      // 4. Attendance map
+      const attendanceMap = {};
+      const attRecs = state.v4.attendanceRecords || {};
+      Object.keys(attRecs).forEach((k) => {
+        attendanceMap[sanitizeRtdbKey(k, 'ATT')] = attRecs[k];
+      });
+      if (Array.isArray(state.v4.absenteeDispatches) && state.v4.absenteeDispatches.length) {
+        attendanceMap._absenteeDispatches = state.v4.absenteeDispatches;
+      }
+
+      // 5. Specialist Cases (split Social & Psych)
+      const socialCasesMap = {};
+      const psychCasesMap = {};
+      (state.specialistCases || []).forEach((c, idx) => {
+        const key = sanitizeRtdbKey(c && c.id, `CASE_${idx}`);
+        const channel = (c && c.specialistType === 'psych') ? 'psych' : 'social';
+        if (channel === 'psych') psychCasesMap[key] = Object.assign({}, c, { id: key, specialistType: 'psych' });
+        else socialCasesMap[key] = Object.assign({}, c, { id: key, specialistType: 'social' });
+      });
+
+      // 6. Settings (strictly strip any pass fields)
+      const safeAccounts = {};
+      (state.accounts || []).forEach((a, idx) => {
+        const key = sanitizeRtdbKey(a && a.id, `ACC_${idx}`);
+        const copy = Object.assign({}, a, { id: key, pass: '' });
+        safeAccounts[key] = copy;
+      });
+      const settingsObj = {
+        schoolHours: state.v4.schoolHours || { enabled: true, startTime: '08:00', endTime: '15:00', workDays: [0, 1, 2, 3, 4], mode: 'readonly', manualOverrideOpen: false },
+        scheduleMode: state.v4.scheduleMode || 'normal',
+        schedules: state.v4.schedules || {},
+        graceMinutesP1: state.v4.graceMinutesP1 || 15,
+        exitDurationSec: state.v4.exitDurationSec || 600,
+        customPassButtons: state.v4.customPassButtons || [],
+        customViolations: state.v4.customViolations || [],
+        teacherTimetable: state.v4.teacherTimetable || {},
+        accounts: safeAccounts
+      };
+
+      const counts = {
+        students: Object.keys(studentsMap).length,
+        accounts: Object.keys(safeAccounts).length,
+        passes: Object.keys(passesMap).length,
+        incidents: Object.keys(incidentsMap).length,
+        attendance: Object.keys(attendanceMap).length,
+        socialCases: Object.keys(socialCasesMap).length,
+        psychCases: Object.keys(psychCasesMap).length,
+        hasActiveSos: !!state.activeEmergency
+      };
+
+      return {
+        meta: {
+          schemaVersion: '5.1',
+          phase: 1,
+          migratedAt: Date.now(),
+          migratedAtIso: new Date().toISOString(),
+          migratedBy: curAcc ? (curAcc.email || curAcc.nameAr) : 'superadmin',
+          sourceNode: CLOUD_NODE,
+          todayKey,
+          counts
+        },
+        sos: {
+          active: state.activeEmergency || null
+        },
+        passes: {
+          [todayKey]: passesMap
+        },
+        incidents: {
+          [todayKey]: incidentsMap
+        },
+        attendance: {
+          [todayKey]: attendanceMap
+        },
+        cases: {
+          social: socialCasesMap,
+          psych: psychCasesMap
+        },
+        students: studentsMap,
+        settings: settingsObj
+      };
+    }
+
+    async function devMigrateV4ToV5() {
+      const cur = typeof getCurrentAccount === 'function' ? getCurrentAccount() : null;
+      if (!cur || cur.roleKey !== 'superadmin') {
+        showToast('🔒 هذه الأداة حصرية لحساب السوبر أدمن فقط', 'error');
+        return;
+      }
+      if (isV5MigrationBusy) return;
+      const token = await getFirebaseAuthToken();
+      if (!token) {
+        showToast('⚠️ يجب تسجيل الدخول بحساب Firebase أولاً قبل بدء الترحيل', 'warning');
+        return;
+      }
+      isV5MigrationBusy = true;
+      renderAll();
+
+      try {
+        const tsKey = 'pre_v5_' + new Date().toISOString().replace(/[:.]/g, '-');
+        const backupPayload = {
+          savedAt: Date.now(),
+          savedBy: cur.email || cur.nameAr,
+          reason: 'Pre-v5 modular schema migration automatic backup',
+          state: buildSharedCloudPayload()
+        };
+
+        // Step 1: Save safety backup under akhnaton_v4_live/backups/pre_v5_*
+        const bRes = await fetch(await buildAuthedRtdbUrl(activeFirebaseBaseUrl, `${CLOUD_NODE}/backups/${tsKey}.json`), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(backupPayload)
+        });
+        if (bRes.status === 401 || bRes.status === 403) {
+          throw new Error('PERMISSION_DENIED_BACKUP');
+        }
+        if (!bRes.ok) throw new Error('BACKUP_HTTP_' + bRes.status);
+
+        // Step 2: Build modular akhnaton_v5 payload
+        const v5Payload = buildV5MigrationPayload();
+
+        // Step 3: Write akhnaton_v5 atomically via Firebase Database SDK (with REST fallback)
+        const v5Ref = getFirebaseDbRef(V5_CLOUD_ROOT);
+        if (v5Ref) {
+          await v5Ref.update(v5Payload);
+        } else {
+          const mRes = await fetch(await buildAuthedRtdbUrl(activeFirebaseBaseUrl, `${V5_CLOUD_ROOT}.json`), {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(v5Payload)
+          });
+          if (mRes.status === 401 || mRes.status === 403) throw new Error('PERMISSION_DENIED_V5');
+          if (!mRes.ok) throw new Error('MIGRATE_HTTP_' + mRes.status);
+        }
+
+        v5MigrationLastResult = {
+          ok: true,
+          backupKey: tsKey,
+          counts: v5Payload.meta.counts,
+          time: new Date().toLocaleTimeString('ar-EG'),
+          viaSdk: !!v5Ref
+        };
+        v5TreeInspectResult = v5Payload.meta;
+        if (typeof logDevEvent === 'function') {
+          logDevEvent('ترحيل v5', `تم نسخ الشجرة إلى ${V5_CLOUD_ROOT} بنجاح (نسخة أمان: ${tsKey})`);
+        }
+        showToast('✅ تم حفظ النسخة الاحتياطية وترحيل البيانات إلى شجرة akhnaton_v5 بنجاح!', 'success');
+      } catch (err) {
+        const msg = String(err && err.message ? err.message : err);
+        const isPerm = /PERMISSION_DENIED|permission_denied/i.test(msg);
+        v5MigrationLastResult = {
+          ok: false,
+          permissionError: isPerm,
+          error: msg,
+          time: new Date().toLocaleTimeString('ar-EG')
+        };
+        if (isPerm) {
+          showToast('🔴 قواعد Firebase Rules تمنع الكتابة في akhnaton_v5 — أضف السماح في Rules ثم أعد المحاولة', 'error');
+        } else {
+          showToast('❌ تعذر إكمال الترحيل: ' + msg, 'error');
+        }
+      } finally {
+        isV5MigrationBusy = false;
+        renderAll();
+      }
+    }
+
+    async function devInspectV5TreeStatus() {
+      const cur = typeof getCurrentAccount === 'function' ? getCurrentAccount() : null;
+      if (!cur || cur.roleKey !== 'superadmin') return;
+      try {
+        const metaRef = getFirebaseDbRef(getV5Path('meta'));
+        let meta = null;
+        if (metaRef) {
+          const snap = await metaRef.once('value');
+          meta = snap.val();
+        } else {
+          const res = await fetch(await buildAuthedRtdbUrl(activeFirebaseBaseUrl, `${V5_CLOUD_ROOT}/meta.json`));
+          if (res.ok) meta = await res.json();
+        }
+        v5TreeInspectResult = meta || { empty: true };
+        showToast(meta ? '🟢 تم التحقق: شجرة akhnaton_v5 موجودة ومكتملة!' : '🟡 شجرة akhnaton_v5 فارغة حالياً — اضغط «بدء الترحيل الآمن»', meta ? 'success' : 'info');
+        renderAll();
+      } catch (err) {
+        const msg = String(err && err.message ? err.message : err);
+        v5TreeInspectResult = { error: msg };
+        showToast('⚠️ تعذر فحص شجرة akhnaton_v5: ' + msg, 'warning');
+        renderAll();
+      }
+    }
+
+    // =========================================================================
+    // DEVELOPER GRANULAR RESET CENTER (Per-Module Wipe with Confirmation Modal)
+    // =========================================================================
+    function getDevGranularResetMeta(scopeKey) {
+      ensureV4Data();
+      if (typeof ensureV3Data === 'function') ensureV3Data();
+      const totalViols = (state.students || []).reduce((acc, s) => acc + (s.behaviors || []).reduce((a, b) => a + (b.logs || []).length, 0), 0);
+      const passesCount = (state.v4.activePasses || []).length + (state.v4.exitHistory || []).length + (state.v4.munRequests || []).length + (state.v4.supervisorHandovers || []).length;
+      const attCount = Object.keys(state.v4.attendanceRecords || {}).length + (state.v4.absenteeDispatches || []).length + (state.v4.teacherNotifications || []).length;
+      const casesCount = (state.specialistCases || []).length;
+      const opsCount = (state.detention || []).length + (state.v3 && state.v3.prQueue ? state.v3.prQueue.length : 0) + (state.v3 && state.v3.unifiedComms ? state.v3.unifiedComms.length : 0) + (state.activeEmergency ? 1 : 0);
+      const studentsCount = (state.students || []).length;
+      const cur = typeof getCurrentAccount === 'function' ? getCurrentAccount() : null;
+      const otherAccountsCount = (state.accounts || []).filter(a => !cur || a.id !== cur.id).length;
+
+      const map = {
+        violations: {
+          title: 'المخالفات والنقاط وتقارير المواد',
+          icon: '⚖️',
+          countLabel: `${totalViols} سجل مخالفة + نقاط وتقارير ${studentsCount} طالب`,
+          desc: 'سيتم تصفير جميع المخالفات، التدرج العقابي، نقاط الأدوات والمشاركة، وتقارير المواد مع الإبقاء على أسماء وبيانات الطلاب.'
+        },
+        passes: {
+          title: 'أذونات الخروج والعيادة والـ M.U.N والاستدعاءات',
+          icon: '🚪',
+          countLabel: `${passesCount} سجل`,
+          desc: 'سيتم حذف جميع أذونات الخروج النشطة والسابقة، طلبات M.U.N، واستدعاءات المشرفين.'
+        },
+        attendance: {
+          title: 'سجلات الحضور والغياب وإشعارات المعلمين',
+          icon: '📋',
+          countLabel: `${attCount} سجل`,
+          desc: 'سيتم تصفير جميع سجلات الحضور والغياب، بلاغات الغياب للمشرفين، وإشعارات المعلمين.'
+        },
+        cases: {
+          title: 'حالات الأخصائي الاجتماعي والنفسي',
+          icon: '🧠',
+          countLabel: `${casesCount} حالة`,
+          desc: 'سيتم حذف جميع الحالات والجلسات المفتوحة والمغلقة في قناتي الأخصائي الاجتماعي والنفسي.'
+        },
+        ops: {
+          title: 'غرفة الانضباط، العلاقات العامة PR، التواصل، والـ SOS',
+          icon: '🚨',
+          countLabel: `${opsCount} سجل`,
+          desc: 'سيتم تصفير قائمة غرفة الانضباط، قائمة اتصال أولياء الأمور (PR)، رسائل التواصل الموحد، وأي إنذار طوارئ SOS نشط.'
+        },
+        students: {
+          title: 'قائمة الطلاب بالكامل',
+          icon: '🎓',
+          countLabel: `${studentsCount} طالب`,
+          desc: 'سيتم حذف جميع الطلاب المسجلين في المنظومة بالكامل لتبدأ بقائمة طلاب فارغة تماماً.'
+        },
+        accounts: {
+          title: 'جميع حسابات الموظفين (مع الإبقاء على حسابك كمطور)',
+          icon: '👥',
+          countLabel: `${otherAccountsCount} حساب موظف`,
+          desc: 'سيتم حذف جميع حسابات المعلمين والأخصائيين والإدارة من المنظومة مع الإبقاء على حساب السوبر أدمن الحالي فقط حتى لا ينقطع دخولك. (ملاحظة: لحذفهم من Firebase Auth أيضاً يمكنك ذلك من Firebase Console).'
+        },
+        all_ops: {
+          title: 'تصفير شامل لكل البيانات التشغيلية (مع حفظ الطلاب والحسابات)',
+          icon: '🧨',
+          countLabel: `${totalViols + passesCount + attCount + casesCount + opsCount} سجل إجمالي`,
+          desc: 'سيتم تصفير المخالفات والنقاط والأذونات والحضور وحالات الأخصائيين وغرفة الانضباط والـ PR والـ SOS دفعة واحدة، مع الإبقاء على الحسابات وأسماء الطلاب وإعدادات ساعات العمل.'
+        }
+      };
+      return map[scopeKey] || null;
+    }
+
+    function requestDevGranularReset(scopeKey) {
+      const cur = typeof getCurrentAccount === 'function' ? getCurrentAccount() : null;
+      if (!cur || cur.roleKey !== 'superadmin') {
+        showToast('🔒 هذه الأداة حصرية للمطور والسوبر أدمن فقط', 'error');
+        return;
+      }
+      const meta = getDevGranularResetMeta(scopeKey);
+      if (!meta) return;
+      const isDanger = scopeKey === 'accounts' || scopeKey === 'students' || scopeKey === 'all_ops';
+      const htmlModal = `
+        <div class="p-6 text-right space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl ${isDanger ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'} flex items-center justify-center text-2xl shrink-0">${meta.icon}</div>
+            <div>
+              <h3 class="text-base font-black text-rose-800">⚠️ تأكيد التصفير: ${meta.title}</h3>
+              <p class="text-[11px] font-extrabold text-slate-500 mt-0.5">حجم البيانات المحدد للحذف: <strong class="text-rose-700">${meta.countLabel}</strong></p>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-rose-50 border border-rose-200 p-3.5 text-xs font-bold text-rose-950 leading-relaxed">
+            ${meta.desc}
+            <div class="mt-2 text-[11px] text-rose-700 font-extrabold">⚠️ سيتم تنفيذ الحذف ومزامنته فوراً مع السحابة ولا يمكن التراجع عنه إلا باسترجاع نسخة احتياطية.</div>
+          </div>
+          <div class="flex items-center gap-2.5 pt-1">
+            <button type="button" onclick="executeDevGranularReset('${scopeKey}')" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow cursor-pointer">
+              🗑️ نعم، تأكيد الحذف والتصفير الآن
+            </button>
+            <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold cursor-pointer">
+              إلغاء
+            </button>
+          </div>
+        </div>
+      `;
+      openModal(htmlModal, 'max-w-md');
+    }
+
+    function executeDevGranularReset(scopeKey) {
+      const cur = typeof getCurrentAccount === 'function' ? getCurrentAccount() : null;
+      if (!cur || cur.roleKey !== 'superadmin') return;
+      ensureV4Data();
+      if (typeof ensureV3Data === 'function') ensureV3Data();
+      const meta = getDevGranularResetMeta(scopeKey);
+      if (!meta) return;
+
+      const clearViolations = () => {
+        (state.students || []).forEach(s => {
+          s.behaviors = [];
+          s.formalPenaltyStep = 0;
+          s.toolsPoints = 0;
+          s.interactionPoints = 0;
+          s.subjectReports = {};
+          s.pendingExtraTask = null;
+        });
+      };
+      const clearPasses = () => {
+        state.v4.activePasses = [];
+        state.v4.exitHistory = [];
+        state.v4.munRequests = [];
+        state.v4.supervisorHandovers = [];
+      };
+      const clearAttendance = () => {
+        state.v4.attendanceRecords = {};
+        state.v4.absenteeDispatches = [];
+        state.v4.teacherNotifications = [];
+      };
+      const clearCases = () => {
+        state.specialistCases = [];
+      };
+      const clearOps = () => {
+        state.detention = [];
+        if (state.v3) {
+          state.v3.prQueue = [];
+          state.v3.unifiedComms = [];
+          state.v3.extraTasks = [];
+        }
+        state.activeEmergency = null;
+        if (typeof stopAlarmSound === 'function') stopAlarmSound();
+      };
+
+      if (scopeKey === 'violations') clearViolations();
+      else if (scopeKey === 'passes') clearPasses();
+      else if (scopeKey === 'attendance') clearAttendance();
+      else if (scopeKey === 'cases') clearCases();
+      else if (scopeKey === 'ops') clearOps();
+      else if (scopeKey === 'students') {
+        state.students = [];
+      } else if (scopeKey === 'accounts') {
+        state.v4.accountsClearedByDev = true;
+        state.accounts = (state.accounts || []).filter(a => a.id === cur.id);
+      } else if (scopeKey === 'all_ops') {
+        clearViolations();
+        clearPasses();
+        clearAttendance();
+        clearCases();
+        clearOps();
+      }
+
+      closeModal();
+      saveState();
+      if (typeof pushStateToCloud === 'function') pushStateToCloud();
+      if (typeof logDevEvent === 'function') {
+        logDevEvent('تصفير جزئي', `تم تصفير: ${meta.title}`);
+      }
+      showToast(`✅ تم تصفير «${meta.title}» ومزامنة التحديث بنجاح`, 'success');
+      renderAll();
+    }
+
+    function renderDevGranularResetCard() {
+      const mViols = getDevGranularResetMeta('violations');
+      const mPasses = getDevGranularResetMeta('passes');
+      const mAtt = getDevGranularResetMeta('attendance');
+      const mCases = getDevGranularResetMeta('cases');
+      const mOps = getDevGranularResetMeta('ops');
+      const mStudents = getDevGranularResetMeta('students');
+      const mAccounts = getDevGranularResetMeta('accounts');
+      const mAll = getDevGranularResetMeta('all_ops');
+      const items = [
+        { key: 'violations', m: mViols, danger: false },
+        { key: 'passes', m: mPasses, danger: false },
+        { key: 'attendance', m: mAtt, danger: false },
+        { key: 'cases', m: mCases, danger: false },
+        { key: 'ops', m: mOps, danger: false },
+        { key: 'students', m: mStudents, danger: true },
+        { key: 'accounts', m: mAccounts, danger: true },
+        { key: 'all_ops', m: mAll, danger: true }
+      ];
+      return `
+        <div class="bg-white rounded-3xl border-2 border-rose-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-black text-rose-800 flex items-center gap-2">🧹 مركز التصفير الجزئي الآمن (لكل قسم على حدة)</h3>
+              <p class="text-[11px] font-bold text-slate-500 mt-0.5">اختر الجزئية المطلوب تصفيرها فقط — يظهر مربع تأكيد تفصيلي قبل أي عملية حذف، مع حماية حساب المطور الحالي من الحذف.</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-800 border border-rose-200 text-[10px] font-black">محمي برسالة تأكيد</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            ${items.map(({ key, m, danger }) => `
+              <button type="button" onclick="requestDevGranularReset('${key}')" class="text-right p-3 rounded-2xl border transition cursor-pointer flex flex-col justify-between gap-1.5 ${danger ? 'bg-rose-50/70 hover:bg-rose-100 border-rose-300 text-rose-950' : 'bg-slate-50 hover:bg-amber-50 border-slate-200 hover:border-amber-300 text-slate-800'}">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-lg">${m.icon}</span>
+                  <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${danger ? 'bg-rose-600 text-white' : 'bg-slate-200 text-slate-700'}">تصفير</span>
+                </div>
+                <div class="text-xs font-black leading-snug">${m.title}</div>
+                <div class="text-[10px] font-bold ${danger ? 'text-rose-700' : 'text-slate-500'}">${m.countLabel}</div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // DEVELOPER FULL STAFF & STUDENT EDITORS (Add / Edit All Fields / Delete)
+    // =========================================================================
+    const DEV_ROLE_OPTIONS = [
+      { key: 'teacher', ar: 'معلم', en: 'Teacher' },
+      { key: 'hod', ar: 'رئيس قسم (HOD)', en: 'Head of Department' },
+      { key: 'supervisor', ar: 'مشرف دور', en: 'Floor Supervisor' },
+      { key: 'discipline', ar: 'مسؤول الانضباط', en: 'Discipline Officer' },
+      { key: 'social', ar: 'أخصائي اجتماعي', en: 'Social Specialist' },
+      { key: 'psych', ar: 'أخصائي نفسي', en: 'Psychological Specialist' },
+      { key: 'clinic', ar: 'العيادة الطبية', en: 'School Clinic' },
+      { key: 'detention', ar: 'غرفة الانضباط', en: 'Detention Room Officer' },
+      { key: 'pr', ar: 'مسؤول اتصال PR', en: 'PR Officer' },
+      { key: 'mun', ar: 'منسق M.U.N', en: 'M.U.N Coordinator' },
+      { key: 'admin', ar: 'إدارة المدرسة', en: 'School Admin' },
+      { key: 'superadmin', ar: 'سوبر أدمن / مطور', en: 'Super Admin / Developer' }
+    ];
+
+    function escHtmlVal(v) {
+      return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function openDevEditAccountModal(accId) {
+      const cur = typeof getCurrentAccount === 'function' ? getCurrentAccount() : null;
+      if (!cur || cur.roleKey !== 'superadmin') return;
+      const isNew = !accId;
+      const acc = isNew
+        ? { id: '', nameAr: '', nameEn: '', email: '', roleKey: 'teacher', jobTitle: '', dept: '', phone: '', floor: '', assignedClasses: '', bio: '', active: true }
+        : (state.accounts || []).find(a => a.id === accId);
+      if (!acc) return;
+
+      const htmlModal = `
+        <div class="p-5 sm:p-6 text-right space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+            <h3 class="text-base font-black text-[#12264A]">${isNew ? '➕ إضافة معلم / موظف جديد' : '✏️ تعديل جميع بيانات الموظف: ' + escHtmlVal(acc.nameAr)}</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-700 font-black text-lg cursor-pointer">✕</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">الاسم بالعربية *</label>
+              <input id="dev-acc-nameAr" type="text" value="${escHtmlVal(acc.nameAr)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" placeholder="مثال: أ. محمد أحمد" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">الاسم بالإنجليزية</label>
+              <input id="dev-acc-nameEn" type="text" dir="ltr" value="${escHtmlVal(acc.nameEn)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" placeholder="Mr. Mohamed Ahmed" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">البريد الإلكتروني (لمطابقة Firebase) *</label>
+              <input id="dev-acc-email" type="email" dir="ltr" value="${escHtmlVal(acc.email)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono font-bold" placeholder="name@aels.edu.eg" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">الدور الصلاحي *</label>
+              <select id="dev-acc-roleKey" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold bg-white">
+                ${DEV_ROLE_OPTIONS.map(r => `<option value="${r.key}" ${acc.roleKey === r.key ? 'selected' : ''}>${r.ar} (${r.key})</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">المسمى الوظيفي</label>
+              <input id="dev-acc-jobTitle" type="text" value="${escHtmlVal(acc.jobTitle)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" placeholder="معلم لغة عربية" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">القسم / المادة</label>
+              <input id="dev-acc-dept" type="text" value="${escHtmlVal(acc.dept)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" placeholder="اللغة العربية / Science" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">رقم الهاتف / واتساب</label>
+              <input id="dev-acc-phone" type="text" dir="ltr" value="${escHtmlVal(acc.phone)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono font-bold" placeholder="010xxxxxxxx" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">الدور / الطابق</label>
+              <input id="dev-acc-floor" type="text" value="${escHtmlVal(acc.floor)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" placeholder="الدور الثاني" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">الفصول المسندة</label>
+              <input id="dev-acc-classes" type="text" dir="ltr" value="${escHtmlVal(acc.assignedClasses)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" placeholder="G9A, G9B, G10A" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">حالة الحساب</label>
+              <select id="dev-acc-active" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold bg-white">
+                <option value="true" ${acc.active !== false ? 'selected' : ''}>🟢 نشط (مسموح بالدخول)</option>
+                <option value="false" ${acc.active === false ? 'selected' : ''}>🔴 موقوف مؤقتاً</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">ملاحظات / نبذة تعريفية</label>
+              <textarea id="dev-acc-bio" rows="2" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">${escHtmlVal(acc.bio)}</textarea>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-2">
+            <button type="button" onclick="saveDevEditAccount('${escHtmlVal(acc.id)}')" class="flex-1 py-2.5 px-4 rounded-xl bg-[#12264A] hover:bg-indigo-900 text-white text-xs font-black shadow cursor-pointer">
+              💾 ${isNew ? 'إضافة الحساب وحفظه' : 'حفظ التعديلات ومزامنتها'}
+            </button>
+            <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold cursor-pointer">إلغاء</button>
+          </div>
+        </div>
+      `;
+      openModal(htmlModal, 'max-w-2xl');
+    }
+
+    function saveDevEditAccount(accId) {
+      const cur = typeof getCurrentAccount === 'function' ? getCurrentAccount() : null;
+      if (!cur || cur.roleKey !== 'superadmin') return;
+      const nameAr = (document.getElementById('dev-acc-nameAr')?.value || '').trim();
+      const nameEn = (document.getElementById('dev-acc-nameEn')?.value || '').trim() || nameAr;
+      const email = (document.getElementById('dev-acc-email')?.value || '').trim().toLowerCase();
+      const roleKey = (document.getElementById('dev-acc-roleKey')?.value || 'teacher').trim();
+      const jobTitle = (document.getElementById('dev-acc-jobTitle')?.value || '').trim();
+      const dept = (document.getElementById('dev-acc-dept')?.value || '').trim();
+      const phone = (document.getElementById('dev-acc-phone')?.value || '').trim();
+      const floor = (document.getElementById('dev-acc-floor')?.value || '').trim();
+      const assignedClasses = (document.getElementById('dev-acc-classes')?.value || '').trim();
+      const active = (document.getElementById('dev-acc-active')?.value !== 'false');
+      const bio = (document.getElementById('dev-acc-bio')?.value || '').trim();
+
+      if (!nameAr || !email || !email.includes('@')) {
+        showToast('⚠️ يرجى إدخال الاسم بالعربية وبريد إلكتروني صحيح', 'warning');
+        return;
+      }
+      const roleObj = DEV_ROLE_OPTIONS.find(r => r.key === roleKey) || DEV_ROLE_OPTIONS[0];
+      if (!Array.isArray(state.accounts)) state.accounts = [];
+
+      if (accId) {
+        const target = state.accounts.find(a => a.id === accId);
+        if (!target) return;
+        target.nameAr = nameAr;
+        target.nameEn = nameEn;
+        target.email = email;
+        target.roleKey = roleObj.key;
+        target.role = roleObj.key;
+        target.roleAr = roleObj.ar;
+        target.roleEn = roleObj.en;
+        target.jobTitle = jobTitle || roleObj.ar;
+        target.dept = dept;
+        target.phone = phone;
+        target.floor = floor;
+        target.assignedClasses = assignedClasses;
+        target.active = active;
+        target.bio = bio;
+        if (typeof logDevEvent === 'function') logDevEvent('تعديل موظف', `تم تعديل بيانات ${nameAr} (${roleObj.ar})`);
+        showToast(`✅ تم تحديث بيانات «${nameAr}» ومزامنتها بنجاح`, 'success');
+      } else {
+        const newId = 'ACC-P' + String(Date.now()).slice(-4);
+        state.accounts.push({
+          id: newId,
+          nameAr, nameEn, email, pass: '',
+          roleKey: roleObj.key, role: roleObj.key, roleAr: roleObj.ar, roleEn: roleObj.en,
+          jobTitle: jobTitle || roleObj.ar,
+          dept, phone, floor, assignedClasses, active, bio, photo: ''
+        });
+        if (typeof logDevEvent === 'function') logDevEvent('إضافة موظف', `تمت إضافة حساب ${nameAr} (${email})`);
+        showToast(`✅ تمت إضافة «${nameAr}» بنجاح (أضف بريده في Firebase Auth ليتمكن من الدخول)`, 'success');
+      }
+
+      closeModal();
+      saveState();
+      if (typeof pushStateToCloud === 'function') pushStateToCloud();
+      renderAll();
+    }
+
+    function requestDevDeleteSingleAccount(accId) {
+      const cur = typeof getCurrentAccount === 'function' ? getCurrentAccount() : null;
+      if (!cur || cur.roleKey !== 'superadmin') return;
+      if (accId === cur.id) {
+        showToast('🛡️ لا يمكن حذف حساب المطور الحالي الذي تسجل الدخول به', 'warning');
+        return;
+      }
+      const acc = (state.accounts || []).find(a => a.id === accId);
+      if (!acc) return;
+      openModal(`
+        <div class="p-6 text-right space-y-4">
+          <h3 class="text-base font-black text-rose-800">⚠️ تأكيد حذف حساب الموظف</h3>
+          <p class="text-xs font-bold text-slate-700 leading-relaxed">هل أنت متأكد من حذف حساب <strong>${escHtmlVal(acc.nameAr)}</strong> (<span class="font-mono" dir="ltr">${escHtmlVal(acc.email)}</span>) نهائياً من المنظومة؟</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="executeDevDeleteSingleAccount('${escHtmlVal(acc.id)}')" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black cursor-pointer">🗑️ نعم، احذف الحساب</button>
+            <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-extrabold cursor-pointer">إلغاء</button>
+          </div>
+        </div>
+      `, 'max-w-sm');
+    }
+
+    function executeDevDeleteSingleAccount(accId) {
+      const cur = typeof getCurrentAccount === 'function' ? getCurrentAccount() : null;
+      if (!cur || cur.roleKey !== 'superadmin' || accId === cur.id) return;
+      const acc = (state.accounts || []).find(a => a.id === accId);
+      state.accounts = (state.accounts || []).filter(a => a.id !== accId);
+      state.v4.accountsClearedByDev = true;
+      closeModal();
+      saveState();
+      if (typeof pushStateToCloud === 'function') pushStateToCloud();
+      if (acc && typeof logDevEvent === 'function') logDevEvent('حذف موظف', `تم حذف حساب ${acc.nameAr}`);
+      showToast('✅ تم حذف الحساب ومزامنة التحديث', 'success');
+      renderAll();
+    }
+
+    function openDevEditStudentModal(stId) {
+      const cur = typeof getCurrentAccount === 'function' ? getCurrentAccount() : null;
+      if (!cur || cur.roleKey !== 'superadmin') return;
+      const isNew = !stId;
+      const st = isNew
+        ? { id: '', nameAr: '', nameEn: '', className: 'G9A', present: true, toolsPoints: 0, interactionPoints: 0, formalPenaltyStep: 0, fatherPhone: '', motherPhone: '', legalGuardian: 'both', isSpecialCase: false, specialCaseNote: '', medicalNotes: '' }
+        : (state.students || []).find(s => s.id === stId);
+      if (!st) return;
+
+      const htmlModal = `
+        <div class="p-5 sm:p-6 text-right space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+            <h3 class="text-base font-black text-[#12264A]">${isNew ? '➕ إضافة طالب جديد' : '✏️ تعديل جميع بيانات الطالب: ' + escHtmlVal(st.nameAr)}</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-700 font-black text-lg cursor-pointer">✕</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">اسم الطالب بالعربية *</label>
+              <input id="dev-st-nameAr" type="text" value="${escHtmlVal(st.nameAr)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" placeholder="الاسم الرباعي بالعربية" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">اسم الطالب بالإنجليزية</label>
+              <input id="dev-st-nameEn" type="text" dir="ltr" value="${escHtmlVal(st.nameEn)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" placeholder="Full Name in English" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">الفصل (Class) *</label>
+              <input id="dev-st-className" type="text" dir="ltr" value="${escHtmlVal(st.className || 'G9A')}" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono font-bold" placeholder="G9A / G9B / G10A" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">الحضور اليوم</label>
+              <select id="dev-st-present" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold bg-white">
+                <option value="true" ${st.present !== false ? 'selected' : ''}>🟢 حاضر</option>
+                <option value="false" ${st.present === false ? 'selected' : ''}>🔴 غائب</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">رقم هاتف الأب</label>
+              <input id="dev-st-fatherPhone" type="text" dir="ltr" value="${escHtmlVal(st.fatherPhone)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono font-bold" placeholder="01xxxxxxxxx" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">رقم هاتف الأم</label>
+              <input id="dev-st-motherPhone" type="text" dir="ltr" value="${escHtmlVal(st.motherPhone)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono font-bold" placeholder="01xxxxxxxxx" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">الولاية التعليمية</label>
+              <select id="dev-st-guardian" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold bg-white">
+                <option value="both" ${(st.legalGuardian || 'both') === 'both' ? 'selected' : ''}>الأب والأم معاً</option>
+                <option value="father" ${st.legalGuardian === 'father' ? 'selected' : ''}>الأب فقط</option>
+                <option value="mother" ${st.legalGuardian === 'mother' ? 'selected' : ''}>الأم فقط</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">نقاط الأدوات / نقاط المشاركة</label>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="dev-st-tools" type="number" value="${Number(st.toolsPoints || 0)}" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 font-mono font-bold" title="نقاط الأدوات" />
+                <input id="dev-st-interact" type="number" value="${Number(st.interactionPoints || 0)}" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 font-mono font-bold" title="نقاط المشاركة" />
+              </div>
+            </div>
+            <div class="sm:col-span-2 flex items-center gap-2 pt-1">
+              <input id="dev-st-special" type="checkbox" ${st.isSpecialCase ? 'checked' : ''} class="w-4 h-4 accent-amber-600 cursor-pointer" />
+              <label for="dev-st-special" class="font-extrabold text-amber-900 cursor-pointer">⚠️ تصنيف الطالب كحالة خاصة (تظهر تنبيهاتها السرية للمعلمين والأخصائيين)</label>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">ملاحظات الحالة الخاصة / التربوية</label>
+              <textarea id="dev-st-specialNote" rows="2" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">${escHtmlVal(st.specialCaseNote)}</textarea>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">ملاحظات طبية / العيادة</label>
+              <textarea id="dev-st-medical" rows="2" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">${escHtmlVal(st.medicalNotes)}</textarea>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-2">
+            <button type="button" onclick="saveDevEditStudent('${escHtmlVal(st.id)}')" class="flex-1 py-2.5 px-4 rounded-xl bg-[#12264A] hover:bg-indigo-900 text-white text-xs font-black shadow cursor-pointer">
+              💾 ${isNew ? 'إضافة الطالب وحفظه' : 'حفظ تعديلات الطالب ومزامنتها'}
+            </button>
+            <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold cursor-pointer">إلغاء</button>
+          </div>
+        </div>
+      `;
+      openModal(htmlModal, 'max-w-2xl');
+    }
+
+    function saveDevEditStudent(stId) {
+      const cur = typeof getCurrentAccount === 'function' ? getCurrentAccount() : null;
+      if (!cur || cur.roleKey !== 'superadmin') return;
+      const nameAr = (document.getElementById('dev-st-nameAr')?.value || '').trim();
+      const nameEn = (document.getElementById('dev-st-nameEn')?.value || '').trim() || nameAr;
+      const className = (document.getElementById('dev-st-className')?.value || 'G9A').trim().toUpperCase();
+      const present = (document.getElementById('dev-st-present')?.value !== 'false');
+      const fatherPhone = (document.getElementById('dev-st-fatherPhone')?.value || '').trim();
+      const motherPhone = (document.getElementById('dev-st-motherPhone')?.value || '').trim();
+      const legalGuardian = (document.getElementById('dev-st-guardian')?.value || 'both').trim();
+      const toolsPoints = parseInt(document.getElementById('dev-st-tools')?.value || '0', 10) || 0;
+      const interactionPoints = parseInt(document.getElementById('dev-st-interact')?.value || '0', 10) || 0;
+      const isSpecialCase = !!(document.getElementById('dev-st-special')?.checked);
+      const specialCaseNote = (document.getElementById('dev-st-specialNote')?.value || '').trim();
+      const medicalNotes = (document.getElementById('dev-st-medical')?.value || '').trim();
+
+      if (!nameAr) {
+        showToast('⚠️ يرجى إدخال اسم الطالب بالعربية', 'warning');
+        return;
+      }
+      if (!Array.isArray(state.students)) state.students = [];
+
+      if (stId) {
+        const target = state.students.find(s => s.id === stId);
+        if (!target) return;
+        target.nameAr = nameAr;
+        target.nameEn = nameEn;
+        target.className = className;
+        target.present = present;
+        target.fatherPhone = fatherPhone;
+        target.motherPhone = motherPhone;
+        target.legalGuardian = legalGuardian;
+        target.toolsPoints = toolsPoints;
+        target.interactionPoints = interactionPoints;
+        target.isSpecialCase = isSpecialCase;
+        target.specialCaseNote = specialCaseNote;
+        target.medicalNotes = medicalNotes;
+        if (typeof logDevEvent === 'function') logDevEvent('تعديل طالب', `تم تحديث بيانات الطالب ${nameAr} (${className})`);
+        showToast(`✅ تم تحديث بيانات الطالب «${nameAr}» ومزامنتها بنجاح`, 'success');
+      } else {
+        const newId = 'S_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        state.students.push({
+          id: newId,
+          nameAr, nameEn, className, present,
+          toolsPoints, interactionPoints, formalPenaltyStep: 0,
+          fatherPhone, motherPhone, legalGuardian,
+          isSpecialCase, specialCaseNote, medicalNotes,
+          behaviors: [], subjectReports: {}
+        });
+        if (typeof logDevEvent === 'function') logDevEvent('إضافة طالب', `تمت إضافة الطالب ${nameAr} (${className})`);
+        showToast(`✅ تمت إضافة الطالب «${nameAr}» بنجاح`, 'success');
+      }
+
+      closeModal();
+      saveState();
+      if (typeof pushStateToCloud === 'function') pushStateToCloud();
+      renderAll();
+    }
+
+    function requestDevDeleteSingleStudent(stId) {
+      const cur = typeof getCurrentAccount === 'function' ? getCurrentAccount() : null;
+      if (!cur || cur.roleKey !== 'superadmin') return;
+      const st = (state.students || []).find(s => s.id === stId);
+      if (!st) return;
+      openModal(`
+        <div class="p-6 text-right space-y-4">
+          <h3 class="text-base font-black text-rose-800">⚠️ تأكيد حذف الطالب</h3>
+          <p class="text-xs font-bold text-slate-700 leading-relaxed">هل أنت متأكد من حذف الطالب <strong>${escHtmlVal(st.nameAr)}</strong> (${escHtmlVal(st.className)}) وجميع سجلاته من المنظومة؟</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="executeDevDeleteSingleStudent('${escHtmlVal(st.id)}')" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black cursor-pointer">🗑️ نعم، احذف الطالب</button>
+            <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-extrabold cursor-pointer">إلغاء</button>
+          </div>
+        </div>
+      `, 'max-w-sm');
+    }
+
+    function executeDevDeleteSingleStudent(stId) {
+      const cur = typeof getCurrentAccount === 'function' ? getCurrentAccount() : null;
+      if (!cur || cur.roleKey !== 'superadmin') return;
+      const st = (state.students || []).find(s => s.id === stId);
+      state.students = (state.students || []).filter(s => s.id !== stId);
+      closeModal();
+      saveState();
+      if (typeof pushStateToCloud === 'function') pushStateToCloud();
+      if (st && typeof logDevEvent === 'function') logDevEvent('حذف طالب', `تم حذف الطالب ${st.nameAr}`);
+      showToast('✅ تم حذف الطالب ومزامنة التحديث', 'success');
+      renderAll();
+    }
+
+    function renderDevStudentsManagerCard() {
+      const list = Array.isArray(state.students) ? state.students : [];
+      return `
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-black text-[#12264A]">🎓 إدارة وتعديل بيانات الطلاب بالكامل (${list.length} طالب)</h3>
+              <p class="text-[11px] font-bold text-slate-500 mt-0.5">تعديل الاسم والفصل وأرقام أولياء الأمور والولاية التعليمية والحالات الخاصة أو تصفير القائمة بالكامل.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openDevEditStudentModal('')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow cursor-pointer">➕ إضافة طالب جديد</button>
+              <button type="button" onclick="requestDevGranularReset('students')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 text-xs font-black cursor-pointer">🧹 تصفير جميع الطلاب</button>
+            </div>
+          </div>
+          ${list.length === 0 ? `
+            <div class="rounded-2xl bg-slate-50 border border-dashed border-slate-300 p-6 text-center text-xs font-bold text-slate-500">
+              قائمة الطلاب فارغة حالياً — اضغط «➕ إضافة طالب جديد» للبدء بإدخال طلابك الحقيقيين.
+            </div>
+          ` : `
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-right border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                    <th class="py-2.5 px-3">اسم الطالب</th>
+                    <th class="py-2.5 px-3">الفصل</th>
+                    <th class="py-2.5 px-3">أولياء الأمور</th>
+                    <th class="py-2.5 px-3 text-center">النقاط / المخالفات</th>
+                    <th class="py-2.5 px-3 text-center">إجراءات المطور</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${list.map(st => {
+                    const vCnt = (st.behaviors || []).reduce((a, b) => a + (b.logs || []).length, 0);
+                    return `
+                      <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-3">
+                          <div class="font-black text-slate-900">${escHtmlVal(st.nameAr)} ${st.isSpecialCase ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px]">حالة خاصة</span>' : ''}</div>
+                          <div class="text-[10px] font-bold text-slate-500" dir="ltr">${escHtmlVal(st.nameEn || '')}</div>
+                        </td>
+                        <td class="py-2.5 px-3 font-mono font-black text-indigo-800" dir="ltr">${escHtmlVal(st.className)}</td>
+                        <td class="py-2.5 px-3 text-[11px] font-mono text-slate-600" dir="ltr">
+                          ${st.fatherPhone ? `<div>👨 ${escHtmlVal(st.fatherPhone)}</div>` : ''}
+                          ${st.motherPhone ? `<div>👩 ${escHtmlVal(st.motherPhone)}</div>` : ''}
+                          ${!st.fatherPhone && !st.motherPhone ? '<span class="text-slate-400">—</span>' : ''}
+                        </td>
+                        <td class="py-2.5 px-3 text-center font-black">
+                          <span class="text-emerald-700">+${(st.toolsPoints || 0) + (st.interactionPoints || 0)}</span>
+                          <span class="text-slate-300 mx-1">/</span>
+                          <span class="${vCnt > 0 ? 'text-rose-700' : 'text-slate-400'}">${vCnt}</span>
+                        </td>
+                        <td class="py-2.5 px-3">
+                          <div class="flex items-center justify-center gap-1.5">
+                            <button type="button" onclick="openDevEditStudentModal('${escHtmlVal(st.id)}')" class="px-2.5 py-1 rounded-lg bg-[#12264A] hover:bg-indigo-900 text-white text-[11px] font-bold cursor-pointer">✏️ تعديل البيانات</button>
+                            <button type="button" onclick="requestDevDeleteSingleStudent('${escHtmlVal(st.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold cursor-pointer">🗑️ حذف</button>
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // PHASE 2: REALTIME FIREBASE SDK LISTENERS & ATOMIC PARTIAL WRITERS
+    // Active Paths: akhnaton_v5/sos/active & akhnaton_v5/passes/YYYY-MM-DD
+    // =========================================================================
+    let v5Phase2Active = false;
+    let v5SosRef = null;
+    let v5SosCb = null;
+    let v5PassesRef = null;
+    let v5PassesCb = null;
+    let v5PassesListeningDate = '';
+    let v5LastSosRealtimeAt = 0;
+    let v5LastPassRealtimeAt = 0;
+
+    function normalizeRtdbCollection(val) {
+      if (!val) return [];
+      if (Array.isArray(val)) return val.filter(Boolean);
+      if (typeof val === 'object') return Object.values(val).filter(Boolean);
+      return [];
+    }
+
+    function writeV5SosActive(sosObj) {
+      try {
+        const ref = getFirebaseDbRef(getV5Path('sos'));
+        if (!ref || !sosObj) return;
+        const responsesMap = {};
+        normalizeRtdbCollection(sosObj.responses).forEach((r, idx) => {
+          responsesMap[sanitizeRtdbKey(r.tab || `r_${idx}`, 'resp')] = r;
+        });
+        const cleanSos = Object.assign({}, sosObj, {
+          responses: responsesMap,
+          updatedBy: CLIENT_DEVICE_ID,
+          updatedAt: Date.now()
+        });
+        ref.set(cleanSos).catch(() => {});
+      } catch (e) {}
+    }
+
+    function writeV5SosResponse(entry, status) {
+      try {
+        const key = sanitizeRtdbKey(entry && entry.tab ? entry.tab : (state.activeTab || 'resp'), 'resp');
+        const respRef = getFirebaseDbRef(`${getV5Path('sos')}/responses/${key}`);
+        if (respRef) {
+          respRef.set(Object.assign({}, entry, { status, updatedAt: Date.now(), updatedBy: CLIENT_DEVICE_ID })).catch(() => {});
+        }
+        const tsRef = getFirebaseDbRef(`${getV5Path('sos')}/updatedAt`);
+        if (tsRef) tsRef.set(Date.now()).catch(() => {});
+      } catch (e) {}
+    }
+
+    function clearV5SosActive() {
+      try {
+        const ref = getFirebaseDbRef(getV5Path('sos'));
+        if (ref) ref.set(null).catch(() => {});
+      } catch (e) {}
+    }
+
+    function writeV5PassRecord(passObj, bucket) {
+      try {
+        if (!passObj || !passObj.id) return;
+        const safeId = sanitizeRtdbKey(passObj.id, 'PASS');
+        const todayKey = getV5TodayKey();
+        const ref = getFirebaseDbRef(`${getV5Path('passes', todayKey)}/${safeId}`);
+        if (!ref) return;
+        const payload = Object.assign({}, passObj, {
+          id: passObj.id,
+          bucket: bucket || (passObj.status === 'returned' ? 'history' : 'active'),
+          date: passObj.date || todayKey,
+          updatedAt: Date.now(),
+          updatedBy: CLIENT_DEVICE_ID
+        });
+        ref.set(payload).catch(() => {});
+      } catch (e) {}
+    }
+
+    function applyV5RealtimeSosSnapshot(remoteSos) {
+      const prevId = state.activeEmergency ? state.activeEmergency.id : null;
+      isApplyingRemoteSync = true;
+      try {
+        if (!remoteSos) {
+          if (state.activeEmergency) {
+            state.activeEmergency = null;
+            if (typeof stopAlarmSound === 'function') stopAlarmSound();
+            v5LastSosRealtimeAt = Date.now();
+            if (typeof renderAll === 'function') renderAll();
+          }
+          return;
+        }
+        const normalized = Object.assign({}, remoteSos, {
+          responses: normalizeRtdbCollection(remoteSos.responses),
+          dismissed: normalizeRtdbCollection(remoteSos.dismissed)
+        });
+        state.activeEmergency = normalized;
+        v5LastSosRealtimeAt = Date.now();
+
+        const hasOnWay = normalized.responses.some(r => r && r.status === 'on_way');
+        if (hasOnWay) {
+          if (typeof stopAlarmSound === 'function') stopAlarmSound();
+        } else if (normalized.id && normalized.id !== prevId && normalized.updatedBy !== CLIENT_DEVICE_ID) {
+          if (typeof startAlarmSound === 'function') startAlarmSound();
+          if (typeof triggerLoudVisualFlash === 'function') triggerLoudVisualFlash('sos');
+          if (typeof sendBrowserNotification === 'function') {
+            sendBrowserNotification(
+              `🚨 طوارئ SOS فورية — فصل ${normalized.className || ''}`,
+              `${normalized.reasonAr || 'نداء استغاثة'} • ${normalized.floorAr || ''} • ${normalized.teacherAr || ''}`
+            );
+          }
+        }
+        if (typeof renderAll === 'function') renderAll();
+      } finally {
+        isApplyingRemoteSync = false;
+      }
+    }
+
+    function applyV5RealtimePassesSnapshot(passesMap) {
+      ensureV4Data();
+      if (!passesMap || typeof passesMap !== 'object') return;
+      const items = Object.values(passesMap).filter(Boolean);
+      if (!items.length) return;
+
+      isApplyingRemoteSync = true;
+      try {
+        const activeList = [];
+        const munList = [];
+        const histMap = {};
+        (state.v4.exitHistory || []).forEach(h => { if (h && h.id) histMap[h.id] = h; });
+
+        items.forEach(item => {
+          if (item.bucket === 'mun') {
+            munList.push(item);
+          } else if (item.bucket === 'active' && item.status === 'out') {
+            activeList.push(item);
+          } else if (item.bucket === 'history' || item.status === 'returned' || item.status === 'excused') {
+            histMap[item.id] = item;
+          }
+        });
+
+        // Merge active passes & MUN requests cleanly
+        state.v4.activePasses = activeList;
+        if (munList.length) {
+          munList.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+          state.v4.munRequests = munList;
+        }
+        state.v4.exitHistory = Object.values(histMap).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        v5LastPassRealtimeAt = Date.now();
+        if (typeof renderAll === 'function') renderAll();
+      } finally {
+        isApplyingRemoteSync = false;
+      }
+    }
+
+    function startV5RealtimePhase2Listeners() {
+      const todayKey = getV5TodayKey();
+      if (v5Phase2Active && v5PassesListeningDate === todayKey) return;
+      stopV5RealtimePhase2Listeners();
+
+      const sosRef = getFirebaseDbRef(getV5Path('sos'));
+      const passesRef = getFirebaseDbRef(getV5Path('passes', todayKey));
+      if (!sosRef || !passesRef) return;
+
+      v5SosRef = sosRef;
+      v5SosCb = (snap) => {
+        try { applyV5RealtimeSosSnapshot(snap ? snap.val() : null); } catch (e) {}
+      };
+      v5SosRef.on('value', v5SosCb, () => {});
+
+      v5PassesRef = passesRef;
+      v5PassesListeningDate = todayKey;
+      v5PassesCb = (snap) => {
+        try { applyV5RealtimePassesSnapshot(snap ? snap.val() : null); } catch (e) {}
+      };
+      v5PassesRef.on('value', v5PassesCb, () => {});
+
+      v5Phase2Active = true;
+      if (typeof logDevEvent === 'function') {
+        logDevEvent('المرحلة 2', `تفعيل الاستماع اللحظي لـ SOS وأذونات اليوم (${todayKey})`);
+      }
+    }
+
+    function stopV5RealtimePhase2Listeners() {
+      try {
+        if (v5SosRef && v5SosCb) v5SosRef.off('value', v5SosCb);
+      } catch (e) {}
+      try {
+        if (v5PassesRef && v5PassesCb) v5PassesRef.off('value', v5PassesCb);
+      } catch (e) {}
+      v5SosRef = null;
+      v5SosCb = null;
+      v5PassesRef = null;
+      v5PassesCb = null;
+      v5Phase2Active = false;
+    }
+
+    function renderV5MigrationCard() {
+      const sdkReady = !!getFirebaseDbRef(V5_CLOUD_ROOT);
+      const preview = buildV5MigrationPayload().meta.counts;
+      const meta = v5TreeInspectResult;
+      return `
+        <div class="bg-white rounded-3xl border-2 border-teal-600/30 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="inline-block bg-teal-700 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full mb-1">المرحلة 1 + 2 • شجرة akhnaton_v5 + استماع لحظي (SOS والأذونات)</span>
+              <h3 class="text-sm font-black text-[#12264A]">🚀 تهيئة شجرة <code>akhnaton_v5</code> والترحيل الآمن</h3>
+              <p class="text-[11px] font-bold text-slate-500 mt-0.5">يحفظ نسخة احتياطية كاملة (<code>pre_v5</code>) أولاً، ثم ينسخ البيانات إلى 6 مسارات مستقلة بدون أي تعديل على <code>akhnaton_v4_live</code>.</p>
+            </div>
+            <span class="px-3 py-1 rounded-full text-[11px] font-black ${sdkReady ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">
+              ${v5Phase2Active ? '⚡ مستمعو المرحلة 2 نشطون (SOS + الأذونات)' : sdkReady ? '🟢 Firebase Database SDK جاهز' : '🟡 وضع REST الاحتياطي'}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-2.5">
+              <div class="text-base font-black text-[#12264A]">${preview.students}</div>
+              <div class="text-[10px] font-bold text-slate-500">طلاب (students/)</div>
+            </div>
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-2.5">
+              <div class="text-base font-black text-[#12264A]">${preview.accounts}</div>
+              <div class="text-[10px] font-bold text-slate-500">حسابات (settings/)</div>
+            </div>
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-2.5">
+              <div class="text-base font-black text-teal-800">${preview.passes} / ${preview.incidents}</div>
+              <div class="text-[10px] font-bold text-slate-500">أذونات / مخالفات</div>
+            </div>
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-2.5">
+              <div class="text-base font-black text-indigo-800">${preview.socialCases} / ${preview.psychCases}</div>
+              <div class="text-[10px] font-bold text-slate-500">حالات اجتماعي / نفسي</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" onclick="devMigrateV4ToV5()" ${isV5MigrationBusy ? 'disabled' : ''} class="flex-1 py-2.5 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white text-xs font-black shadow cursor-pointer">
+              ${isV5MigrationBusy ? '⏳ جاري حفظ النسخة الاحتياطية والترحيل...' : '🚀 بدء الترحيل الآمن إلى akhnaton_v5 (مع نسخة احتياطية pre_v5)'}
+            </button>
+            <button type="button" onclick="devInspectV5TreeStatus()" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#12264A] border border-slate-300 text-xs font-black cursor-pointer">
+              🔍 فحص شجرة akhnaton_v5
+            </button>
+          </div>
+
+          ${v5MigrationLastResult ? `
+            <div class="rounded-2xl p-3 text-xs font-bold border ${v5MigrationLastResult.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-950'}">
+              ${v5MigrationLastResult.ok
+                ? `✅ تم الترحيل بنجاح الساعة ${v5MigrationLastResult.time} (${v5MigrationLastResult.viaSdk ? 'عبر Firebase SDK' : 'عبر REST'}) • نسخة الأمان: <span class="font-mono" dir="ltr">${v5MigrationLastResult.backupKey}</span>`
+                : `❌ تعذر الترحيل (${v5MigrationLastResult.time}): <span class="font-mono" dir="ltr">${v5MigrationLastResult.error}</span>${v5MigrationLastResult.permissionError ? '<div class="mt-1.5 text-[11px] font-semibold">أضف مسار <code>"akhnaton_v5": { ".read": "auth != null", ".write": "auth != null" }</code> في Firebase Realtime Database ← Rules واضغط Publish ثم أعد المحاولة.</div>' : ''}`}
+            </div>
+          ` : ''}
+
+          ${meta && !meta.empty && !meta.error ? `
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-[11px] font-bold text-slate-700 flex flex-wrap items-center justify-between gap-2">
+              <span>🟢 حالة السحابة (<code>akhnaton_v5/meta</code>): الإصدار <strong>v${meta.schemaVersion || '5.1'}</strong> • طلاب: ${meta.counts?.students ?? 0} • حسابات: ${meta.counts?.accounts ?? 0} • أذونات: ${meta.counts?.passes ?? 0} • مخالفات: ${meta.counts?.incidents ?? 0}</span>
+              <span class="font-mono text-slate-500" dir="ltr">${meta.migratedAtIso ? meta.migratedAtIso.slice(0, 19).replace('T', ' ') : ''}</span>
+            </div>
+          ` : meta && meta.empty ? `
+            <div class="rounded-2xl bg-amber-50 border border-amber-200 px-3.5 py-2 text-[11px] font-bold text-amber-900">
+              🟡 شجرة <code>akhnaton_v5</code> لم تُنشأ بعد على السحابة — اضغط «بدء الترحيل الآمن» لإنشائها مع نسخة احتياطية مسبقة.
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
     // SCHOOL OPERATING HOURS & AFTER-HOURS AUTOMATIC READ-ONLY ENGINE
     // Official Hours: 08:00 AM – 03:15 PM, Sunday–Thursday (Exempt: Admin & SuperAdmin)
     // =========================================================================
@@ -11352,7 +12700,9 @@
       'submitManualQrPairCode', 'confirmPendingSbPair', 'approveManualPairing',
       'testNormalAlertNow', 'testUrgentSosAlertNow', 'testBrowserNotificationNow',
       'requestBrowserNotificationPermission', 'devReturnToDeveloperAccount',
-      'toggleSchoolHoursManualOverride', 'saveSchoolHoursSettings', 'toggleSchoolHoursEnabled'
+      'toggleSchoolHoursManualOverride', 'saveSchoolHoursSettings', 'toggleSchoolHoursEnabled',
+      'submitTeacherAbsenceNotice', 'submitBlindEndOfDayIncident', 'sendRoomWhatsAppMsg',
+      'setActiveRoomChatChannel', 'sendTeacherReplyFromTeacherTab', 'sendTeacherChatMsg'
     ]);
 
     function parseHHMMToMinutes(hhmm, fallbackMins) {
@@ -11470,7 +12820,7 @@
               <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-xl shrink-0">🔒</div>
               <div>
                 <div class="text-xs sm:text-sm font-black text-amber-300">
-                  ${L('انتهى اليوم الدراسي — القناة في وضع «القراءة فقط»', 'School Day Ended — Channel is in Read-Only Mode')}
+                  ${(typeof isTeacherPrivacyRestricted === 'function' && isTeacherPrivacyRestricted()) ? L('انتهى اليوم الدراسي (بعد 3:00 م) — بيانات الطلاب محجوبة (إضافة وتواصل فقط)', 'School Day Ended (After 3:00 PM) — Student Data Blocked (Write & Chat Only)') : L('انتهى اليوم الدراسي — القناة في وضع «القراءة فقط»', 'School Day Ended — Channel is in Read-Only Mode')}
                 </div>
                 <p class="text-[11px] font-bold text-slate-200 mt-0.5 leading-relaxed">
                   ${L(
@@ -11671,6 +13021,1037 @@
         }
       } catch (e) {}
     }, 30000);
+
+
+    // =========================================================================
+    // v5.2 COMPLETE 4-VIDEO DISCIPLINE ESCALATION & AUTHORITY WORKFLOW ENGINE
+    // =========================================================================
+    function ensureV5EscalationData() {
+      if (!state) return;
+      if (!state.v5Escalation || typeof state.v5Escalation !== 'object') {
+        state.v5Escalation = {
+          unclassifiedIncidents: [],
+          deductionApprovals: [],
+          suspensions: [],
+          officerQueue: []
+        };
+      }
+      const d = state.v5Escalation;
+      if (!Array.isArray(d.unclassifiedIncidents)) d.unclassifiedIncidents = [];
+      if (!Array.isArray(d.deductionApprovals)) d.deductionApprovals = [];
+      if (!Array.isArray(d.suspensions)) d.suspensions = [];
+      if (!Array.isArray(d.officerQueue)) d.officerQueue = [];
+      return d;
+    }
+
+    function getCurrentAuthorityRole() {
+      const acc = (typeof getCurrentAccount === 'function') ? getCurrentAccount() : null;
+      if (!acc) return { isEva: true, isMaha: true, isOfficer: true, name: 'الإدارة' };
+      const id = String(acc.id || '');
+      const email = String(acc.email || '').toLowerCase();
+      const roleKey = String(acc.roleKey || '');
+      const isSuper = roleKey === 'superadmin';
+      const isEva = isSuper || id === 'ACC-P06' || id === 'ACC-EVA' || email.includes('eva');
+      const isMaha = isSuper || id === 'ACC-P07' || id === 'ACC-MAHA' || email.includes('maha');
+      const isOfficer = isSuper || roleKey === 'admin' || roleKey === 'discipline';
+      return { isEva, isMaha, isOfficer, isSuper, name: acc.nameAr || acc.nameEn || 'المسؤول', acc };
+    }
+
+    function autoQueuePrParentNotice(studentId, kind, reasonAr, severityLevel, partnerStudentId) {
+      ensureV3Data();
+      if (!Array.isArray(state.v3.prQueue)) state.v3.prQueue = [];
+      const pushOne = (sid, extraTag) => {
+        if (!sid) return;
+        const st = getStudent(sid);
+        if (!st) return;
+        const sevLabel = { 1: 'بسيطة', 2: 'متوسطة', 3: 'خطيرة', 4: 'شديدة الخطورة' }[severityLevel] || 'انضباطية';
+        const kindLabel = kind === 'summons' ? 'استدعاء ولي أمر وكتابة تعهد' : 'إخطار ولي أمر رسمي';
+        state.v3.prQueue.unshift({
+          id: 'PR-' + Date.now() + '-' + Math.floor(Math.random() * 999),
+          studentId: sid,
+          createdAt: getTodayISO() + ' ' + getNowTime(),
+          status: 'pending',
+          callType: kind === 'summons' ? 'استدعاء وتعهد' : 'إخطار',
+          severityLevel: severityLevel || 1,
+          reason: `[${sevLabel} — ${kindLabel}] ${reasonAr}${extraTag ? ' ' + extraTag : ''}`
+        });
+      };
+      pushOne(studentId, partnerStudentId ? '(طرف أول في شجار)' : '');
+      if (partnerStudentId && partnerStudentId !== studentId) {
+        pushOne(partnerStudentId, '(طرف ثانٍ في نفس الشجار — إخطار وتعهد مزدوج)');
+      }
+    }
+
+    function requestBehaviorDeductionApproval(studentId, points, reasonAr, requestedBy, caseId) {
+      const d = ensureV5EscalationData();
+      d.deductionApprovals.unshift({
+        id: 'DED-' + Date.now() + '-' + Math.floor(Math.random() * 99),
+        studentId,
+        points: Number(points) || 0.5,
+        reasonAr: reasonAr || 'خصم درجات سلوك',
+        requestedBy: requestedBy || 'الأخصائي / المعلم',
+        caseId: caseId || '',
+        createdAt: getTodayISO() + ' ' + getNowTime(),
+        status: 'pending_eva',
+        approvedBy: '',
+        approvedAt: ''
+      });
+    }
+
+    function approveBehaviorDeductionByEva(dedId) {
+      const auth = getCurrentAuthorityRole();
+      if (!auth.isEva) {
+        showToast('🔒 اعتماد وتوقيع خصم درجات السلوك مخصص لميس إيفا (مديرة المرحلة) أو السوبر أدمن فقط.', 'error');
+        return;
+      }
+      const d = ensureV5EscalationData();
+      const item = d.deductionApprovals.find(x => x.id === dedId);
+      if (!item) return;
+      item.status = 'approved';
+      item.approvedBy = auth.name;
+      item.approvedAt = getTodayISO() + ' ' + getNowTime();
+      const st = getStudent(item.studentId);
+      if (st) {
+        st.behaviorDeductionTotal = Number(((Number(st.behaviorDeductionTotal) || 0) + Number(item.points || 0)).toFixed(1));
+      }
+      saveState();
+      if (typeof pushStateToCloud === 'function') pushStateToCloud();
+      showToast(`✅ تم التوقيع الإلكتروني بالعلم واعتماد خصم (${item.points} درجة) بواسطة ${auth.name}`, 'success');
+      renderAll();
+    }
+
+    // -------------------------------------------------------------------------
+    // Quick Out-of-Class Incident Reporter (Any Staff -> Unclassified -> Social)
+    // -------------------------------------------------------------------------
+    function renderQuickOutOfClassIncidentBanner() {
+      if (!state.students || !state.students.length) return '';
+      return `
+        <div class="mb-4 p-3.5 rounded-2xl bg-gradient-to-l from-teal-50 to-emerald-50 border border-teal-200 flex flex-wrap items-center justify-between gap-2.5 no-print">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xl">📝</span>
+            <div>
+              <div class="text-xs font-black text-teal-950">بلاغ واقعة خارج الفصل (Incident) — يرسل مباشرة للأخصائي الاجتماعي للتصنيف</div>
+              <div class="text-[11px] text-teal-800">لأي واقعة في الملعب أو البريك أو الممرات (أو شجار بين طالبين): اكتب الواقعة فقط بدون تصنيف، والأخصائي يصنّفها ويبدأ المسار.</div>
+            </div>
+          </div>
+          <button type="button" onclick="openQuickOutOfClassIncidentModal()" class="px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-black shadow cursor-pointer shrink-0">
+            ➕ رفع بلاغ (Incident) للأخصائي
+          </button>
+        </div>
+      `;
+    }
+
+    function openQuickOutOfClassIncidentModal() {
+      if (!state.students || !state.students.length) {
+        showToast('لا يوجد طلاب مسجلون حالياً.', 'warning');
+        return;
+      }
+      openModal(`
+        <div class="p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto" dir="rtl">
+          <div class="flex items-start justify-between gap-2 border-b border-slate-200 pb-3">
+            <div>
+              <h3 class="text-base font-black text-[#12264A]">📝 رفع بلاغ واقعة خارج الفصل (Incident)</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">غير مطلوب منك تحديد درجة الخطورة — يُرسل البلاغ فوراً لصندوق الأخصائي الاجتماعي للتصنيف الرسمي.</p>
+            </div>
+            <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-black">✕</button>
+          </div>
+          <div class="space-y-3 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-extrabold text-slate-700 mb-1">الطالب (الطرف الأول):</label>
+                <select id="qi-st1" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold bg-slate-50">
+                  ${state.students.map(s => `<option value="${s.id}">${getStudentName(s)} (${s.className})</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block font-extrabold text-slate-700 mb-1">مكان الواقعة (خارج الفصل):</label>
+                <select id="qi-loc" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold bg-slate-50">
+                  <option value="الملعب الرياضي">الملعب الرياضي</option>
+                  <option value="البريك / الفناء">البريك / الفناء</option>
+                  <option value="ممر الفصول والسلالم">ممر الفصول والسلالم</option>
+                  <option value="الكانتين / المقصف">الكانتين / المقصف</option>
+                  <option value="الأتوبيس / البوابة">الأتوبيس / البوابة</option>
+                  <option value="مكان آخر على أرض المدرسة">مكان آخر على أرض المدرسة</option>
+                </select>
+              </div>
+            </div>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-rose-50 border border-rose-200 cursor-pointer">
+              <input id="qi-is-fight" type="checkbox" onchange="document.getElementById('qi-st2-wrap').classList.toggle('hidden', !this.checked)" class="w-4 h-4 accent-rose-600" />
+              <span class="font-extrabold text-rose-900">⚔️ الواقعة شجار بين طالبين (إضافة الطرف الثاني لإخطار وليي الأمر وتوقيع الاثنين معاً)</span>
+            </label>
+            <div id="qi-st2-wrap" class="hidden">
+              <label class="block font-extrabold text-rose-800 mb-1">الطالب (الطرف الثاني في الشجار):</label>
+              <select id="qi-st2" class="w-full rounded-xl border-2 border-rose-300 px-3 py-2 font-bold bg-rose-50/40">
+                <option value="">-- اختر الطرف الثاني --</option>
+                ${state.students.map(s => `<option value="${s.id}">${getStudentName(s)} (${s.className})</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-extrabold text-slate-700 mb-1">وصف الواقعة والسلوك الملاحظ:</label>
+              <input id="qi-title" type="text" placeholder="مثال: ألفاظ غير لائقة في البريك / شجار في الملعب / دفع زميله في الممر..." class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
+            </div>
+            <div>
+              <label class="block font-extrabold text-slate-700 mb-1">تفاصيل إضافية أو شهود (اختياري):</label>
+              <textarea id="qi-details" rows="2" placeholder="اكتب ما حدث بإيجاز وهل توجد إصابة أو دم..." class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold"></textarea>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">إلغاء</button>
+            <button type="button" onclick="submitQuickOutOfClassIncident()" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-black shadow cursor-pointer">📤 إرسال البلاغ للأخصائي الاجتماعي</button>
+          </div>
+        </div>
+      `, 'max-w-lg');
+    }
+
+    function submitQuickOutOfClassIncident() {
+      const st1 = document.getElementById('qi-st1')?.value;
+      const isFight = !!document.getElementById('qi-is-fight')?.checked;
+      const st2 = isFight ? (document.getElementById('qi-st2')?.value || '') : '';
+      const loc = document.getElementById('qi-loc')?.value || 'خارج الفصل';
+      const title = (document.getElementById('qi-title')?.value || '').trim();
+      const details = (document.getElementById('qi-details')?.value || '').trim();
+      if (!st1 || !title) {
+        showToast('يرجى اختيار الطالب وكتابة وصف الواقعة أولاً.', 'error');
+        return;
+      }
+      if (isFight && (!st2 || st2 === st1)) {
+        showToast('يرجى اختيار طالب مختلف كطرف ثانٍ في الشجار.', 'warning');
+        return;
+      }
+      const curAcc = (typeof getCurrentAccount === 'function') ? getCurrentAccount() : null;
+      const reporter = curAcc ? curAcc.nameAr : 'أحد العاملين بالمدرسة';
+      const d = ensureV5EscalationData();
+      d.unclassifiedIncidents.unshift({
+        id: 'INC-' + Date.now().toString().slice(-6),
+        studentId: st1,
+        partnerStudentId: st2 || '',
+        isFight,
+        location: loc,
+        title,
+        details,
+        reportedBy: reporter,
+        createdAt: getTodayISO() + ' ' + getNowTime(),
+        status: 'unclassified'
+      });
+      saveState();
+      if (typeof pushStateToCloud === 'function') pushStateToCloud();
+      closeModal();
+      showToast('✅ تم إرسال البلاغ (Incident) بنجاح إلى صندوق الأخصائي الاجتماعي للتصنيف!', 'success');
+      renderAll();
+    }
+
+    // -------------------------------------------------------------------------
+    // Social Specialist Triage Inbox (Classify Incident -> Start Official Track)
+    // -------------------------------------------------------------------------
+    function renderSocialUnclassifiedIncidentsInbox() {
+      const d = ensureV5EscalationData();
+      const pending = d.unclassifiedIncidents.filter(x => x.status === 'unclassified');
+      if (!pending.length) return '';
+      return `
+        <div class="mb-5 bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="text-sm font-black text-amber-950">📥 بلاغات خارج الفصل الواردة للتصنيف (${pending.length})</h3>
+            <span class="text-[11px] font-bold text-amber-800">صنّف كل بلاغ (بسيطة / متوسطة / خطيرة / شديدة الخطورة) لفتح مساره التلقائي</span>
+          </div>
+          <div class="space-y-2.5">
+            ${pending.map(inc => {
+              const s1 = getStudent(inc.studentId);
+              const s2 = inc.partnerStudentId ? getStudent(inc.partnerStudentId) : null;
+              return `
+                <div class="p-3 rounded-xl bg-white border border-amber-200 flex flex-wrap items-center justify-between gap-3">
+                  <div class="space-y-0.5 text-xs">
+                    <div class="font-black text-slate-900">
+                      ${s1 ? getStudentName(s1) + ' (' + s1.className + ')' : inc.studentId}
+                      ${s2 ? `<span class="text-rose-700"> ⚔️ مع ${getStudentName(s2)} (${s2.className})</span>` : ''}
+                      <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] mr-1">📍 ${inc.location}</span>
+                    </div>
+                    <div class="font-bold text-rose-800">${inc.title}</div>
+                    ${inc.details ? `<div class="text-[11px] text-slate-600">${inc.details}</div>` : ''}
+                    <div class="text-[10px] text-slate-400">المُبلِّغ: ${inc.reportedBy} • ${inc.createdAt}</div>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5 no-print">
+                    <button type="button" onclick="classifyIncidentToCase('${inc.id}', 1)" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black cursor-pointer">🟢 بسيطة</button>
+                    <button type="button" onclick="classifyIncidentToCase('${inc.id}', 2)" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-[11px] font-black cursor-pointer">🟡 متوسطة</button>
+                    <button type="button" onclick="classifyIncidentToCase('${inc.id}', 3)" class="px-2.5 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-[11px] font-black cursor-pointer">🟠 خطيرة</button>
+                    <button type="button" onclick="classifyIncidentToCase('${inc.id}', 4)" class="px-2.5 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-[11px] font-black cursor-pointer">🔴 شديدة الخطورة</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function classifyIncidentToCase(incId, sevLevel) {
+      const d = ensureV5EscalationData();
+      const inc = d.unclassifiedIncidents.find(x => x.id === incId);
+      if (!inc) return;
+      inc.status = 'classified';
+      inc.severityLevel = sevLevel;
+      const sevMeta = {
+        1: { ar: 'بسيطة (خارج الفصل)', badge: '🟢 بسيطة' },
+        2: { ar: 'متوسطة', badge: '🟡 متوسطة' },
+        3: { ar: 'خطيرة', badge: '🟠 خطيرة' },
+        4: { ar: 'شديدة الخطورة', badge: '🔴 شديدة الخطورة' }
+      }[sevLevel];
+      const newCase = {
+        id: 'CASE-' + Date.now().toString().slice(-5),
+        studentId: inc.studentId,
+        partnerStudentId: inc.partnerStudentId || '',
+        isFight: !!inc.isFight,
+        behaviorCode: `OUT:${sevLevel}:${inc.title}`,
+        severityLevel: sevLevel,
+        sourceScope: 'out_of_class',
+        location: inc.location,
+        specialistTrack: 'social',
+        jointSocialPsych: false,
+        ladderStep: 0,
+        focusBehavior: inc.title,
+        referredToOfficer: false,
+        typeAr: `[${sevMeta.badge}] ${inc.title} (${inc.location})${inc.isFight ? ' — شجار بطرفين' : ''}`,
+        typeEn: `[Level ${sevLevel}] ${inc.title} (${inc.location})`,
+        referredAt: getTodayISO() + ' ' + getNowTime(),
+        status: sevLevel >= 3 ? 'summoned' : 'in_progress',
+        sessions: [{
+          date: getTodayISO() + ' ' + getNowTime(),
+          notesAr: `تم تصنيف البلاغ الوارد من (${inc.reportedBy}) بدرجة: ${sevMeta.ar}.${inc.details ? ' التفاصيل: ' + inc.details : ''}`,
+          notesEn: `Classified incoming incident as Level ${sevLevel}.`
+        }]
+      };
+      state.referredCases.unshift(newCase);
+      state.selectedCaseId = newCase.id;
+      if (sevLevel >= 3) {
+        autoQueuePrParentNotice(inc.studentId, sevLevel === 4 ? 'summons' : 'notice', `بلاغ ${sevMeta.ar}: ${inc.title} (${inc.location})`, sevLevel, inc.partnerStudentId);
+      }
+      saveState();
+      if (typeof pushStateToCloud === 'function') pushStateToCloud();
+      showToast(`✅ تم تصنيف البلاغ (${sevMeta.ar}) وفتح ملفه في المسار الرسمي!`, 'success');
+      renderAll();
+    }
+
+    function toggleJointSocialPsychCase(caseId) {
+      const c = (state.referredCases || []).find(x => x.id === caseId);
+      if (!c) return;
+      c.jointSocialPsych = !c.jointSocialPsych;
+      if (!Array.isArray(c.sessions)) c.sessions = [];
+      c.sessions.unshift({
+        date: getTodayISO() + ' ' + getNowTime(),
+        notesAr: c.jointSocialPsych
+          ? '🤝🧠 تم تفعيل «دراسة الحالة المشتركة (اجتماعي + نفسي معاً)» — الملف متاح الآن في قناتي الاجتماعي والنفسي معاً.'
+          : 'تم إلغاء وضع الدراسة المشتركة وإعادة الملف لقناة واحدة.',
+        notesEn: c.jointSocialPsych ? 'Joint Social + Psychological Case Study activated.' : 'Joint mode disabled.'
+      });
+      saveState();
+      if (typeof pushStateToCloud === 'function') pushStateToCloud();
+      showToast(c.jointSocialPsych ? '🤝🧠 تم تفعيل الدراسة المشتركة (اجتماعي + نفسي معاً)!' : 'تم تحديث وضع الملف', 'success');
+      renderAll();
+    }
+
+    // -------------------------------------------------------------------------
+    // 4-Severity Step Execution inside Specialist View (Videos 1, 2, 3, 4)
+    // -------------------------------------------------------------------------
+    const SPECIALIST_TRACK_LADDERS = {
+      1: [
+        { step: 1, label: '1) تنبيه شفوي', action: 'log' },
+        { step: 2, label: '2) تنبيه كتابي', action: 'log' },
+        { step: 3, label: '3) أعمال إضافية / تحويل لغرفة Detention', action: 'detention' },
+        { step: 4, label: '4) خصم 0.5 درجة سلوك (إشعار واعتماد ميس إيفا)', action: 'deduct_05' },
+        { step: 5, label: '5) خصم 1 درجة سلوك (اعتماد ميس إيفا) + دراسة حالة وإحالة للمسؤول', action: 'deduct_1_refer' }
+      ],
+      2: [
+        { step: 1, label: '1) تنبيه كتابي + إخطار ولي الأمر (بدون شفوي)', action: 'notice_pr' },
+        { step: 2, label: '2) دراسة حالة اجتماعية + خصم 1 درجة سلوك (ميس إيفا)', action: 'deduct_1' },
+        { step: 3, label: '3) تعهد كتابي ثانٍ + خصم درجة أخرى + إخطار ولي الأمر بعدد التكرار', action: 'deduct_1_notice' },
+        { step: 4, label: '4) دراسة مشتركة (اجتماعي + نفسي) + استمارة 390 مركّزة + إحالة للمسؤول', action: 'joint_390_refer' }
+      ],
+      3: [
+        { step: 1, label: '1) إقرار عدم تكرار + إخطار ولي الأمر الإلزامي (وليي أمر الطرفين لو شجار)', action: 'notice_pr' },
+        { step: 2, label: '2) خصم درجة سلوك (ميس إيفا) + تعهد ثانٍ + إخطار ولي الأمر للمرة الثانية', action: 'deduct_1_notice' },
+        { step: 3, label: '3) دراسة حالة اجتماعية + استمارة 390 مركّزة + استدعاء PR وإحالة للمسؤول', action: 'form390_summons_refer' }
+      ],
+      4: [
+        { step: 1, label: '1) فوري: دراسة حالة + استدعاء ولي الأمر + تعهد + رفد احترازي (1–3 أيام أو 3 أيام–أسبوع)', action: 'critical_immediate' },
+        { step: 2, label: '2) عند التكرار: رفع لرفد أسبوعين (ميس مها) ← تحويل مباشر للجنة الحماية', action: 'critical_repeat' }
+      ]
+    };
+
+    function executeSpecialistLadderStep(caseId, stepNum) {
+      const c = (state.referredCases || []).find(x => x.id === caseId);
+      if (!c) return;
+      const st = getStudent(c.studentId);
+      const sev = Number(c.severityLevel) || (getViolationObj(c.behaviorCode)?.level || 1);
+      const steps = SPECIALIST_TRACK_LADDERS[sev] || SPECIALIST_TRACK_LADDERS[1];
+      const item = steps.find(x => x.step === stepNum);
+      if (!item) return;
+      const curAcc = (typeof getCurrentAccount === 'function') ? getCurrentAccount() : null;
+      const actor = curAcc ? curAcc.nameAr : 'الأخصائي الاجتماعي';
+      c.ladderStep = Math.max(Number(c.ladderStep) || 0, stepNum);
+      if (!Array.isArray(c.sessions)) c.sessions = [];
+      c.sessions.unshift({
+        date: getTodayISO() + ' ' + getNowTime(),
+        notesAr: `✅ تم تنفيذ الخطوة: ${item.label} (بواسطة ${actor})`,
+        notesEn: `Executed step #${stepNum}: ${item.label}`
+      });
+
+      if (item.action === 'detention' && st) {
+        if (!Array.isArray(state.detention)) state.detention = [];
+        state.detention.unshift({ id: 'DET-' + Date.now(), studentId: st.id, task: `أعمال إضافية (${c.focusBehavior || c.typeAr})`, by: actor, date: getTodayISO(), status: 'pending' });
+      } else if (item.action === 'deduct_05' && st) {
+        requestBehaviorDeductionApproval(st.id, 0.5, `خصم نصف درجة — ${item.label} (${c.focusBehavior || c.typeAr})`, actor, c.id);
+      } else if (item.action === 'deduct_1' && st) {
+        requestBehaviorDeductionApproval(st.id, 1.0, `خصم درجة كاملة — ${item.label} (${c.focusBehavior || c.typeAr})`, actor, c.id);
+      } else if (item.action === 'deduct_1_refer' && st) {
+        requestBehaviorDeductionApproval(st.id, 1.0, `خصم درجة كاملة — ${item.label} (${c.focusBehavior || c.typeAr})`, actor, c.id);
+        referCaseToResponsibleOfficer(c.id, true);
+      } else if (item.action === 'notice_pr' && st) {
+        autoQueuePrParentNotice(st.id, 'notice', `${item.label} — ${c.focusBehavior || c.typeAr}`, sev, c.partnerStudentId);
+      } else if (item.action === 'deduct_1_notice' && st) {
+        requestBehaviorDeductionApproval(st.id, 1.0, `خصم درجة سلوك — ${item.label} (${c.focusBehavior || c.typeAr})`, actor, c.id);
+        autoQueuePrParentNotice(st.id, 'notice', `${item.label} (تكرار رقم ${stepNum}) — ${c.focusBehavior || c.typeAr}`, sev, c.partnerStudentId);
+      } else if (item.action === 'joint_390_refer' && st) {
+        c.jointSocialPsych = true;
+        send8SubjectRequest(st.id, c.focusBehavior || c.typeAr, c.id);
+        referCaseToResponsibleOfficer(c.id, true);
+      } else if (item.action === 'form390_summons_refer' && st) {
+        send8SubjectRequest(st.id, c.focusBehavior || c.typeAr, c.id);
+        autoQueuePrParentNotice(st.id, 'summons', `${item.label} — ${c.focusBehavior || c.typeAr}`, sev, c.partnerStudentId);
+        referCaseToResponsibleOfficer(c.id, true);
+      } else if (item.action === 'critical_immediate' && st) {
+        c.status = 'summoned';
+        autoQueuePrParentNotice(st.id, 'summons', `شديدة الخطورة (فوري): استدعاء وتعهد + رفد احترازي (1–3 أيام أو أسبوع) — ${c.focusBehavior || c.typeAr}`, 4, c.partnerStudentId);
+        referCaseToResponsibleOfficer(c.id, true);
+        recordSuspensionAction(st.id, 'precautionary_3_7', `رفد احترازي فوري (شديدة الخطورة لحين البت في لجنة الحماية): ${c.focusBehavior || c.typeAr}`, c.id, true);
+      } else if (item.action === 'critical_repeat' && st) {
+        referCaseToResponsibleOfficer(c.id, true);
+        showToast('📌 تم رفع الملف لمكتب رئيس مجلس الإدارة (ميس مها) لاعتماد رفد الأسبوعين ثم لجنة الحماية.', 'warning');
+      }
+
+      saveState();
+      if (typeof pushStateToCloud === 'function') pushStateToCloud();
+      showToast(`✅ تم تنفيذ: ${item.label}`, 'success');
+      renderAll();
+    }
+
+    function referCaseToResponsibleOfficer(caseId, silent = false) {
+      const c = (state.referredCases || []).find(x => x.id === caseId);
+      if (!c) return;
+      c.referredToOfficer = true;
+      const d = ensureV5EscalationData();
+      if (!d.officerQueue.find(x => x.caseId === c.id && x.status === 'pending')) {
+        d.officerQueue.unshift({
+          id: 'OFQ-' + Date.now().toString().slice(-5),
+          caseId: c.id,
+          studentId: c.studentId,
+          partnerStudentId: c.partnerStudentId || '',
+          severityLevel: Number(c.severityLevel) || (getViolationObj(c.behaviorCode)?.level || 1),
+          focusBehavior: c.focusBehavior || c.typeAr,
+          referredAt: getTodayISO() + ' ' + getNowTime(),
+          status: 'pending',
+          decision: ''
+        });
+      }
+      if (!silent) {
+        c.sessions.unshift({
+          date: getTodayISO() + ' ' + getNowTime(),
+          notesAr: '📤 تم إحالة الملف بعد دراسة الحالة الاجتماعية إلى «بوابة قرار المسؤول» لتحديد: (التحويل للنفسي أم إطلاق استمارة 390 + PR).',
+          notesEn: 'Referred to Responsible Officer decision gate.'
+        });
+        saveState();
+        if (typeof pushStateToCloud === 'function') pushStateToCloud();
+        showToast('✅ تم إحالة الملف إلى «بوابة قرار المسؤول» بنجاح!', 'success');
+        renderAll();
+      }
+    }
+
+    function getForm390DiagnosticSummaryHtml(st) {
+      if (!st || !st.subjectReports) return '';
+      const entries = Object.entries(st.subjectReports).filter(([, r]) => r && r.occurs);
+      if (!entries.length) return '';
+      const occursCnt = entries.filter(([, r]) => r.occurs === 'occurs').length;
+      const noneCnt = entries.filter(([, r]) => r.occurs === 'none').length;
+      const diagText = occursCnt >= 2
+        ? `🔴 نمط عام: السلوك يتكرر في ${occursCnt} مواد (مقابل ${noneCnt} لا يحدث بها) — يبرر استدعاء ولي الأمر.`
+        : (occursCnt === 1 && noneCnt >= 1
+          ? `🟡 سلوك مرتبط بحصة واحدة فقط (${occursCnt} مادة فقط مقابل ${noneCnt} لا يحدث بها) — يُراجع سياق الحصة أولاً.`
+          : `🟢 لم يُرصد تكرار للسلوك في باقي المواد (${noneCnt} مواد أبلغت بعدم حدوثه).`);
+      return `<div class="mt-2 p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-[11px] font-extrabold text-indigo-950">🎯 نتيجة فحص استمارة 390 المركّزة (${entries.length} ردود): ${diagText}</div>`;
+    }
+
+    function renderSpecialistVideoWorkflowCard(sel, st, isPsych) {
+      if (!sel || !st) return '';
+      const sev = Number(sel.severityLevel) || (getViolationObj(sel.behaviorCode)?.level || 1);
+      const sevNames = { 1: '🟢 بسيطة', 2: '🟡 متوسطة', 3: '🟠 خطيرة', 4: '🔴 شديدة الخطورة' };
+      const steps = SPECIALIST_TRACK_LADDERS[sev] || SPECIALIST_TRACK_LADDERS[1];
+      const curStep = Number(sel.ladderStep) || 0;
+      const partner = sel.partnerStudentId ? getStudent(sel.partnerStudentId) : null;
+      return `
+        <div class="mb-4 p-4 rounded-2xl bg-slate-50 border-2 ${sel.needsProtectionDossier ? 'border-rose-500 bg-rose-50/40' : 'border-indigo-200'} space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#12264A] text-white text-[10px] font-black">${sevNames[sev]}</span>
+              ${sel.jointSocialPsych ? `<span class="px-2.5 py-0.5 rounded-full bg-violet-600 text-white text-[10px] font-black">🤝🧠 ملف مشترك (اجتماعي + نفسي)</span>` : ''}
+              ${partner ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300 text-[10px] font-black">⚔️ شجار مع: ${getStudentName(partner)}</span>` : ''}
+              ${sel.needsProtectionDossier ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-700 text-white text-[10px] font-black animate-pulse">🚨 عاد بعد رفد الأسبوعين — مطلوب دراسة حالة كاملة للجنة الحماية</span>` : ''}
+            </div>
+            <div class="flex flex-wrap gap-1.5 no-print">
+              ${!sel.referredToOfficer ? `
+                <button type="button" onclick="referCaseToResponsibleOfficer('${sel.id}')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-[11px] font-black cursor-pointer">
+                  📤 إحالة للمسؤول (بوابة القرار)
+                </button>
+              ` : `<span class="px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800 text-[10px] font-black">✓ مُحال لبوابة المسؤول</span>`}
+              <button type="button" onclick="send8SubjectRequest('${st.id}', '${String(sel.focusBehavior || sel.typeAr || '').replace(/'/g, '')}', '${sel.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-black cursor-pointer">
+                📋 استمارة 390 مركّزة
+              </button>
+            </div>
+          </div>
+          ${!isPsych ? `
+            <div>
+              <div class="text-[11px] font-extrabold text-slate-700 mb-1.5">مسار الإجراءات المتدرج وفق تصنيف الحالة (${sevNames[sev]}):</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                ${steps.map(s => {
+                  const done = curStep >= s.step;
+                  return `
+                    <button type="button" onclick="executeSpecialistLadderStep('${sel.id}', ${s.step})" class="text-start px-3 py-2 rounded-xl border text-[11px] font-bold transition cursor-pointer ${done ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-white hover:bg-indigo-50 border-slate-200 text-slate-800'}">
+                      ${done ? '✅ ' : '⬜ '}${s.label}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+          ${getForm390DiagnosticSummaryHtml(st)}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // Admin / Ms. Eva / Ms. Maha Authority Hub (Deductions, Officer Gate, Suspensions, Edu Directorate)
+    // -------------------------------------------------------------------------
+    const SUSPENSION_TIERS = [
+      { key: 'days_1_3', label: 'رفد 1 إلى 3 أيام', authority: 'officer', authLabel: 'مسؤول الانضباط / الإدارة', stepId: 8 },
+      { key: 'precautionary_3_7', label: 'رفد احترازي فوري (3 أيام–أسبوع لحين البت)', authority: 'eva', authLabel: 'ميس إيفا (مديرة المرحلة)', stepId: 8 },
+      { key: 'days_3_7', label: 'رفد 3 أيام إلى أسبوع', authority: 'eva', authLabel: 'توقيع ميس إيفا (مديرة المرحلة)', stepId: 8 },
+      { key: 'weeks_2', label: 'رفد أسبوعين (14 يوماً) + إرجاع تلقائي للأخصائي للجنة الحماية', authority: 'maha', authLabel: 'حصرياً: ميس مها (رئيس مجلس الإدارة)', stepId: 9 },
+      { key: 'protection_committee', label: 'تحويل ملف مكتمل إلى لجنة الحماية المدرسية', authority: 'eva', authLabel: 'لجنة الحماية المدرسية', stepId: 11 },
+      { key: 'edu_directorate_exam_only', label: 'رفع للإدارة التعليمية — فصل طويل (ترم / سنة) مع الحضور للامتحانات فقط', authority: 'maha', authLabel: 'الإدارة التعليمية (حضور امتحانات فقط)', stepId: 13 }
+    ];
+
+    function recordSuspensionAction(studentId, tierKey, reasonAr, caseId = '', skipAuthCheck = false, eduDuration = '') {
+      const tier = SUSPENSION_TIERS.find(t => t.key === tierKey);
+      const st = getStudent(studentId);
+      if (!tier || !st) return;
+      const auth = getCurrentAuthorityRole();
+      if (!skipAuthCheck) {
+        if (tier.authority === 'maha' && !auth.isMaha) {
+          showToast('🔒 قرار رفد الأسبوعين أو الرفع للإدارة التعليمية حصري لرئيس مجلس الإدارة (ميس مها) أو السوبر أدمن فقط.', 'error');
+          return;
+        }
+        if (tier.authority === 'eva' && !auth.isEva && !auth.isMaha) {
+          showToast('🔒 هذا الإجراء يتطلب اعتماد ميس إيفا (مديرة المرحلة) أو الإدارة العليا.', 'error');
+          return;
+        }
+      }
+      const d = ensureV5EscalationData();
+      const durationLabel = eduDuration ? ` (${eduDuration})` : '';
+      d.suspensions.unshift({
+        id: 'SUS-' + Date.now().toString().slice(-5),
+        studentId,
+        tierKey,
+        tierLabel: tier.label + durationLabel,
+        reasonAr: reasonAr || tier.label,
+        approvedBy: auth.name,
+        createdAt: getTodayISO() + ' ' + getNowTime()
+      });
+      st.formalPenaltyStep = Math.max(Number(st.formalPenaltyStep) || 0, tier.stepId);
+
+      // Video 4 Golden Rule: 2-week suspension by Ms. Maha auto-returns file to Social Specialist for Full Protection Committee Dossier!
+      if (tierKey === 'weeks_2') {
+        let existingCase = (state.referredCases || []).find(c => (caseId && c.id === caseId) || c.studentId === studentId);
+        if (existingCase) {
+          existingCase.specialistTrack = 'social';
+          existingCase.needsProtectionDossier = true;
+          existingCase.status = 'summoned';
+          existingCase.sessions.unshift({
+            date: getTodayISO() + ' ' + getNowTime(),
+            notesAr: `🚨 تم اعتماد رفد أسبوعين بواسطة ${auth.name} — أُعيد الملف تلقائياً للأخصائي الاجتماعي لعمل دراسة حالة كاملة وتجهيز أوراق لجنة الحماية ← الإدارة التعليمية.`,
+            notesEn: '2-week suspension approved; file auto-returned to Social Specialist for Protection Committee dossier.'
+          });
+        } else {
+          state.referredCases.unshift({
+            id: 'CASE-' + Date.now().toString().slice(-5),
+            studentId,
+            behaviorCode: 'OUT:3:رفد أسبوعين — تجهيز ملف لجنة الحماية',
+            severityLevel: 3,
+            specialistTrack: 'social',
+            needsProtectionDossier: true,
+            typeAr: `🚨 إرجاع تلقائي بعد رفد أسبوعين (${auth.name}) — مطلوب دراسة حالة كاملة للجنة الحماية`,
+            typeEn: 'Auto-returned after 2-week suspension for Protection Committee',
+            referredAt: getTodayISO() + ' ' + getNowTime(),
+            status: 'summoned',
+            sessions: []
+          });
+        }
+      }
+
+      if (tierKey === 'edu_directorate_exam_only') {
+        st.examOnlyStatus = true;
+        st.examOnlyDuration = eduDuration || 'حتى نهاية الفصل الدراسي / بقرار الإدارة التعليمية';
+      }
+
+      if (!skipAuthCheck) {
+        saveState();
+        if (typeof pushStateToCloud === 'function') pushStateToCloud();
+        showToast(`✅ تم اعتماد: ${tier.label}${durationLabel} للطالب ${st.nameAr}`, 'success');
+        renderAll();
+      }
+    }
+
+    function executeOfficerGateDecision(ofqId, decision) {
+      const d = ensureV5EscalationData();
+      const q = d.officerQueue.find(x => x.id === ofqId);
+      if (!q) return;
+      const c = (state.referredCases || []).find(x => x.id === q.caseId);
+      const st = getStudent(q.studentId);
+      if (decision === 'add_psych') {
+        if (c) {
+          c.jointSocialPsych = true;
+          c.sessions.unshift({
+            date: getTodayISO() + ' ' + getNowTime(),
+            notesAr: '🧠 قرار المسؤول: تحويل الطالب للأخصائي النفسي أيضاً لتكوين ملف مزدوج (اجتماعي + نفسي) قبل الاستكمال.',
+            notesEn: 'Officer routed case to Psychological Specialist as joint file.'
+          });
+        }
+        q.decision = 'تم التحويل للنفسي (ملف مزدوج)';
+        showToast('🧠 تم تفعيل الملف المزدوج (اجتماعي + نفسي) وإرساله للأخصائي النفسي!', 'success');
+      } else if (decision === 'launch_390_pr') {
+        if (st) {
+          send8SubjectRequest(st.id, q.focusBehavior, q.caseId);
+          autoQueuePrParentNotice(st.id, 'summons', `بناءً على استمارة 390 وقرار المسؤول: استدعاء ولي الأمر لكتابة تعهد بتعديل السلوك (${q.focusBehavior})`, q.severityLevel, q.partnerStudentId);
+        }
+        q.status = 'done';
+        q.decision = 'تم إطلاق استمارة 390 + تحويل للـ PR لاستدعاء ولي الأمر';
+        showToast('✅ تم إطلاق استمارة 390 المركّزة وتحويل الملف إلى PR لاستدعاء ولي الأمر!', 'success');
+      }
+      saveState();
+      if (typeof pushStateToCloud === 'function') pushStateToCloud();
+      renderAll();
+    }
+
+    function submitAdminSuspensionForm() {
+      const stId = document.getElementById('adm-sus-st')?.value;
+      const tierKey = document.getElementById('adm-sus-tier')?.value;
+      const reason = (document.getElementById('adm-sus-reason')?.value || '').trim();
+      const eduDur = document.getElementById('adm-sus-edudur')?.value || '';
+      recordSuspensionAction(stId, tierKey, reason, '', false, tierKey === 'edu_directorate_exam_only' ? eduDur : '');
+    }
+
+    function renderAdminVideoAuthorityHub() {
+      const d = ensureV5EscalationData();
+      const auth = getCurrentAuthorityRole();
+      const pendingDeds = d.deductionApprovals.filter(x => x.status === 'pending_eva');
+      const pendingGate = d.officerQueue.filter(x => x.status === 'pending');
+      const recentSus = d.suspensions.slice(0, 5);
+      return `
+        <div class="bg-white rounded-2xl border-2 border-teal-300 shadow-sm p-5 mb-5 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+            <div>
+              <h2 class="text-base font-black text-[#12264A]">🏛️ بوابة الاعتمادات وسُلّم الرفد (لائحة التصعيد الكاملة)</h2>
+              <p class="text-[11px] text-slate-500">توقيع ميس إيفا على خصم الدرجات وفصل 3–7 أيام • بوابة قرار المسؤول بعد دراسة الحالة • صلاحية ميس مها لفصل الأسبوعين والإدارة التعليمية.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-[10px] font-black">
+              <span class="px-2.5 py-1 rounded-full ${auth.isEva ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">${auth.isEva ? '✅ صلاحية ميس إيفا' : '🔒 ميس إيفا'}</span>
+              <span class="px-2.5 py-1 rounded-full ${auth.isMaha ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-500'}">${auth.isMaha ? '👑 صلاحية ميس مها (رئيس مجلس الإدارة)' : '🔒 ميس مها'}</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- 1. Ms. Eva Behavior Grade Deduction Approvals -->
+            <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-black text-amber-950">✍️ اعتمادات خصم درجات السلوك (توقيع ميس إيفا)</h3>
+                <span class="px-2 py-0.5 rounded-full bg-amber-200 text-amber-950 text-[10px] font-black">${pendingDeds.length} بانتظار التوقيع</span>
+              </div>
+              ${pendingDeds.length ? pendingDeds.map(item => {
+                const st = getStudent(item.studentId);
+                return `
+                  <div class="p-2.5 rounded-xl bg-white border border-amber-200 flex items-center justify-between gap-2 text-xs">
+                    <div>
+                      <div class="font-black text-slate-900">${st ? getStudentName(st) : item.studentId} — <span class="text-rose-700">خصم ${item.points} درجة</span></div>
+                      <div class="text-[11px] text-slate-600">${item.reasonAr}</div>
+                      <div class="text-[10px] text-slate-400">مُقدَّم من: ${item.requestedBy} • ${item.createdAt}</div>
+                    </div>
+                    <button type="button" onclick="approveBehaviorDeductionByEva('${item.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black shrink-0 cursor-pointer">✍️ توقيع واعتماد</button>
+                  </div>
+                `;
+              }).join('') : `<div class="text-[11px] text-slate-500 font-bold py-2">✅ لا توجد طلبات خصم درجات بانتظار توقيع ميس إيفا حالياً.</div>`}
+            </div>
+
+            <!-- 2. Responsible Officer Decision Gate (After Social Case Study) -->
+            <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-black text-indigo-950">🧭 بوابة قرار المسؤول (ملفات محالة من الأخصائي)</h3>
+                <span class="px-2 py-0.5 rounded-full bg-indigo-200 text-indigo-950 text-[10px] font-black">${pendingGate.length} ملف</span>
+              </div>
+              ${pendingGate.length ? pendingGate.map(q => {
+                const st = getStudent(q.studentId);
+                return `
+                  <div class="p-2.5 rounded-xl bg-white border border-indigo-200 space-y-2 text-xs">
+                    <div>
+                      <div class="font-black text-slate-900">${st ? getStudentName(st) + ' (' + st.className + ')' : q.studentId}</div>
+                      <div class="text-[11px] text-slate-600">${q.focusBehavior}</div>
+                      ${q.decision ? `<div class="text-[10px] font-bold text-violet-700 mt-0.5">الحالة: ${q.decision}</div>` : ''}
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                      <button type="button" onclick="executeOfficerGateDecision('${q.id}', 'add_psych')" class="px-2.5 py-1 rounded-lg bg-violet-100 hover:bg-violet-200 text-violet-900 text-[11px] font-black cursor-pointer">🧠 تحويل للنفسي أيضاً (ملف مزدوج)</button>
+                      <button type="button" onclick="executeOfficerGateDecision('${q.id}', 'launch_390_pr')" class="px-2.5 py-1 rounded-lg bg-[#12264A] hover:bg-indigo-900 text-white text-[11px] font-black cursor-pointer">📋 استمارة 390 + استدعاء PR</button>
+                    </div>
+                  </div>
+                `;
+              }).join('') : `<div class="text-[11px] text-slate-500 font-bold py-2">✅ لا توجد ملفات محالة من الأخصائي بانتظار قرار المسؤول حالياً.</div>`}
+            </div>
+          </div>
+
+          <!-- 3. Graduated Suspension Authority Ladder + Protection Committee + Educational Directorate -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <h3 class="text-xs font-black text-[#12264A]">⛔ سُلّم الرفد المعتمد بصلاحيات التوقيع ← لجنة الحماية ← الإدارة التعليمية</h3>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-2.5 text-xs">
+              <select id="adm-sus-st" class="rounded-xl border border-slate-300 px-3 py-2 font-extrabold bg-white">
+                ${state.students.map(s => `<option value="${s.id}">${getStudentName(s)} (${s.className})${s.examOnlyStatus ? ' — 🏠 امتحانات فقط' : ''}</option>`).join('')}
+              </select>
+              <select id="adm-sus-tier" onchange="document.getElementById('adm-sus-edudur').classList.toggle('hidden', this.value !== 'edu_directorate_exam_only')" class="md:col-span-2 rounded-xl border border-slate-300 px-3 py-2 font-extrabold bg-white">
+                ${SUSPENSION_TIERS.map(t => `<option value="${t.key}">${t.label} — [${t.authLabel}]</option>`).join('')}
+              </select>
+              <select id="adm-sus-edudur" class="hidden rounded-xl border-2 border-rose-300 px-3 py-2 font-extrabold bg-rose-50 text-rose-900">
+                <option value="أسبوعين بقرار الإدارة">مدة الفصل: أسبوعين</option>
+                <option value="3 أسابيع / شهر بقرار الإدارة">مدة الفصل: 3 أسابيع / شهر</option>
+                <option value="فصل دراسي كامل (ترم) — حضور للامتحانات فقط">مدة الفصل: ترم (حضور امتحانات فقط)</option>
+                <option value="عام دراسي كامل — حضور للامتحانات فقط">مدة الفصل: سنة (حضور امتحانات فقط)</option>
+              </select>
+              <input id="adm-sus-reason" type="text" placeholder="مبرر القرار (اختياري)..." class="rounded-xl border border-slate-300 px-3 py-2 font-bold bg-white" />
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-500">ملاحظة: عند اعتماد <b>رفد أسبوعين (ميس مها)</b> يعود الملف تلقائياً للأخصائي الاجتماعي لتجهيز ملف لجنة الحماية.</span>
+              <button type="button" onclick="submitAdminSuspensionForm()" class="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-black shadow cursor-pointer">⚖️ اعتماد وتنفيذ قرار الرفد / التصعيد</button>
+            </div>
+            ${recentSus.length ? `
+              <div class="pt-2 border-t border-slate-200 space-y-1.5">
+                <div class="text-[10px] font-extrabold text-slate-500">آخر قرارات الرفد والتصعيد المعتمدة:</div>
+                ${recentSus.map(x => {
+                  const st = getStudent(x.studentId);
+                  return `<div class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px]"><span class="font-black text-slate-900">${st ? getStudentName(st) : x.studentId} — <span class="text-rose-700">${x.tierLabel}</span></span><span class="text-slate-500">${x.approvedBy} • ${x.createdAt}</span></div>`;
+                }).join('')}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+
+
+    // =========================================================================
+    // v5.3 TEACHER ZERO-LEAK PRIVACY, PERIOD LOCK & AFTER-HOURS BLIND PORTAL
+    // =========================================================================
+    function ensureV5PrivacyData() {
+      if (!state) return;
+      if (!state.v5Privacy || typeof state.v5Privacy !== 'object') {
+        state.v5Privacy = {
+          teacherAbsenceNotices: [],
+          roomWhatsAppChat: [
+            { id: 'RM-1', channel: 'عامة الغرف', sender: 'الإدارة المدرسية', role: 'إدارة', time: '08:00 ص', text: 'مرحباً بكم في قناة التواصل الداخلية بين الغرف — مخصصة للتنسيق السريع والإبلاغ بدون مشاركة سجلات الطلاب.' }
+          ],
+          activeRoomChannel: 'عامة الغرف'
+        };
+      }
+      const p = state.v5Privacy;
+      if (!Array.isArray(p.teacherAbsenceNotices)) p.teacherAbsenceNotices = [];
+      if (!Array.isArray(p.roomWhatsAppChat)) p.roomWhatsAppChat = [];
+      if (!p.activeRoomChannel) p.activeRoomChannel = 'عامة الغرف';
+      return p;
+    }
+
+    function isTeacherPrivacyRestricted() {
+      const cur = (typeof getCurrentAccount === 'function') ? getCurrentAccount() : null;
+      if (!cur) return false;
+      const rk = String(cur.roleKey || '');
+      return rk === 'teacher' || rk === 'hod';
+    }
+
+    function isTeacherAfterHoursBlindMode() {
+      if (!isTeacherPrivacyRestricted()) return false;
+      const cur = (typeof getCurrentAccount === 'function') ? getCurrentAccount() : null;
+      if (!cur || typeof getSchoolHoursStatus !== 'function') return false;
+      return !!getSchoolHoursStatus(cur).isReadOnlyNow;
+    }
+
+    function enforceTeacherCurrentPeriodClassLock() {
+      if (!isTeacherPrivacyRestricted()) return;
+      try {
+        if (typeof applyAutoClassDetection === 'function') {
+          applyAutoClassDetection(false);
+        }
+      } catch (e) {}
+      // Never allow 'ALL', 'GRADE_9', or 'GRADE_10' for restricted teachers — lock to single active class
+      const allowedSingle = ['G9A', 'G9B', 'G10A'];
+      if (!allowedSingle.includes(state.selectedClass)) {
+        const cur = (typeof getCurrentAccount === 'function') ? getCurrentAccount() : null;
+        const firstAssigned = cur && cur.assignedClasses ? String(cur.assignedClasses).split(',')[0].trim() : 'G9A';
+        state.selectedClass = allowedSingle.includes(firstAssigned) ? firstAssigned : 'G9A';
+      }
+      if (state.teacherFilter === 'ACTIVE' || state.teacherFilter === 'REFERRED') {
+        state.teacherFilter = 'ALL';
+      }
+    }
+
+    // --- 1. Teacher Absence / Late Notice & Substitute Request ---
+    function submitTeacherAbsenceNotice() {
+      const p = ensureV5PrivacyData();
+      const cur = (typeof getCurrentAccount === 'function') ? getCurrentAccount() : null;
+      const kind = document.getElementById('ta-kind')?.value || 'غياب غداً';
+      const dateVal = (document.getElementById('ta-date')?.value || getTodayISO()).trim();
+      const note = (document.getElementById('ta-note')?.value || '').trim();
+      if (!note) {
+        showToast('يرجى كتابة سبب الظرف أو مواعيد الحصص المتأثرة أولاً.', 'warning');
+        return;
+      }
+      p.teacherAbsenceNotices.unshift({
+        id: 'ABS-' + Date.now().toString().slice(-6),
+        teacherId: cur ? cur.id : 'T',
+        teacherName: cur ? cur.nameAr : 'المعلم',
+        dept: cur ? (cur.dept || cur.roleAr || '') : '',
+        kind,
+        targetDate: dateVal,
+        note,
+        createdAt: getTodayISO() + ' ' + getNowTime(),
+        status: 'pending_sub',
+        substituteName: ''
+      });
+      saveState();
+      if (typeof pushStateToCloud === 'function') pushStateToCloud();
+      showToast('✅ تم إرسال بلاغ الغياب/التأخير للإدارة لترتيب المعلم البديل!', 'success');
+      renderAll();
+    }
+
+    function assignSubstituteTeacher(noticeId) {
+      const p = ensureV5PrivacyData();
+      const item = p.teacherAbsenceNotices.find(x => x.id === noticeId);
+      if (!item) return;
+      const subName = document.getElementById('sub-sel-' + noticeId)?.value || '';
+      if (!subName) {
+        showToast('يرجى اختيار المعلم البديل أولاً.', 'warning');
+        return;
+      }
+      item.substituteName = subName;
+      item.status = 'assigned';
+      saveState();
+      if (typeof pushStateToCloud === 'function') pushStateToCloud();
+      showToast(`✅ تم تعيين (${subName}) كبديل لـ ${item.teacherName}!`, 'success');
+      renderAll();
+    }
+
+    function renderAdminAbsenceSubstituteCard() {
+      const p = ensureV5PrivacyData();
+      const list = p.teacherAbsenceNotices || [];
+      const teachers = (state.accounts || []).filter(a => a.roleKey === 'teacher' || a.roleKey === 'hod');
+      return `
+        <div class="bg-white rounded-2xl border-2 border-sky-200 shadow-sm p-5 mb-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm sm:text-base font-black text-[#12264A]">📅 بلاغات غياب وتأخير المعلمين — وتعيين المعلم البديل (${list.filter(x => x.status === 'pending_sub').length} بانتظار البديل)</h2>
+              <p class="text-[11px] text-slate-500">تصل هنا تلقائياً من بوابة المعلم بعد الساعة 3:00 مساءً لترتيب البديل قبل بداية اليوم الدراسي.</p>
+            </div>
+          </div>
+          ${list.length ? `
+            <div class="space-y-2.5">
+              ${list.slice(0, 6).map(n => `
+                <div class="p-3 rounded-xl border ${n.status === 'assigned' ? 'bg-emerald-50/60 border-emerald-200' : 'bg-sky-50/70 border-sky-200'} flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <div>
+                    <div class="font-black text-slate-900">${n.teacherName} <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] mr-1">${n.kind} — ${n.targetDate}</span></div>
+                    <div class="text-[11px] text-slate-700 mt-0.5">${n.note}</div>
+                    <div class="text-[10px] text-slate-400">أُرسل: ${n.createdAt} ${n.substituteName ? `• <b class="text-emerald-700">البديل المعتمد: ${n.substituteName}</b>` : ''}</div>
+                  </div>
+                  ${n.status !== 'assigned' ? `
+                    <div class="flex items-center gap-1.5 no-print">
+                      <select id="sub-sel-${n.id}" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-[11px] font-bold bg-white">
+                        <option value="">-- اختر البديل --</option>
+                        ${teachers.map(tc => `<option value="${tc.nameAr}">${tc.nameAr} (${tc.dept || tc.roleAr})</option>`).join('')}
+                      </select>
+                      <button type="button" onclick="assignSubstituteTeacher('${n.id}')" class="px-3 py-1.5 rounded-lg bg-[#12264A] hover:bg-indigo-900 text-white text-[11px] font-black cursor-pointer">✅ اعتماد البديل</button>
+                    </div>
+                  ` : `<span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-black">✓ تم تعيين البديل</span>`}
+                </div>
+              `).join('')}
+            </div>
+          ` : `<div class="text-xs text-slate-500 font-bold">✅ لا توجد بلاغات غياب أو تأخير معلّقة من المعلمين حالياً.</div>`}
+        </div>
+      `;
+    }
+
+    // --- 2. Blind End-of-Day Incident Submission (Zero Student List Exposure) ---
+    function submitBlindEndOfDayIncident() {
+      const studentNameTxt = (document.getElementById('bi-stname')?.value || '').trim();
+      const loc = document.getElementById('bi-loc')?.value || 'نهاية اليوم الدراسي';
+      const desc = (document.getElementById('bi-desc')?.value || '').trim();
+      if (!studentNameTxt || !desc) {
+        showToast('يرجى كتابة اسم الطالب ووصف المشكلة أولاً.', 'warning');
+        return;
+      }
+      const cur = (typeof getCurrentAccount === 'function') ? getCurrentAccount() : null;
+      const d = ensureV5EscalationData();
+      // Match silently in background if possible, without ever exposing student records to the teacher
+      const matched = (state.students || []).find(s =>
+        (s.nameAr && s.nameAr.includes(studentNameTxt)) || (s.nameEn && s.nameEn.toLowerCase().includes(studentNameTxt.toLowerCase()))
+      );
+      d.unclassifiedIncidents.unshift({
+        id: 'INC-' + Date.now().toString().slice(-6),
+        studentId: matched ? matched.id : studentNameTxt,
+        partnerStudentId: '',
+        isFight: false,
+        location: loc,
+        title: `[بلاغ بعد اليوم الدراسي — ${studentNameTxt}] ${desc}`,
+        details: 'مُرسل عبر بوابة الإضافة السرية بعد الساعة 3:00 مساءً.',
+        reportedBy: cur ? cur.nameAr : 'المعلم',
+        createdAt: getTodayISO() + ' ' + getNowTime(),
+        status: 'unclassified'
+      });
+      saveState();
+      if (typeof pushStateToCloud === 'function') pushStateToCloud();
+      showToast('✅ تم إرسال البلاغ بنجاح إلى الأخصائي الاجتماعي (بدون عرض أي سجلات)!', 'success');
+      renderAll();
+    }
+
+    // --- 3. WhatsApp-Style Inter-Room Staff Chat (24/7, Zero Student Data) ---
+    const ROOM_CHAT_CHANNELS = ['عامة الغرف', 'غرفة المعلمين', 'الإشراف والأدوار', 'الإدارة والانضباط', 'الأخصائي الاجتماعي'];
+
+    function setActiveRoomChatChannel(ch) {
+      const p = ensureV5PrivacyData();
+      p.activeRoomChannel = ch;
+      renderAll();
+    }
+
+    function sendRoomWhatsAppMsg() {
+      const p = ensureV5PrivacyData();
+      const inp = document.getElementById('room-wa-input');
+      const txt = (inp ? inp.value : '').trim();
+      if (!txt) return;
+      const cur = (typeof getCurrentAccount === 'function') ? getCurrentAccount() : null;
+      p.roomWhatsAppChat.push({
+        id: 'RM-' + Date.now().toString().slice(-6),
+        channel: p.activeRoomChannel || 'عامة الغرف',
+        sender: cur ? cur.nameAr : 'موظف',
+        role: cur ? (cur.roleAr || '') : '',
+        time: getNowTime(),
+        text: txt
+      });
+      if (p.roomWhatsAppChat.length > 120) p.roomWhatsAppChat = p.roomWhatsAppChat.slice(-120);
+      saveState();
+      if (typeof pushStateToCloud === 'function') pushStateToCloud();
+      renderAll();
+    }
+
+    function renderRoomWhatsAppChatCard(activeTeacher) {
+      const p = ensureV5PrivacyData();
+      const ch = p.activeRoomChannel || 'عامة الغرف';
+      const msgs = (p.roomWhatsAppChat || []).filter(m => m.channel === ch).slice(-18);
+      return `
+        <div class="bg-white rounded-2xl border-2 border-emerald-200 shadow-sm overflow-hidden mb-5">
+          <div class="bg-gradient-to-l from-emerald-800 to-teal-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-black flex items-center gap-1.5">💬 شات الغرف الداخلي (بأسلوب الواتساب)</h3>
+              <p class="text-[10px] text-emerald-100">مفتوح للتنسيق بين الغرف والإدارة طوال اليوم وبعد الدوام — محمي بدون أي وصول لبيانات الطلاب.</p>
+            </div>
+            <div class="flex flex-wrap gap-1">
+              ${ROOM_CHAT_CHANNELS.map(c => `
+                <button type="button" onclick="setActiveRoomChatChannel('${c}')" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold cursor-pointer ${c === ch ? 'bg-amber-400 text-slate-950' : 'bg-white/15 text-white hover:bg-white/25'}">${c}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="p-3.5 bg-[#efeae2] max-h-60 overflow-y-auto space-y-2">
+            ${msgs.length ? msgs.map(m => {
+              const isMe = activeTeacher && m.sender === activeTeacher.nameAr;
+              return `
+                <div class="flex ${isMe ? 'justify-start' : 'justify-end'}">
+                  <div class="max-w-[85%] rounded-2xl px-3 py-2 text-xs shadow-sm ${isMe ? 'bg-[#d9fdd3] text-slate-900' : 'bg-white text-slate-900'}">
+                    <div class="text-[10px] font-black text-emerald-800 mb-0.5">${m.sender} <span class="font-normal text-slate-400">• ${m.role}</span></div>
+                    <div class="font-semibold leading-relaxed">${m.text}</div>
+                    <div class="text-[9px] text-slate-400 text-left mt-0.5">${m.time}</div>
+                  </div>
+                </div>
+              `;
+            }).join('') : `<div class="text-center text-xs text-slate-500 py-6 font-bold">لا توجد رسائل في «${ch}» بعد — ابدأ المحادثة الآن.</div>`}
+          </div>
+          <div class="p-3 bg-white border-t border-slate-200 flex gap-2">
+            <input id="room-wa-input" type="text" placeholder="اكتب رسالتك في (${ch})..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-600" />
+            <button type="button" onclick="sendRoomWhatsAppMsg()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black cursor-pointer">إرسال ➤</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 4. Complete Teacher After-Hours Blind Write-Only Portal (After 3:00 PM) ---
+    function renderTeacherAfterHoursBlindPortal(activeTeacher) {
+      const p = ensureV5PrivacyData();
+      const myNotices = (p.teacherAbsenceNotices || []).filter(n => !activeTeacher || n.teacherName === activeTeacher.nameAr).slice(0, 4);
+      return `
+        <div class="space-y-5">
+          <div class="bg-gradient-to-l from-[#12264A] to-slate-900 text-white rounded-2xl p-5 shadow-lg border-2 border-amber-400/70">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base sm:text-lg font-black text-amber-300">🌙 بوابة المعلم بعد الساعة 3:00 مساءً — وضع الإضافة والتواصل فقط</h2>
+                <p class="text-xs text-slate-200 mt-1">تم <b>حجب جميع بيانات وسجلات الطلاب (Block)</b> تلقائياً بعد انتهاء اليوم الدراسي حفاظاً على السرية. يمكنك فقط الإبلاغ عن الغياب/البديل، أو إضافة بلاغ مشكلة آخر اليوم، أو التواصل في شات الغرف.</p>
+              </div>
+              <span class="px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/50 text-rose-200 text-xs font-black">🔒 بيانات الطلاب محجوبة</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Card A: Absence / Late Notice & Substitute Request -->
+            <div class="bg-white rounded-2xl border-2 border-sky-200 shadow-sm p-5 space-y-3">
+              <h3 class="text-sm font-black text-[#12264A]">📅 1. إبلاغ عن غياب أو تأخير وطلب معلم بديل</h3>
+              <p class="text-[11px] text-slate-500">يصل بلاغك فوراً للإدارة لترتيب البديل وتغطية حصصك في اليوم التالي.</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                <select id="ta-kind" class="rounded-xl border border-slate-300 px-3 py-2 font-bold bg-slate-50">
+                  <option value="غياب غداً">غياب غداً (طلب بديل)</option>
+                  <option value="تأخير صباحي">تأخير صباحي عن الحصة الأولى</option>
+                  <option value="ظرف طارئ / انصراف مبكر">ظرف طارئ / استئذان</option>
+                </select>
+                <input id="ta-date" type="date" value="${getTodayISO()}" class="rounded-xl border border-slate-300 px-3 py-2 font-bold bg-slate-50" />
+              </div>
+              <textarea id="ta-note" rows="2" placeholder="اكتب تفاصيل الظرف والحصص المطلوب تغطيتها..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold"></textarea>
+              <button type="button" onclick="submitTeacherAbsenceNotice()" class="w-full py-2.5 rounded-xl bg-[#12264A] hover:bg-indigo-900 text-white text-xs font-black shadow cursor-pointer">📤 إرسال للإدارة لترتيب البديل</button>
+              ${myNotices.length ? `
+                <div class="pt-2 border-t border-slate-100 space-y-1.5">
+                  <div class="text-[10px] font-extrabold text-slate-500">بلاغاتك السابقة وحالة البديل:</div>
+                  ${myNotices.map(n => `<div class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-[11px] flex justify-between gap-2"><span><b>${n.kind}</b> (${n.targetDate}) — ${n.note}</span><span class="font-black ${n.substituteName ? 'text-emerald-700' : 'text-amber-700'} shrink-0">${n.substituteName ? ('البديل: ' + n.substituteName) : 'بانتظار البديل'}</span></div>`).join('')}
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Card B: Blind End-of-Day Incident (Add-Only, No Student Records) -->
+            <div class="bg-white rounded-2xl border-2 border-teal-200 shadow-sm p-5 space-y-3">
+              <h3 class="text-sm font-black text-teal-950">📝 2. إضافة بلاغ مشكلة حدثت آخر اليوم (Add-Only)</h3>
+              <p class="text-[11px] text-slate-500">يُرسل البلاغ مباشرة لصندوق الأخصائي الاجتماعي للتصنيف — بدون عرض أي سجلات أو قوائم طلاب.</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                <input id="bi-stname" type="text" placeholder="اسم الطالب (كتابةً)..." class="rounded-xl border border-slate-300 px-3 py-2 font-bold bg-slate-50" />
+                <select id="bi-loc" class="rounded-xl border border-slate-300 px-3 py-2 font-bold bg-slate-50">
+                  <option value="نهاية اليوم / الانصراف">نهاية اليوم / الانصراف</option>
+                  <option value="الأتوبيس / البوابة">الأتوبيس / البوابة</option>
+                  <option value="الحصة الأخيرة">الحصة الأخيرة</option>
+                  <option value="الفناء / الممرات">الفناء / الممرات</option>
+                </select>
+              </div>
+              <textarea id="bi-desc" rows="2" placeholder="اكتب وصف المشكلة التي حدثت بإيجاز..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold"></textarea>
+              <button type="button" onclick="submitBlindEndOfDayIncident()" class="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-black shadow cursor-pointer">📤 إرسال البلاغ للأخصائي الاجتماعي</button>
+            </div>
+          </div>
+
+          <!-- Card C: WhatsApp-Style Inter-Room Chat -->
+          ${renderRoomWhatsAppChatCard(activeTeacher)}
+        </div>
+      `;
+    }
+
 
     // Initialize v4 data & incoming QR pairing param immediately on startup
     ensureV4Data();
