@@ -5917,7 +5917,7 @@
       ensureV3Data();
       if (!state.v3.superAdminUnlocked) { showToast('هذه الصلاحية محصورة بالنافذة المسيطرة الوحيدة فقط'); return; }
       const acc = state.accounts.find(a => a.id === accId);
-      if (acc) { acc.active = !acc.active; saveState(); renderAll(); showToast(acc.active ? 'تم تفعيل الحساب' : 'تم قفل/تعطيل حساب المعلم بنجاح'); }
+      if (acc) { acc.active = !acc.active; saveState(); if (typeof syncRbacRolesToCloud === 'function') syncRbacRolesToCloud(true); renderAll(); showToast(acc.active ? 'تم تفعيل الحساب' : 'تم قفل/تعطيل حساب المعلم بنجاح'); }
     }
 
     function removeStaffPermanent(accId) {
@@ -11619,9 +11619,168 @@
     // PHASE 1: MODULAR FIREBASE RTDB v5 ARCHITECTURE (akhnaton_v5) & MIGRATION
     // =========================================================================
     const V5_CLOUD_ROOT = 'akhnaton_v5';
+    const CLOUD_ROLES_NODE = 'akhnaton_roles';
     let v5MigrationLastResult = null;
     let v5TreeInspectResult = null;
     let isV5MigrationBusy = false;
+    let rbacLastSyncResult = null;
+    let isRbacSyncBusy = false;
+
+    function emailToRtdbRoleKey(email) {
+      return String(email || '').trim().toLowerCase().replace(/\./g, ',');
+    }
+
+    function buildRbacRolesMap() {
+      const rolesMap = {};
+      (state.accounts || []).forEach(acc => {
+        if (!acc || acc.active === false) return;
+        const em = String(acc.email || '').trim().toLowerCase();
+        if (!em || !em.includes('@')) return;
+        const roleKey = String(acc.roleKey || 'teacher').trim().toLowerCase();
+        rolesMap[emailToRtdbRoleKey(em)] = roleKey;
+      });
+      const fbUser = (typeof firebaseAuthInstance !== 'undefined' && firebaseAuthInstance) ? firebaseAuthInstance.currentUser : null;
+      const cur = (typeof getCurrentAccount === 'function') ? getCurrentAccount() : null;
+      if (fbUser && fbUser.email && cur && cur.roleKey === 'superadmin') {
+        rolesMap[emailToRtdbRoleKey(fbUser.email)] = 'superadmin';
+      }
+      return rolesMap;
+    }
+
+    async function syncRbacRolesToCloud(silent) {
+      const cur = (typeof getCurrentAccount === 'function') ? getCurrentAccount() : null;
+      if (!cur || cur.roleKey !== 'superadmin') {
+        if (!silent) showToast('🔒 مزامنة دليل الصلاحيات حصرية لحساب المطور فقط', 'error');
+        return false;
+      }
+      if (isRbacSyncBusy) return false;
+      const token = await getFirebaseAuthToken();
+      if (!token) {
+        if (!silent) showToast('⚠️ يجب تسجيل الدخول بحساب Firebase أولاً', 'warning');
+        return false;
+      }
+      isRbacSyncBusy = true;
+      if (!silent) renderAll();
+      try {
+        const rolesMap = buildRbacRolesMap();
+        const url = await buildAuthedRtdbUrl(activeFirebaseBaseUrl, `${CLOUD_ROLES_NODE}.json`);
+        const res = await fetch(url, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(rolesMap)
+        });
+        if (res.status === 401 || res.status === 403) {
+          throw new Error('PERMISSION_DENIED_ROLES');
+        }
+        if (!res.ok) throw new Error('ROLES_HTTP_' + res.status);
+        const count = Object.keys(rolesMap).length;
+        rbacLastSyncResult = { ok: true, count, time: getNowTime() };
+        if (typeof logDevEvent === 'function') logDevEvent('RBAC', `مزامنة دليل الصلاحيات (${count} حساب نشط)`);
+        if (!silent) showToast(`🔐 تم تحديث دليل الصلاحيات السحابي (akhnaton_roles) لعدد ${count} حساب نشط!`, 'success');
+        return true;
+      } catch (e) {
+        const msg = (e && e.message) ? e.message : 'Unknown error';
+        const isPerm = msg.includes('PERMISSION_DENIED');
+        rbacLastSyncResult = { ok: false, error: msg, permissionError: isPerm, time: getNowTime() };
+        if (!silent) {
+          showToast(isPerm ? '🔴 أضف قواعد akhnaton_roles في Firebase Rules واضغط Publish أولاً' : ('⚠️ تعذر مزامنة الصلاحيات: ' + msg), 'error');
+        }
+        return false;
+      } finally {
+        isRbacSyncBusy = false;
+        if (!silent) renderAll();
+      }
+    }
+
+    function buildFirebaseRbacRulesJson() {
+      const fbUser = (typeof firebaseAuthInstance !== 'undefined' && firebaseAuthInstance) ? firebaseAuthInstance.currentUser : null;
+      const devEmail = (fbUser && fbUser.email) ? String(fbUser.email).trim().toLowerCase() : 'YOUR_DEV_EMAIL@gmail.com';
+      const roleExpr = "root.child('akhnaton_roles').child(auth.token.email.toLowerCase().replace('.', ','))";
+      const isDev = `auth.token.email == '${devEmail}'`;
+      const isAnyActive = `auth != null && (${isDev} || ${roleExpr}.isString())`;
+      const matchRoles = (rx) => `auth != null && (${isDev} || (${roleExpr}.isString() && ${roleExpr}.val().matches(/^(${rx})$/)))`;
+      const rulesObj = {
+        rules: {
+          ".read": false,
+          ".write": false,
+          akhnaton_v4_live: {
+            ".read": "auth != null",
+            ".write": "auth != null"
+          },
+          akhnaton_backups: {
+            ".read": `auth != null && ${isDev}`,
+            ".write": `auth != null && ${isDev}`
+          },
+          akhnaton_roles: {
+            ".read": `auth != null && ${isDev}`,
+            ".write": `auth != null && ${isDev}`,
+            "$emailKey": {
+              ".read": "auth != null && $emailKey == auth.token.email.toLowerCase().replace('.', ',')"
+            }
+          },
+          akhnaton_v5: {
+            ".read": `auth != null && ${isDev}`,
+            ".write": `auth != null && ${isDev}`,
+            meta: {
+              ".read": isAnyActive,
+              ".write": matchRoles('superadmin')
+            },
+            sos: {
+              ".read": isAnyActive,
+              ".write": isAnyActive
+            },
+            passes: {
+              ".read": isAnyActive,
+              ".write": isAnyActive
+            },
+            incidents: {
+              ".read": isAnyActive,
+              ".write": isAnyActive
+            },
+            attendance: {
+              ".read": isAnyActive,
+              ".write": matchRoles('superadmin|admin|discipline|supervisor|hod|teacher|pr')
+            },
+            cases: {
+              social: {
+                ".read": matchRoles('superadmin|admin|discipline|social|specialist'),
+                ".write": matchRoles('superadmin|admin|discipline|social|specialist')
+              },
+              psych: {
+                ".read": matchRoles('superadmin|admin|discipline|psych|specialist'),
+                ".write": matchRoles('superadmin|admin|discipline|psych|specialist')
+              }
+            },
+            students: {
+              ".read": isAnyActive,
+              ".write": matchRoles('superadmin|admin|discipline|supervisor|hod|social|psych|specialist|teacher')
+            },
+            settings: {
+              ".read": isAnyActive,
+              ".write": matchRoles('superadmin|admin')
+            }
+          }
+        }
+      };
+      return JSON.stringify(rulesObj, null, 2);
+    }
+
+    async function copyFirebaseRbacRulesToClipboard() {
+      const jsonText = buildFirebaseRbacRulesJson();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(jsonText);
+          showToast('📋 تم نسخ قواعد Firebase RBAC الجاهزة — الصقها في تبويب Rules واضغط Publish!', 'success');
+          return;
+        }
+      } catch (e) {}
+      const ta = document.createElement('textarea');
+      ta.value = jsonText;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('📋 تم نسخ قواعد Firebase RBAC بنجاح!', 'success'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
 
     function getV5TodayKey() {
       const d = new Date();
@@ -11825,6 +11984,9 @@
           throw new Error('PERMISSION_DENIED_BACKUP');
         }
         if (!bRes.ok) throw new Error('BACKUP_HTTP_' + bRes.status);
+
+        // Step 1.5: Sync RBAC roles directory (akhnaton_roles) automatically
+        await syncRbacRolesToCloud(true);
 
         // Step 2: Build modular akhnaton_v5 payload
         const v5Payload = buildV5MigrationPayload();
@@ -12788,6 +12950,33 @@
             <button type="button" onclick="devInspectV5TreeStatus()" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#12264A] border border-slate-300 text-xs font-black cursor-pointer">
               🔍 فحص شجرة akhnaton_v5
             </button>
+          </div>
+
+          <div class="rounded-2xl bg-indigo-50/70 border border-indigo-200 p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-black text-[#12264A]">🔐 محرك الصلاحيات حسب الدور الوظيفي (RBAC • <code>akhnaton_roles</code>)</div>
+                <div class="text-[11px] font-bold text-slate-600 mt-0.5">يحمي ملفات الأخصائي الاجتماعي والنفسي والإعدادات على مستوى قاعدة البيانات تلقائياً لكل حساب نشط.</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-900 text-[10px] font-black">
+                حسابات نشطة بإيميل: ${Object.keys(buildRbacRolesMap()).length}
+              </span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="syncRbacRolesToCloud(false)" ${isRbacSyncBusy ? 'disabled' : ''} class="flex-1 py-2 px-3.5 rounded-xl bg-[#12264A] hover:bg-indigo-900 disabled:opacity-60 text-white text-xs font-black shadow cursor-pointer">
+                ${isRbacSyncBusy ? '⏳ جاري مزامنة الصلاحيات...' : '🔐 مزامنة دليل الصلاحيات (akhnaton_roles) الآن'}
+              </button>
+              <button type="button" onclick="copyFirebaseRbacRulesToClipboard()" class="py-2 px-3.5 rounded-xl bg-white hover:bg-indigo-100 text-[#12264A] border border-indigo-300 text-xs font-black cursor-pointer">
+                📋 نسخ قواعد Firebase RBAC
+              </button>
+            </div>
+            ${rbacLastSyncResult ? `
+              <div class="rounded-xl px-3 py-2 text-[11px] font-bold border ${rbacLastSyncResult.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-950'}">
+                ${rbacLastSyncResult.ok
+                  ? `✅ تمت مزامنة ${rbacLastSyncResult.count} دور وظيفي بنجاح الساعة ${rbacLastSyncResult.time}`
+                  : `❌ تعذرت المزامنة (${rbacLastSyncResult.time}): ${rbacLastSyncResult.permissionError ? 'انسخ قواعد RBAC من الزر أعلاه والصقها في Firebase Rules ثم اضغط Publish.' : rbacLastSyncResult.error}`}
+              </div>
+            ` : ''}
           </div>
 
           ${v5MigrationLastResult ? `
