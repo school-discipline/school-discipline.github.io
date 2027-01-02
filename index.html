@@ -1544,8 +1544,9 @@
       const token = await getFirebaseAuthToken();
       const cleanBase = String(baseUrl || '').replace(/\/+$/, '');
       const cleanPath = String(pathSuffix || '').replace(/^\/+/, '');
+      const sep = cleanPath.includes('?') ? '&' : '?';
       return token
-        ? `${cleanBase}/${cleanPath}?auth=${encodeURIComponent(token)}`
+        ? `${cleanBase}/${cleanPath}${sep}auth=${encodeURIComponent(token)}`
         : `${cleanBase}/${cleanPath}`;
     }
 
@@ -1703,6 +1704,9 @@
         });
         localStorage.setItem(STORAGE_KEY, JSON.stringify(toStore));
       } catch (e) {}
+      if (typeof isApplyingRemoteSync === 'undefined' || !isApplyingRemoteSync) {
+        window.__localMutationVersion = (window.__localMutationVersion || 0) + 1;
+      }
       if (typeof scheduleCloudPush === 'function') scheduleCloudPush();
     }
 
@@ -9204,20 +9208,24 @@
       ensureV4Data();
       const emailNorm = String(authedEmail || '').trim().toLowerCase();
       let matched = state.accounts.find(a => (a.email || '').trim().toLowerCase() === emailNorm);
-      if (matched) return matched;
+      if (matched && !String(matched.id || '').startsWith('ACC-FB-')) return matched;
 
       // If this authenticated user has Developer/SuperAdmin access in Firebase Rules (akhnaton_backups),
-      // automatically bind their email to ACC-P00 without ever hardcoding emails in index.html.
+      // automatically bind their email to ACC-P00 (and clean any temporary ACC-FB-* teacher placeholder)
+      // without ever hardcoding emails in index.html.
       const isDevByRules = await probeIsDeveloperByBackupsRule();
       if (isDevByRules) {
+        state.accounts = state.accounts.filter(a => !(String(a.id || '').startsWith('ACC-FB-') && (a.email || '').trim().toLowerCase() === emailNorm));
         const superAcc = state.accounts.find(a => a.id === 'ACC-P00' || a.roleKey === 'superadmin');
         if (superAcc) {
           superAcc.email = emailNorm;
+          if (state.v3) state.v3.superAdminUnlocked = true;
           saveState();
           if (typeof pushStateToCloud === 'function') pushStateToCloud().catch(() => {});
           return superAcc;
         }
       }
+      if (matched) return matched;
 
       matched = {
         id: 'ACC-FB-' + String(uid || Date.now()).slice(0, 8),
@@ -9937,11 +9945,77 @@
       return Math.round((done / checks.length) * 100);
     }
 
+    window.__myProfileDraft = null;
+    window.__profileFormDirty = false;
+
+    function captureMyProfileFormDraft() {
+      const acc = (typeof getCurrentAccount === 'function') ? getCurrentAccount() : null;
+      const form = document.getElementById('my-profile-form');
+      if (!acc || !form) return null;
+      const val = (id, fallback) => {
+        const el = document.getElementById(id);
+        return el ? el.value : fallback;
+      };
+      window.__myProfileDraft = {
+        accId: acc.id,
+        nameAr: val('mp-name-ar', acc.nameAr || ''),
+        nameEn: val('mp-name-en', acc.nameEn || ''),
+        jobTitle: val('mp-job', acc.jobTitle || ''),
+        dept: val('mp-dept', acc.dept || ''),
+        phone: val('mp-phone', acc.phone || ''),
+        email: val('mp-email', acc.email || ''),
+        floor: val('mp-floor', acc.floor || ''),
+        assignedClasses: val('mp-classes', acc.assignedClasses || ''),
+        bio: val('mp-bio', acc.bio || ''),
+        newPass: val('mp-new-pass', '')
+      };
+      return window.__myProfileDraft;
+    }
+
+    function markMyProfileFormDirty() {
+      window.__profileFormDirty = true;
+      captureMyProfileFormDraft();
+      const badge = document.getElementById('mp-unsaved-badge');
+      if (badge) badge.classList.remove('hidden');
+    }
+
+    function clearMyProfileFormDraft() {
+      window.__myProfileDraft = null;
+      window.__profileFormDirty = false;
+    }
+
+    function isUserEditingForm() {
+      const activeEl = document.activeElement;
+      const isFocusedInput = !!(activeEl && (
+        activeEl.tagName === 'INPUT' ||
+        activeEl.tagName === 'TEXTAREA' ||
+        activeEl.tagName === 'SELECT' ||
+        activeEl.isContentEditable
+      ));
+      if (isFocusedInput) return true;
+      if (state && state.activeTab === 'profile' && window.__profileFormDirty) return true;
+      return false;
+    }
+
+    function requestSafeRemoteRender(isUrgent) {
+      if (typeof captureMyProfileFormDraft === 'function' && state && state.activeTab === 'profile' && window.__profileFormDirty) {
+        captureMyProfileFormDraft();
+      }
+      if (!isUrgent && isUserEditingForm()) {
+        pendingRemoteRender = true;
+        return false;
+      }
+      pendingRemoteRender = false;
+      if (typeof renderAll === 'function') renderAll();
+      return true;
+    }
+
     function handleMyProfilePhotoUpload(inp) {
       const file = inp.files && inp.files[0];
       if (!file) return;
       const acc = getCurrentAccount();
       if (!acc) return;
+      captureMyProfileFormDraft();
       const reader = new FileReader();
       reader.onload = function(ev) {
         const img = new Image();
@@ -9969,6 +10043,7 @@
     function removeMyProfilePhoto() {
       const acc = getCurrentAccount();
       if (!acc) return;
+      captureMyProfileFormDraft();
       acc.photo = '';
       saveState();
       showToast(L('تمت إزالة الصورة الشخصية والعودة للأيقونة الافتراضية', 'Profile photo removed'), 'info');
@@ -10011,7 +10086,10 @@
         acc.pass = newPass;
       }
       acc.profileUpdatedAt = getNowTime() + ' • ' + getTodayISO();
+      clearMyProfileFormDraft();
+      pendingRemoteRender = false;
       saveState();
+      if (typeof pushStateToCloud === 'function') pushStateToCloud().catch(() => {});
       showToast(L('✅ تم حفظ بيانات ملفك الشخصي الحي بنجاح وتحديثها في كل المنظومة!', '✅ Live profile saved successfully!'), 'success');
       renderAll();
     }
@@ -10022,6 +10100,8 @@
       const pct = calcProfileCompletion(acc);
       const avatar = getAccountAvatar(acc);
       const allowedCount = (ROLE_ALLOWED_TABS[acc.roleKey] || []).length;
+      const draft = (window.__myProfileDraft && window.__myProfileDraft.accId === acc.id) ? window.__myProfileDraft : null;
+      const fv = (k, fallback) => (draft && draft[k] !== undefined) ? draft[k] : (fallback || '');
 
       return `
         <div class="max-w-5xl mx-auto space-y-5 animate-fade-up">
@@ -10060,11 +10140,12 @@
 
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
             <!-- Editable Live Profile Form -->
-            <form onsubmit="saveMyLiveProfile(event)" class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <form id="my-profile-form" oninput="markMyProfileFormDirty()" onsubmit="saveMyLiveProfile(event)" class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                 <h3 class="text-sm font-black text-[#12264A] flex items-center gap-2">
                   <i data-lucide="user-cog" class="w-4 h-4 text-indigo-600"></i>
                   <span>تعديل بياناتي الشخصية والوظيفية</span>
+                  <span id="mp-unsaved-badge" class="${window.__profileFormDirty ? '' : 'hidden'} px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black border border-amber-300">تعديلات غير محفوظة — اضغط حفظ</span>
                 </h3>
                 <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-extrabold border border-indigo-200 transition">
                   <i data-lucide="upload" class="w-3.5 h-3.5"></i>
@@ -10076,39 +10157,39 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
                   <label class="block font-bold text-slate-700 mb-1">الاسم الكامل (بالعربية) *</label>
-                  <input id="mp-name-ar" type="text" value="${(acc.nameAr || '').replace(/"/g, '&quot;')}" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold focus:ring-2 focus:ring-indigo-500" />
+                  <input id="mp-name-ar" type="text" value="${String(fv('nameAr', acc.nameAr)).replace(/"/g, '&quot;')}" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold focus:ring-2 focus:ring-indigo-500" />
                 </div>
                 <div>
                   <label class="block font-bold text-slate-700 mb-1">الاسم الكامل (بالإنجليزية)</label>
-                  <input id="mp-name-en" type="text" dir="ltr" value="${(acc.nameEn || '').replace(/"/g, '&quot;')}" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold focus:ring-2 focus:ring-indigo-500" />
+                  <input id="mp-name-en" type="text" dir="ltr" value="${String(fv('nameEn', acc.nameEn)).replace(/"/g, '&quot;')}" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold focus:ring-2 focus:ring-indigo-500" />
                 </div>
                 <div>
                   <label class="block font-bold text-slate-700 mb-1">المسمى الوظيفي</label>
-                  <input id="mp-job" type="text" value="${(acc.jobTitle || '').replace(/"/g, '&quot;')}" placeholder="مثال: معلم رياضيات / مشرف الدور الثاني" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
+                  <input id="mp-job" type="text" value="${String(fv('jobTitle', acc.jobTitle)).replace(/"/g, '&quot;')}" placeholder="مثال: معلم رياضيات / مشرف الدور الثاني" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
                 </div>
                 <div>
                   <label class="block font-bold text-slate-700 mb-1">القسم / التخصص</label>
-                  <input id="mp-dept" type="text" value="${(acc.dept || '').replace(/"/g, '&quot;')}" placeholder="مثال: اللغة العربية / العيادة الطبية" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
+                  <input id="mp-dept" type="text" value="${String(fv('dept', acc.dept)).replace(/"/g, '&quot;')}" placeholder="مثال: اللغة العربية / العيادة الطبية" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
                 </div>
                 <div>
                   <label class="block font-bold text-slate-700 mb-1">رقم الهاتف / الواتساب</label>
-                  <input id="mp-phone" type="tel" dir="ltr" value="${(acc.phone || '').replace(/"/g, '&quot;')}" placeholder="010xxxxxxxx" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
+                  <input id="mp-phone" type="tel" dir="ltr" value="${String(fv('phone', acc.phone)).replace(/"/g, '&quot;')}" placeholder="010xxxxxxxx" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
                 </div>
                 <div>
                   <label class="block font-bold text-slate-700 mb-1">البريد الإلكتروني *</label>
-                  <input id="mp-email" type="email" dir="ltr" value="${(acc.email || '').replace(/"/g, '&quot;')}" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
+                  <input id="mp-email" type="email" dir="ltr" value="${String(fv('email', acc.email)).replace(/"/g, '&quot;')}" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
                 </div>
                 <div>
                   <label class="block font-bold text-slate-700 mb-1">الدور / رقم المكتب أو الغرفة</label>
-                  <input id="mp-floor" type="text" value="${(acc.floor || '').replace(/"/g, '&quot;')}" placeholder="مثال: الدور الثاني — غرفة 204" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
+                  <input id="mp-floor" type="text" value="${String(fv('floor', acc.floor)).replace(/"/g, '&quot;')}" placeholder="مثال: الدور الثاني — غرفة 204" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
                 </div>
                 <div>
                   <label class="block font-bold text-slate-700 mb-1">الفصول أو المهام المسندة</label>
-                  <input id="mp-classes" type="text" value="${(acc.assignedClasses || '').replace(/"/g, '&quot;')}" placeholder="مثال: G9A / G9B / G10A" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
+                  <input id="mp-classes" type="text" value="${String(fv('assignedClasses', acc.assignedClasses)).replace(/"/g, '&quot;')}" placeholder="مثال: G9A / G9B / G10A" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
                 </div>
                 <div class="sm:col-span-2">
                   <label class="block font-bold text-slate-700 mb-1">نبذة تعريفية / ملاحظات التواصل</label>
-                  <textarea id="mp-bio" rows="2" placeholder="اكتب نبذة مختصرة عنك أو أوقات التواجد المتاحة..." class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">${acc.bio || ''}</textarea>
+                  <textarea id="mp-bio" rows="2" placeholder="اكتب نبذة مختصرة عنك أو أوقات التواجد المتاحة..." class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">${String(fv('bio', acc.bio))}</textarea>
                 </div>
                 <div class="sm:col-span-2 pt-2 border-t border-slate-100">
                   <label class="block font-bold text-slate-700 mb-1">🔒 تغيير كلمة المرور الخاصة بحسابي (اختياري — اتركه فارغاً للإبقاء على الحالية)</label>
@@ -10660,14 +10741,18 @@
         playLiveSyncChime(false);
       }
 
-      // Avoid interrupting active typing in inputs/textareas
-      const activeEl = document.activeElement;
-      const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT');
-      if (isTyping && !isNewSOS) {
-        pendingRemoteRender = true;
+      // Avoid interrupting active typing or unsaved profile edits
+      if (typeof requestSafeRemoteRender === 'function') {
+        requestSafeRemoteRender(isNewSOS);
       } else {
-        pendingRemoteRender = false;
-        if (typeof renderAll === 'function') renderAll();
+        const activeEl = document.activeElement;
+        const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT');
+        if (isTyping && !isNewSOS) {
+          pendingRemoteRender = true;
+        } else {
+          pendingRemoteRender = false;
+          if (typeof renderAll === 'function') renderAll();
+        }
       }
     }
 
@@ -10737,8 +10822,13 @@
         }
         const shouldPull = forceFetch || (meta.updatedAt && meta.updatedAt > lastCloudTimestamp && meta.updatedBy !== CLIENT_DEVICE_ID);
         if (shouldPull) {
+          const startMutationVer = window.__localMutationVersion || 0;
           const pRes = await fetch(await buildAuthedRtdbUrl(activeFirebaseBaseUrl, `${CLOUD_NODE}/payload.json`));
           if (pRes.ok) {
+            if (!forceFetch && (window.__localMutationVersion || 0) !== startMutationVer) {
+              // A local save occurred while this pull was in flight; skip overwriting local changes
+              return;
+            }
             const rawPayload = await pRes.json();
             const payload = unwrapCloudPayload(rawPayload);
             lastCloudTimestamp = meta.updatedAt || Date.now();
@@ -10757,10 +10847,13 @@
     }
 
     document.addEventListener('focusout', () => {
-      if (pendingRemoteRender) {
+      if (!pendingRemoteRender) return;
+      setTimeout(() => {
+        if (!pendingRemoteRender) return;
+        if (typeof isUserEditingForm === 'function' && isUserEditingForm()) return;
         pendingRemoteRender = false;
-        setTimeout(() => { if (typeof renderAll === 'function') renderAll(); }, 150);
-      }
+        if (typeof renderAll === 'function') renderAll();
+      }, 250);
     });
 
     // =========================================================================
@@ -12539,7 +12632,8 @@
             state.activeEmergency = null;
             if (typeof stopAlarmSound === 'function') stopAlarmSound();
             v5LastSosRealtimeAt = Date.now();
-            if (typeof renderAll === 'function') renderAll();
+            if (typeof requestSafeRemoteRender === 'function') requestSafeRemoteRender(false);
+            else if (typeof renderAll === 'function') renderAll();
           }
           return;
         }
@@ -12563,7 +12657,9 @@
             );
           }
         }
-        if (typeof renderAll === 'function') renderAll();
+        const isBrandNewSos = !!(normalized.id && normalized.id !== prevId && normalized.updatedBy !== CLIENT_DEVICE_ID && !hasOnWay);
+        if (typeof requestSafeRemoteRender === 'function') requestSafeRemoteRender(isBrandNewSos);
+        else if (typeof renderAll === 'function') renderAll();
       } finally {
         isApplyingRemoteSync = false;
       }
@@ -12600,7 +12696,8 @@
         }
         state.v4.exitHistory = Object.values(histMap).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
         v5LastPassRealtimeAt = Date.now();
-        if (typeof renderAll === 'function') renderAll();
+        if (typeof requestSafeRemoteRender === 'function') requestSafeRemoteRender(false);
+        else if (typeof renderAll === 'function') renderAll();
       } finally {
         isApplyingRemoteSync = false;
       }
